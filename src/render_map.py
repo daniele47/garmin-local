@@ -82,7 +82,7 @@ center_lon = (min_lon + max_lon) / 2
 # Create map centered on the path
 m = folium.Map(
     location=[center_lat, center_lon],
-    zoom_start=12,  # Will be overridden by fit_bounds
+    zoom_start=12,
     control_scale=True
 )
 
@@ -91,9 +91,16 @@ colormap = LinearColormap(['blue', 'yellow', 'red'], vmin=0, vmax=10)
 colormap.caption = 'Speed (arbitrary units)'
 colormap.add_to(m)
 
-# Draw the path as colored segments
+# First: draw a single continuous black outline of the entire path
+folium.PolyLine(
+    coords,
+    color='black',
+    weight=7,
+    opacity=1.0
+).add_to(m)
+
+# Second: draw the colored segments on top
 for i in range(len(coords) - 1):
-    # Get color for this segment (average of start/end speeds)
     avg_speed = (speeds[i] + speeds[i+1]) / 2
     color = colormap(avg_speed)
 
@@ -108,7 +115,7 @@ for i in range(len(coords) - 1):
 m.fit_bounds(
     [[min_lat - lat_margin, min_lon - lon_margin],
      [max_lat + lat_margin, max_lon + lon_margin]],
-    padding=(20, 20)  # Pixels of padding
+    padding=(20, 20)
 )
 
 # Native window
