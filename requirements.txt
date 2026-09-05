@@ -1,1 +1,1 @@
-pymtp
+garmin-fit-sdk==21.214.0

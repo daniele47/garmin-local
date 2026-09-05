@@ -8,12 +8,9 @@ REQUIREMENTS="$SCRIPT_DIR/requirements.txt"
 VENV_DIR="$SCRIPT_DIR/.venv"
 VENV_ACTIVATE_BIN="$VENV_DIR/bin/activate"
 
-if [[ -d "$VENV_DIR" ]]; then
-    echo "venv directory is already present!"
-    exit
-elif [[ -e "$VENV_DIR" ]]; then
-    echo "venv directory already exists but it's not a directory!"
-    exit 1
+if [[ -e "$VENV_DIR" ]]; then
+    echo "Deleting already existing venv direcory"
+    rm -rf "$VENV_DIR"
 fi
 
 echo "Creating venv directory..."
