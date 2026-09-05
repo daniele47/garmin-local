@@ -140,6 +140,22 @@ m.fit_bounds(
     padding=(20, 20)
 )
 
+legend_css = """
+<style>
+.legend {
+    background: white !important;
+    border: 3px solid black !important;
+}
+.legend text {
+    fill: black !important;
+    stroke: black !important;
+    stroke-width: 0.5px !important;
+}
+</style>
+"""
+
+m.get_root().html.add_child(folium.Element(legend_css), name='legend_style')
+
 # Native window
 app = QApplication(sys.argv)
 window = QMainWindow()
