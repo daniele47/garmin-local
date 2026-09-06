@@ -21,3 +21,8 @@ def init_logging():
         level=getattr(logging, log_level, logging.WARNING),
         format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
     )
+
+
+# PICK FIELDS FROM A DICTIONARY #
+def pick(dictionary, keys):
+    return {key: dictionary[key] for key in keys}
