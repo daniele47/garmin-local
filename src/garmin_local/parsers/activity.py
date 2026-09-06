@@ -44,7 +44,6 @@ def parse_activity_raw_dict_running(raw_dict):
             "total_anaerobic_training_effect",
             "total_ascent",
             "total_calories",
-            "total_cycles",
             "total_descent",
             "total_distance",
             "total_elapsed_time",
