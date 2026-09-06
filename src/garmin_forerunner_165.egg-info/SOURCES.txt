@@ -1,6 +1,0 @@
-pyproject.toml
-src/garmin_forerunner_165.egg-info/PKG-INFO
-src/garmin_forerunner_165.egg-info/SOURCES.txt
-src/garmin_forerunner_165.egg-info/dependency_links.txt
-src/garmin_forerunner_165.egg-info/requires.txt
-src/garmin_forerunner_165.egg-info/top_level.txt
