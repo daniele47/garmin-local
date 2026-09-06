@@ -1,6 +1,6 @@
-# python project to manage garmin forerunner 165 watch without using garmin connect app
+# python project to manage garmin devices data locally
 
-NOTE: this isn't intended as a garmin connect replacement, it just replaces activity tracking and analytics about them
+NOTE: this isn't intended as a garmin connect replacement, only a way to aggregate garmin device data locally
 
 # how to build
 
