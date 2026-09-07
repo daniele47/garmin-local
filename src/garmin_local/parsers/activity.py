@@ -15,20 +15,16 @@ def parse_activity_raw_dict(raw_dict):
 
 
 def parse_activity_raw_dict_running(raw_dict):
-    dict = {}
-
-    # file id section
-    file_id_msg = raw_dict["file_id_mesgs"][0]
-    id_dict = {"type": "activity"}
-    id_dict["creation_date"] = file_id_msg["time_created"]
+    import garmin_local.parsers as parsers
+    dict = parsers.init_dict_id(raw_dict, "activity")
 
     # session section
     session_msg = raw_dict["session_mesgs"][0]
-    id_dict["sport"] = session_msg["sport"]
-    id_dict["sub-sport"] = session_msg["sport"]
-    dict["id"] = id_dict
     fields = \
         [
+            # SPORT TYPE #
+            "sport",
+            "sub_sport",
             # AVERAGES #
             "avg_heart_rate",
             "avg_power",
