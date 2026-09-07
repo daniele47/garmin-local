@@ -37,4 +37,7 @@ def pick_list(dictionaries, keys, allow_none=False):
 
 # TIME METHODS #
 def reconstruct_timestamp(last_full_ts, timestamp_16):
-    return (last_full_ts & 0xFFFF_0000) + (timestamp_16 & 0xFFFF)
+    next = (last_full_ts & 0xFFFF_0000) + (timestamp_16 & 0xFFFF)
+    if last_full_ts > next:
+        next += 0x1_0000
+    return next
