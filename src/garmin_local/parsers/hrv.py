@@ -13,6 +13,6 @@ def parse_hrv_raw_dict(raw_dict):
     # event section
     mesgs = raw_dict["hrv_status_summary_mesgs"]
     fields = ["last_night_5_min_high", "last_night_average", "status"]
-    dict["hrv_stats"] = utils.pick_list(mesgs, fields)
+    dict["hrv_stats"] = utils.pick_list(mesgs, fields, allow_none_fields=True)
 
     return dict
