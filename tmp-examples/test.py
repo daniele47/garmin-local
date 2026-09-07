@@ -25,10 +25,14 @@ if len(errors) != 0:
         print(f"- {error}")
     sys.exit(1)
 
-skip = ["file_creator_mesgs", "activity_mesgs", "timestamp_correlation_mesgs",
+skip = []
+if os.getenv("NO_SKIP") is None:
+    skip = [
+        "file_creator_mesgs", "activity_mesgs", "timestamp_correlation_mesgs",
         "device_info_mesgs", "device_settings_mesgs", "user_profile_mesgs",
         "sport_mesgs", "training_settings_mesgs", "zones_target_mesgs",
-        "training_file_mesgs"]
+        "training_file_mesgs"
+    ]
 
 
 for message in messages:
