@@ -17,11 +17,14 @@ def parse_activity_raw_dict(raw_dict):
 def parse_activity_raw_dict_running(raw_dict):
     # file id section
     file_id_msg = raw_dict["file_id_mesgs"][0]
-    dict = {"type": "activity"}
-    dict["creation_date"] = file_id_msg["time_created"]
+    id_dict = {"type": "activity"}
+    id_dict["creation_date"] = file_id_msg["time_created"]
 
     # session section
     session_msg = raw_dict["session_mesgs"][0]
+    id_dict["sport"] = session_msg["sport"]
+    id_dict["sub-sport"] = session_msg["sport"]
+    dict = {"id": id_dict}
     fields = \
         [
             # AVERAGES #
