@@ -31,8 +31,10 @@ def pick(dictionary, keys, allow_none=False):
         return {key: dictionary[key] for key in keys}
 
 
-def pick_list(dictionaries, keys, allow_none=False):
-    return [pick(d, keys, allow_none) for d in dictionaries]
+def pick_list(dictionaries, keys, allow_none=False, filter_func=None):
+    if filter_func is None:
+        return [pick(d, keys, allow_none) for d in dictionaries]
+    return [pick(d, keys, allow_none) for d in dictionaries if filter_func(d)]
 
 
 # TIME METHODS #
