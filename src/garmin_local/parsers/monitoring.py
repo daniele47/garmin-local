@@ -20,4 +20,10 @@ def parse_monitoring_raw_dict(raw_dict):
     fields = ["stress_level_time", "stress_level_value"]
     dict["stress_level"] = utils.pick_list(mesgs, fields)
 
+    # resting heart rate section
+    mesgs = raw_dict["monitoring_hr_data_mesgs"]
+    fields = ["current_day_resting_heart_rate",
+              "resting_heart_rate", "timestamp"]
+    dict["resting_hr"] = utils.pick_list(mesgs, fields)
+
     return dict
