@@ -29,6 +29,9 @@ def parse_fit_raw_dict_into_dict(raw_dict):  # raw_dict -> dict
         case 49:
             import garmin_local.parsers.sleep as sleep
             return sleep.parse_sleep_raw_dict(raw_dict)
+        case 68:
+            import garmin_local.parsers.hrv as hrv
+            return hrv.parse_hrv_raw_dict(raw_dict)
         case fit_type:
             raise ValueError(f"unsupported fit type: {fit_type}")
 
