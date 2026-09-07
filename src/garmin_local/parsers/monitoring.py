@@ -50,6 +50,17 @@ def parse_monitoring_raw_dict(raw_dict):
         if heart_rate is not None:
             heart_rate_list.append({"heart_rate": heart_rate,
                                     "timestamp": time})
+        # TODO: steps, intensity minutes, calories:
+        #   - needs to understand how to deduce them from dictionaries with
+        #       `activity_type` inside `monitoring_mesgs`
+
     dict["heart_rate"] = heart_rate_list
+
+    # TODO: floors, autodetected movement:
+    #   - floors via `279` key, which contains array of dict like
+    #       {0: 3530, 253: 1157562240} this, where:
+    #       - 0   = altitude (3530 / 5 - 500 to get proper altitude (206m)
+    #       - 253 = garmin seconds timestamp
+    #   - sedentary vs moving from event_mesgs (parse event activity type)
 
     return dict
