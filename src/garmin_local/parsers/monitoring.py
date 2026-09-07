@@ -1,4 +1,6 @@
 import garmin_local.utils as utils
+from garmin_fit_sdk import convert_datetime_to_timestamp as date_to_gsecs
+from garmin_fit_sdk import convert_timestamp_to_datetime as gsces_to_date
 
 
 def parse_monitoring_raw_dict(raw_dict):
@@ -25,5 +27,27 @@ def parse_monitoring_raw_dict(raw_dict):
     fields = ["current_day_resting_heart_rate",
               "resting_heart_rate", "timestamp"]
     dict["resting_hr"] = utils.pick_list(mesgs, fields)
+
+    # activity/heart rate section
+    mesgs = raw_dict["monitoring_mesgs"]
+    heart_rate_list = []
+    time = None
+    for msg in mesgs:
+        time_buffer = msg.get("timestamp")
+        time_16 = msg.get("timestamp_16")
+        assert time_buffer is None or time_16 is None
+        if time_buffer is not None:  # full time
+            time = time_buffer
+        if time_16 is not None:  # 16 bit time
+            gsecs = date_to_gsecs(time)
+            time = utils.reconstruct_timestamp(gsecs, time_16)
+            time = gsces_to_date(time)
+
+        # heart rate
+        heart_rate = msg.get("heart_rate")
+        if heart_rate is not None:
+            heart_rate_list.append({"heart_rate": heart_rate,
+                                    "timestamp": time})
+    dict["heart_rate"] = heart_rate_list
 
     return dict
