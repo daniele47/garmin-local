@@ -25,25 +25,33 @@ if len(errors) != 0:
         print(f"- {error}")
     sys.exit(1)
 
-NO_SKIP_ENV = os.getenv("NO_SKIP")
+SKIP_ENV = os.getenv("SKIP")
 skip = []
-if NO_SKIP_ENV is None or NO_SKIP_ENV == "digits"[:len(NO_SKIP_ENV)]:
-    skip = [
-        "file_creator_mesgs", "activity_mesgs", "timestamp_correlation_mesgs",
-        "device_info_mesgs", "device_settings_mesgs", "user_profile_mesgs",
-        "sport_mesgs", "training_settings_mesgs", "zones_target_mesgs",
-        "training_file_mesgs"
-    ]
+skip_digits = False
+if SKIP_ENV is not None:
+    skip = [x.strip() for x in SKIP_ENV.split(",")]
+    if "digits" in skip:
+        skip.remove("digits")
+        skip_digits = True
 
 
-for message in messages:
-    if len(skip) == 0 or (not message.isdigit() and message not in skip):
+def message_iter(messages, skip, skip_digits):
+    for message in messages:
         print(f"{message}:")
         pprint.pprint(messages[message])
         print("-" * 100)
 
+
 for message in messages:
-    if len(skip) == 0 or (not message.isdigit() and message not in skip):
-        key = messages[message]
-        print(f"{message}: {len(key)} ({type(key)})")
-        print("-" * 100)
+    if (skip_digits and message.isdigit()) or (message in skip):
+        continue
+    print(f"{message}:")
+    pprint.pprint(messages[message])
+    print("-" * 100)
+
+for message in messages:
+    if (skip_digits and message.isdigit()) or (message in skip):
+        continue
+    key = messages[message]
+    print(f"{message}: {len(key)} ({type(key)})")
+    print("-" * 100)
