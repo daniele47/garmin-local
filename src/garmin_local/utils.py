@@ -24,5 +24,12 @@ def init_logging():
 
 
 # PICK FIELDS FROM A DICTIONARY #
-def pick(dictionary, keys):
-    return {key: dictionary[key] for key in keys}
+def pick(dictionary, keys, allow_none=False):
+    if allow_none:
+        return {key: dictionary.get(key) for key in keys}
+    else:
+        return {key: dictionary[key] for key in keys}
+
+
+def pick_list(dictionaries, keys, allow_none=False):
+    return [pick(d, keys, allow_none) for d in dictionaries]
