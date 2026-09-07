@@ -1,5 +1,7 @@
 #!/bin/env python
 
+# pip install PyQt6 PyQt6-WebEngine folium
+
 import sys
 import math
 from PyQt6.QtWidgets import QApplication, QMainWindow
