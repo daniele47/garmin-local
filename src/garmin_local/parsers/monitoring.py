@@ -8,21 +8,21 @@ def parse_monitoring_raw_dict(raw_dict):
     dict = parsers.init_dict_id(raw_dict, "monitoring")
 
     # spo2 section
-    mesgs = raw_dict["spo2_data_mesgs"]
+    mesgs = raw_dict.get("spo2_data_mesgs")
     fields = ["timestamp", "reading_spo2"]
-    dict["spo2"] = utils.pick_list(mesgs, fields)
+    dict["spo2"] = utils.pick_list(mesgs, fields, allow_none_dict=True)
 
     # respiration section
     def filter(x): x["respiration_rate"] >= 0
-    mesgs = raw_dict["respiration_rate_mesgs"]
+    mesgs = raw_dict.get("respiration_rate_mesgs")
     fields = ["respiration_rate", "timestamp"]
-    dict["respiration"] = utils.pick_list(mesgs, fields, filter_func=filter)
+    dict["respiration"] = utils.pick_list(mesgs, fields, filter_func=filter, allow_none_dict=True)
 
     # stress level section
     def filter(x): x["stress_level_value"] >= 0
-    mesgs = raw_dict["stress_level_mesgs"]
+    mesgs = raw_dict.get("stress_level_mesgs")
     fields = ["stress_level_time", "stress_level_value"]
-    dict["stress_level"] = utils.pick_list(mesgs, fields, filter_func=filter)
+    dict["stress_level"] = utils.pick_list(mesgs, fields, filter_func=filter, allow_none_dict=True)
 
     # resting heart rate section
     mesgs = raw_dict["monitoring_hr_data_mesgs"]

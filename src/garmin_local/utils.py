@@ -24,17 +24,19 @@ def init_logging():
 
 
 # PICK FIELDS FROM A DICTIONARY #
-def pick(dictionary, keys, allow_none=False):
-    if allow_none:
+def pick(dictionary, keys, allow_none_fields=False):
+    if allow_none_fields:
         return {key: dictionary.get(key) for key in keys}
     else:
         return {key: dictionary[key] for key in keys}
 
 
-def pick_list(dictionaries, keys, allow_none=False, filter_func=None):
+def pick_list(dictionaries, keys, allow_none_fields=False, allow_none_dict=False, filter_func=None):
+    if allow_none_dict and dictionaries is None:
+        return []
     if filter_func is None:
-        return [pick(d, keys, allow_none) for d in dictionaries]
-    return [pick(d, keys, allow_none) for d in dictionaries if filter_func(d)]
+        return [pick(d, keys, allow_none_fields) for d in dictionaries]
+    return [pick(d, keys, allow_none_fields) for d in dictionaries if filter_func(d)]
 
 
 # TIME METHODS #
