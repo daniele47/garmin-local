@@ -25,8 +25,9 @@ if len(errors) != 0:
         print(f"- {error}")
     sys.exit(1)
 
+NO_SKIP_ENV = os.getenv("NO_SKIP")
 skip = []
-if os.getenv("NO_SKIP") is None:
+if NO_SKIP_ENV is None or NO_SKIP_ENV == "digits"[:len(NO_SKIP_ENV)]:
     skip = [
         "file_creator_mesgs", "activity_mesgs", "timestamp_correlation_mesgs",
         "device_info_mesgs", "device_settings_mesgs", "user_profile_mesgs",
@@ -36,13 +37,13 @@ if os.getenv("NO_SKIP") is None:
 
 
 for message in messages:
-    if not message.isdigit() and message not in skip:
+    if len(skip) == 0 or (not message.isdigit() and message not in skip):
         print(f"{message}:")
         pprint.pprint(messages[message])
         print("-" * 100)
 
 for message in messages:
-    if not message.isdigit() and message not in skip:
+    if len(skip) == 0 or (not message.isdigit() and message not in skip):
         key = messages[message]
         print(f"{message}: {len(key)} ({type(key)})")
         print("-" * 100)

@@ -1,13 +1,11 @@
-# python project to manage garmin devices data locally
+# python project to manage garmin devices locally
 
-NOTE: this isn't intended as a garmin connect replacement, only a way to aggregate garmin device data locally
-
-# how to build
+## how to build
 
 - enter into repository top level directory, and execute the following commands from there
 - use `direnv` or run `source .envrc` manually to automatically initialize venv 
 
-# ideas
+## ideas
 
 AGGREGATE STATS:
     - mostly already computed in .fit files
@@ -15,3 +13,10 @@ AGGREGATE STATS:
         - min/max elevation: just min/max elevation from records
         - moving time = time - #records with speed = 0.0
         - for run/walk/idle -> use splits with `split_type = rwd_run/walk/stand`
+
+## todo
+
+.FIT FILE CREATORS
+- gpx -> `Courses .fit` file converter (even better if with road indications too!) 
+- coords -> `Location .fit` file creator
+
