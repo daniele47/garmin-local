@@ -13,8 +13,12 @@ if len(sys.argv) == 2:
 
 path = Path("~/Desktop/2026-08-29-18-36-03.fit").expanduser()
 path_m = Path("~/Desktop/Monitor/M9600000.FIT").expanduser()
+path_s = Path("~/Desktop/watch/Sleep/G96A3446.fit").expanduser()
 i = parsers.parse_fit_file_into_dict(path)
 pprint(i)
 print("#"*80)
 i = parsers.parse_fit_file_into_dict(path_m)
+pprint(i)
+print("#"*80)
+i = parsers.parse_fit_file_into_dict(path_s)
 pprint(i)

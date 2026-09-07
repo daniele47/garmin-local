@@ -26,6 +26,9 @@ def parse_fit_raw_dict_into_dict(raw_dict):  # raw_dict -> dict
         case "monitoring_b":    # /Monitor
             import garmin_local.parsers.monitoring as monitoring
             return monitoring.parse_monitoring_raw_dict(raw_dict)
+        case 49:
+            import garmin_local.parsers.sleep as sleep
+            return sleep.parse_sleep_raw_dict(raw_dict)
         case fit_type:
             raise ValueError(f"unsupported fit type: {fit_type}")
 
