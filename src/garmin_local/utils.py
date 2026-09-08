@@ -42,6 +42,11 @@ def __skipped(dictionary, keys):
 
 
 def pick(dictionaries, keys, allow_none_fields=False, allow_none_dict=False, filter_func=None, rename_mapping=None):
+    if dictionaries is None:
+        if allow_none_dict:
+            return []
+        else:
+            raise ValueError("Invalid None dictionaries")
     skipped = __skipped(dictionaries, keys)
     logging.debug(f"Taken keys: '{keys}'. Skipped keys: '{skipped}'")
     if rename_mapping is not None:
@@ -49,8 +54,6 @@ def pick(dictionaries, keys, allow_none_fields=False, allow_none_dict=False, fil
     if isinstance(dictionaries, dict):
         return __pick(dictionaries, keys, allow_none_fields=allow_none_fields)
     elif isinstance(dictionaries, list):
-        if allow_none_dict and dictionaries is None:
-            return []
         if filter_func is None:
             return [__pick(d, keys, allow_none_fields, rename_mapping) for d in dictionaries]
         return [__pick(d, keys, allow_none_fields, rename_mapping) for d in dictionaries if filter_func(d)]
