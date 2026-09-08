@@ -16,7 +16,6 @@ def degrees_to_semicircles(degrees):
 # INITIALIZE LOGGING #
 def init_logging():
     log_level = os.getenv("LOG_LEVEL", "WARNING").upper()
-
     logging.basicConfig(
         level=getattr(logging, log_level, logging.WARNING),
         format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
@@ -24,11 +23,12 @@ def init_logging():
 
 
 # PICK FIELDS FROM A DICTIONARY #
-def __pick(dictionary, keys, allow_none_fields=False):
+def __pick(dictionary, keys, allow_none_fields=False, rename_mapping=None):
+    rename_mapping = rename_mapping or {}
     if allow_none_fields:
-        return {key: dictionary.get(key) for key in keys}
+        return {rename_mapping.get(key, key): dictionary.get(key) for key in keys}
     else:
-        return {key: dictionary[key] for key in keys}
+        return {rename_mapping.get(key, key): dictionary[key] for key in keys}
 
 
 def __skipped(dictionary, keys):
@@ -41,17 +41,19 @@ def __skipped(dictionary, keys):
         return acc_skipped
 
 
-def pick(dictionaries, keys, allow_none_fields=False, allow_none_dict=False, filter_func=None):
+def pick(dictionaries, keys, allow_none_fields=False, allow_none_dict=False, filter_func=None, rename_mapping=None):
     skipped = __skipped(dictionaries, keys)
     logging.debug(f"Taken keys: '{keys}'. Skipped keys: '{skipped}'")
+    if rename_mapping is not None:
+        logging.debug(f"Renaming fields: '{rename_mapping}'")
     if isinstance(dictionaries, dict):
         return __pick(dictionaries, keys, allow_none_fields=allow_none_fields)
     elif isinstance(dictionaries, list):
         if allow_none_dict and dictionaries is None:
             return []
         if filter_func is None:
-            return [__pick(d, keys, allow_none_fields) for d in dictionaries]
-        return [__pick(d, keys, allow_none_fields) for d in dictionaries if filter_func(d)]
+            return [__pick(d, keys, allow_none_fields, rename_mapping) for d in dictionaries]
+        return [__pick(d, keys, allow_none_fields, rename_mapping) for d in dictionaries if filter_func(d)]
 
 
 # TIME METHODS #

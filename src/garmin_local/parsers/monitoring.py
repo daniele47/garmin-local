@@ -13,16 +13,16 @@ def parse_monitoring_raw_dict(raw_dict):
     dict["spo2"] = utils.pick(mesgs, fields, allow_none_dict=True)
 
     # respiration section
-    def filter(x): x["respiration_rate"] >= 0
+    def filter(x): return x["respiration_rate"] >= 0
     mesgs = raw_dict.get("respiration_rate_mesgs")
     fields = ["respiration_rate", "timestamp"]
     dict["respiration"] = utils.pick(mesgs, fields, filter_func=filter, allow_none_dict=True)
 
     # stress level section
-    def filter(x): x["stress_level_value"] >= 0
+    def filter(x): return x["stress_level_value"] >= 0
     mesgs = raw_dict.get("stress_level_mesgs")
-    fields = ["stress_level_time", "stress_level_value"]
-    dict["stress_level"] = utils.pick(mesgs, fields, filter_func=filter, allow_none_dict=True)
+    fields = ["stress_level_time", "stress_level_value", 3]
+    dict["stress_level"] = utils.pick(mesgs, fields, filter_func=filter, allow_none_dict=True, rename_mapping={3: "body_battery"})
 
     # resting heart rate section
     mesgs = raw_dict["monitoring_hr_data_mesgs"]
