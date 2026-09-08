@@ -26,8 +26,7 @@ def parse_monitoring_raw_dict(raw_dict):
 
     # resting heart rate section
     mesgs = raw_dict["monitoring_hr_data_mesgs"]
-    fields = ["current_day_resting_heart_rate",
-              "resting_heart_rate", "timestamp"]
+    fields = ["current_day_resting_heart_rate", "resting_heart_rate", "timestamp"]
     dict["resting_hr"] = utils.pick(mesgs, fields)
 
     # activity/heart rate section
@@ -41,15 +40,13 @@ def parse_monitoring_raw_dict(raw_dict):
         if time_buffer is not None:  # full time
             time = time_buffer
         if time_16 is not None:  # 16 bit time
-            gsecs = date_to_gsecs(time)
-            time = utils.reconstruct_timestamp(gsecs, time_16)
-            time = gsces_to_date(time)
+            time = gsces_to_date(utils.reconstruct_timestamp(date_to_gsecs(time), time_16))
 
         # heart rate
         heart_rate = msg.get("heart_rate")
         if heart_rate is not None:
-            heart_rate_list.append({"heart_rate": heart_rate,
-                                    "timestamp": time})
+            heart_rate_list.append({"heart_rate": heart_rate, "timestamp": time})
+
         # TODO: steps, intensity minutes, calories:
         #   - needs to understand how to deduce them from dictionaries with
         #       `activity_type` inside `monitoring_mesgs`

@@ -20,47 +20,25 @@ def parse_activity_raw_dict_running(raw_dict):
 
     # session section
     session_msg = raw_dict["session_mesgs"][0]
-    fields = \
-        [
-            # SPORT TYPE #
-            "sport",
-            "sub_sport",
-            # AVERAGES #
-            "avg_heart_rate",
-            "avg_power",
-            "avg_stance_time",
-            "avg_step_length",
-            "avg_temperature",
-            "avg_vertical_oscillation",
-            "avg_vertical_ratio",
-            "enhanced_avg_speed",
-            # MAXIMUM #
-            "enhanced_max_speed",
-            "max_heart_rate",
-            "max_power",
-            "max_temperature",
-            # MINIMUM #
-            "min_temperature",
-            # TOTALS #
-            "total_anaerobic_training_effect",
-            "total_ascent",
-            "total_calories",
-            "total_descent",
-            "total_distance",
-            "total_elapsed_time",
-            "total_strides",
-            "total_timer_time",
-            "total_training_effect",
-            "total_work",
-            # OTHERS #
-            "metabolic_calories",
-            "normalized_power",
-        ]
+    fields = [
+        # SPORT TYPE #
+        "sport", "sub_sport",
+        # AVERAGES #
+        "avg_heart_rate", "avg_power", "avg_stance_time", "avg_step_length", "avg_temperature",
+        "avg_vertical_oscillation", "avg_vertical_ratio", "enhanced_avg_speed",
+        # MAXIMUM #
+        "enhanced_max_speed", "max_heart_rate", "max_power", "max_temperature",
+        # MINIMUM #
+        "min_temperature",
+        # TOTALS #
+        "total_anaerobic_training_effect", "total_ascent", "total_calories", "total_descent", "total_distance",
+        "total_elapsed_time", "total_strides", "total_timer_time", "total_training_effect", "total_work",
+        # OTHERS #
+        "metabolic_calories", "normalized_power",
+    ]
     session_dict = utils.pick(session_msg, fields)
-    session_dict["avg_cadence"] = session_msg["avg_cadence"] + \
-        session_msg["avg_fractional_cadence"]
-    session_dict["max_cadence"] = session_msg["max_cadence"] + \
-        session_msg["max_fractional_cadence"]
+    session_dict["avg_cadence"] = session_msg["avg_cadence"] + session_msg["avg_fractional_cadence"]
+    session_dict["max_cadence"] = session_msg["max_cadence"] + session_msg["max_fractional_cadence"]
     dict["session"] = session_dict
 
     return dict
