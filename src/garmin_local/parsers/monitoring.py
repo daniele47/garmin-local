@@ -53,11 +53,12 @@ def parse_monitoring_raw_dict(raw_dict):
 
     dict["heart_rate"] = heart_rate_list
 
-    # TODO: floors, autodetected movement:
-    #   - floors via `279` key, which contains array of dict like
-    #       {0: 3530, 253: 1157562240} this, where:
-    #       - 0   = altitude (3530 / 5 - 500 to get proper altitude (206m)
-    #       - 253 = garmin seconds timestamp
-    #   - sedentary vs moving from event_mesgs (parse event activity type)
+    # elevation
+    mesgs = raw_dict.get("279")
+    elevation_list = []
+    if mesgs is not None:
+        for msg in mesgs:
+            elevation_list.append({"elevation": msg[0] / 5 - 500, "timestamp": gsces_to_date(msg[253])})
+    dict["elevation"] = elevation_list
 
     return dict
