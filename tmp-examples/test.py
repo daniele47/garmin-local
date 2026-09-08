@@ -2,8 +2,11 @@
 
 import sys
 import os
-from garmin_fit_sdk import Decoder, Stream
 import pprint
+import garmin_local.utils as utils
+import garmin_local.parsers as parsers
+
+utils.init_logging()
 
 if len(sys.argv) < 2:
     print("Usage: ./test.py <filename>")
@@ -15,15 +18,9 @@ if not os.path.isfile(filename):
     print(f"'{filename}' is not a file!")
     sys.exit(1)
 
-stream = Stream.from_file(filename)
-decoder = Decoder(stream)
-messages, errors = decoder.read()
-
-if len(errors) != 0:
-    print("errors: ")
-    for error in errors:
-        print(f"- {error}")
-    sys.exit(1)
+stream = parsers.parse_fit_file_into_stream(filename)
+raw_dict = parsers.parse_fit_stream_into_raw_dict(stream)
+fit_dict = parsers.parse_fit_raw_dict_into_dict(raw_dict)
 
 ONLY_ENV = os.getenv("ONLY")
 only = []
@@ -46,20 +43,25 @@ def message_iter(messages, skip, skip_digits):
         print("-" * 100)
 
 
-for message in messages:
+pprint.pprint(fit_dict)
+print(f"{"-" * 100 + "\n"}" * 3, end="")
+
+for message in raw_dict:
     if not len(only) == 0 and message not in only:
         continue
     if (skip_digits and message.isdigit()) or (message in skip):
         continue
     print(f"{message}:")
-    pprint.pprint(messages[message])
+    pprint.pprint(raw_dict[message])
     print("-" * 100)
+print(f"{"-" * 100 + "\n"}" * 2, end="")
 
-for message in messages:
+for message in raw_dict:
     if not len(only) == 0 and message not in only:
         continue
     if (skip_digits and message.isdigit()) or (message in skip):
         continue
-    key = messages[message]
+    key = raw_dict[message]
     print(f"{message}: {len(key)} ({type(key)})")
     print("-" * 100)
+print(f"{"-" * 100 + "\n"}" * 2, end="")

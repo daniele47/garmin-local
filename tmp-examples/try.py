@@ -1,5 +1,6 @@
 #!/bin/env python
 
+import garmin_local.utils as utils
 import garmin_local.parsers as parsers
 from pprint import pprint
 from pathlib import Path
@@ -10,6 +11,8 @@ if len(sys.argv) == 2:
     i = parsers.parse_fit_file_into_dict(path)
     pprint(i)
     sys.exit(0)
+
+utils.init_logging()
 
 path = Path("~/Desktop/2026-08-29-18-36-03.fit").expanduser()
 path_m = Path("~/Desktop/watch/Monitor/M9600000.FIT").expanduser()

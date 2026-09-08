@@ -24,19 +24,34 @@ def init_logging():
 
 
 # PICK FIELDS FROM A DICTIONARY #
-def pick(dictionary, keys, allow_none_fields=False):
+def __pick(dictionary, keys, allow_none_fields=False):
     if allow_none_fields:
         return {key: dictionary.get(key) for key in keys}
     else:
         return {key: dictionary[key] for key in keys}
 
 
-def pick_list(dictionaries, keys, allow_none_fields=False, allow_none_dict=False, filter_func=None):
-    if allow_none_dict and dictionaries is None:
-        return []
-    if filter_func is None:
-        return [pick(d, keys, allow_none_fields) for d in dictionaries]
-    return [pick(d, keys, allow_none_fields) for d in dictionaries if filter_func(d)]
+def __skipped(dictionary, keys):
+    if isinstance(dictionary, dict):
+        return {key for key in dictionary if key not in keys}
+    elif isinstance(dictionary, list):
+        acc_skipped = set()
+        for item in dictionary:
+            acc_skipped.update(__skipped(item, keys))
+        return acc_skipped
+
+
+def pick(dictionaries, keys, allow_none_fields=False, allow_none_dict=False, filter_func=None):
+    skipped = __skipped(dictionaries, keys)
+    logging.debug(f"Taken keys: '{keys}'. Skipped keys: '{skipped}'")
+    if isinstance(dictionaries, dict):
+        return __pick(dictionaries, keys, allow_none_fields=allow_none_fields)
+    elif isinstance(dictionaries, list):
+        if allow_none_dict and dictionaries is None:
+            return []
+        if filter_func is None:
+            return [__pick(d, keys, allow_none_fields) for d in dictionaries]
+        return [__pick(d, keys, allow_none_fields) for d in dictionaries if filter_func(d)]
 
 
 # TIME METHODS #

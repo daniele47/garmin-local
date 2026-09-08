@@ -1,14 +1,17 @@
 from garmin_fit_sdk import Decoder, Stream
+import logging
 
 # parsing steps
 # file -> stream -> raw_dict -> dict
 
 
 def parse_fit_file_into_stream(filename):  # file -> stream
+    logging.info(f"Parsing fit file ({filename}) into stream")
     return Stream.from_file(filename)
 
 
 def parse_fit_stream_into_raw_dict(stream):  # stream -> raw_dict
+    logging.info("Parsing fit stream into raw dict")
     decoder = Decoder(stream)
     messages, errors = decoder.read()
     if errors:
@@ -22,15 +25,19 @@ def parse_fit_raw_dict_into_dict(raw_dict):  # raw_dict -> dict
     match file_id_mesgs[0]["type"]:
         case "activity":        # /Activity
             import garmin_local.parsers.activity as activity
+            logging.info("Parsing fit raw dict as activity dict")
             return activity.parse_activity_raw_dict(raw_dict)
         case "monitoring_b":    # /Monitor
             import garmin_local.parsers.monitoring as monitoring
+            logging.info("Parsing fit raw dict as monitoring dict")
             return monitoring.parse_monitoring_raw_dict(raw_dict)
-        case 49:
+        case 49:                # /Sleep
             import garmin_local.parsers.sleep as sleep
+            logging.info("Parsing fit raw dict as sleep dict")
             return sleep.parse_sleep_raw_dict(raw_dict)
-        case 68:
+        case 68:                # /HRVStatus
             import garmin_local.parsers.hrv as hrv
+            logging.info("Parsing fit raw dict as hrv dict")
             return hrv.parse_hrv_raw_dict(raw_dict)
         case fit_type:
             raise ValueError(f"unsupported fit type: {fit_type}")

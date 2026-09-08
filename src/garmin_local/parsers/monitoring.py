@@ -10,25 +10,25 @@ def parse_monitoring_raw_dict(raw_dict):
     # spo2 section
     mesgs = raw_dict.get("spo2_data_mesgs")
     fields = ["timestamp", "reading_spo2"]
-    dict["spo2"] = utils.pick_list(mesgs, fields, allow_none_dict=True)
+    dict["spo2"] = utils.pick(mesgs, fields, allow_none_dict=True)
 
     # respiration section
     def filter(x): x["respiration_rate"] >= 0
     mesgs = raw_dict.get("respiration_rate_mesgs")
     fields = ["respiration_rate", "timestamp"]
-    dict["respiration"] = utils.pick_list(mesgs, fields, filter_func=filter, allow_none_dict=True)
+    dict["respiration"] = utils.pick(mesgs, fields, filter_func=filter, allow_none_dict=True)
 
     # stress level section
     def filter(x): x["stress_level_value"] >= 0
     mesgs = raw_dict.get("stress_level_mesgs")
     fields = ["stress_level_time", "stress_level_value"]
-    dict["stress_level"] = utils.pick_list(mesgs, fields, filter_func=filter, allow_none_dict=True)
+    dict["stress_level"] = utils.pick(mesgs, fields, filter_func=filter, allow_none_dict=True)
 
     # resting heart rate section
     mesgs = raw_dict["monitoring_hr_data_mesgs"]
     fields = ["current_day_resting_heart_rate",
               "resting_heart_rate", "timestamp"]
-    dict["resting_hr"] = utils.pick_list(mesgs, fields)
+    dict["resting_hr"] = utils.pick(mesgs, fields)
 
     # activity/heart rate section
     mesgs = raw_dict["monitoring_mesgs"]

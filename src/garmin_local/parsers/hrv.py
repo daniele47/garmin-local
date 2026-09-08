@@ -8,11 +8,11 @@ def parse_hrv_raw_dict(raw_dict):
     # hrv value section
     mesgs = raw_dict["hrv_value_mesgs"]
     fields = ["timestamp", "value"]
-    dict["hrv_values"] = utils.pick_list(mesgs, fields)
+    dict["hrv_values"] = utils.pick(mesgs, fields)
 
     # event section
     mesgs = raw_dict["hrv_status_summary_mesgs"]
     fields = ["last_night_5_min_high", "last_night_average", "status"]
-    dict["hrv_stats"] = utils.pick_list(mesgs, fields, allow_none_fields=True)
+    dict["hrv_stats"] = utils.pick(mesgs, fields, allow_none_fields=True)
 
     return dict

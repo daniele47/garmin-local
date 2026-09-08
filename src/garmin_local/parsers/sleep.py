@@ -24,17 +24,17 @@ def parse_sleep_raw_dict(raw_dict):
         "sleep_recovery_score",
         "sleep_restlessness_score",
     ]
-    dict["sleep_stats"] = utils.pick_list(mesgs, fields)
+    dict["sleep_stats"] = utils.pick(mesgs, fields)
 
     # sleep levels section
     mesgs = raw_dict["sleep_level_mesgs"]
     fields = ["timestamp", "sleep_level"]
-    dict["sleep_levels"] = utils.pick_list(mesgs, fields)
+    dict["sleep_levels"] = utils.pick(mesgs, fields)
 
     # event section
     mesgs = raw_dict["event_mesgs"]
     fields = ["timestamp", "event_type"]
-    dict["events"] = utils.pick_list(mesgs, fields)
+    dict["events"] = utils.pick(mesgs, fields)
     if len(mesgs) != 2:
         logging.warning(f"{len(mesgs)} instead of 2 expected sleep events!")
 
