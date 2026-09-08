@@ -9,17 +9,12 @@ import garmin_local.parsers as parsers
 utils.init_logging()
 
 
-def message_iter(messages, skip, skip_digits):
-    for message in messages:
-        print(f"{message}:")
-        pprint.pprint(messages[message])
-        print("-" * 100)
-
-
 for filename in sys.argv[1:]:
     if not os.path.isfile(filename):
         print(f"'{filename}' is not a file!")
-        sys.exit(1)
+        continue
+    else:
+        print(f"File {filename}:")
 
     stream = parsers.parse_fit_file_into_stream(filename)
     raw_dict = parsers.parse_fit_stream_into_raw_dict(stream)
@@ -40,18 +35,22 @@ for filename in sys.argv[1:]:
 
     if os.getenv("NO_DICT") is None:
         pprint.pprint(fit_dict)
-        print("-" * 100 + "\n")
+        if len(fit_dict) > 0:
+            print("-" * 100 + "\n")
 
     if os.getenv("NO_RAWDICT") is None:
+        count = 0
         for message in raw_dict:
             if not len(only) == 0 and message not in only:
                 continue
             if (skip_digits and message.isdigit()) or (message in skip):
                 continue
+            count += 1
             print(f"{message}:")
             pprint.pprint(raw_dict[message])
             print("\n")
-        print("-" * 100 + "\n")
+        if count > 0:
+            print("-" * 100 + "\n")
 
         for message in raw_dict:
             if not len(only) == 0 and message not in only:
