@@ -34,6 +34,7 @@ def parse_monitoring_raw_dict(raw_dict):
     mesgs = raw_dict["monitoring_mesgs"]
     heart_rate_list = []
     climb_list = []
+    intensity_min_list = []
     time = None
     for msg in mesgs:
         time_buffer = msg.get("timestamp")
@@ -52,7 +53,16 @@ def parse_monitoring_raw_dict(raw_dict):
         # ascent / descent
         cum_ascent = msg.get(35)
         if cum_ascent is not None:
-            climb_list.append({"cum_ascent": cum_ascent, "cum_descent": msg.get(36), "timestamp": time})
+            climb_list.append({"cum_ascent": msg[35], "cum_descent": msg.get(36), "timestamp": time})
+
+        # intensity minutes
+        low_intensity = msg.get(37)
+        if low_intensity is not None:
+            intensity_min_list.append({
+                "low_intensity_minutes": msg[37],
+                "high_intensity_minutes": msg[38],
+                "timestamp": time,
+            })
 
         # steps, distance, calories
         # ### TODO: get not cumulative (keep run/walk split ?)                ###
@@ -60,6 +70,7 @@ def parse_monitoring_raw_dict(raw_dict):
 
     dict["heart_rate"] = heart_rate_list
     dict["climb"] = climb_list
+    dict["intensity_minutes"] = intensity_min_list
 
     # elevation
     mesgs = raw_dict.get("279")
