@@ -63,6 +63,8 @@ def parse_monitoring_raw_dict(raw_dict):
     intensity_min_list = []
     movement_list = []
     movement_buffer_dict = {}
+    movement_initialized_set = set()
+    movement_initialized = 0
     time = None
     for msg in mesgs:
         time_buffer = msg.get("timestamp")
@@ -99,6 +101,11 @@ def parse_monitoring_raw_dict(raw_dict):
         # steps, distance, calories
         activity_type = msg.get("activity_type")
         if activity_type is not None:
+            if movement_initialized == 0:
+                if activity_type in movement_initialized_set:
+                    movement_initialized = 1
+                else:
+                    movement_initialized_set.add(activity_type)
             if activity_type not in movement_buffer_dict:
                 movement_buffer_dict[activity_type] = {}
             # get cum amounts x type
@@ -106,7 +113,7 @@ def parse_monitoring_raw_dict(raw_dict):
                 case "walking" | "running":
                     cycles = msg["cycles"]
                     steps = cycles * 2
-                    distance = msg.get("distance", conversions_dict[activity_type]["cycles_to_distance"] * cycles)
+                    distance = conversions_dict[activity_type]["cycles_to_distance"] * cycles
                     calories = msg.get("active_calories")
                     if calories is not None:
                         movement_buffer_dict[activity_type]["cal"] = calories
@@ -123,6 +130,11 @@ def parse_monitoring_raw_dict(raw_dict):
                         movement_buffer_dict[activity_type]["dist"] = 0
                     else:
                         continue
+
+            # remove partial init entries
+            if movement_initialized == 1 and len(movement_list) >= 2:
+                movement_list = movement_list[-1:]
+                movement_initialized = 2
 
             # sum up all cumulative values and put into movement list
             total_steps = 0
