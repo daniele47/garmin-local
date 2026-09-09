@@ -22,7 +22,8 @@ def parse_monitoring_raw_dict(raw_dict):
     def filter(x): return x["stress_level_value"] >= 0
     mesgs = raw_dict.get("stress_level_mesgs")
     fields = ["stress_level_time", "stress_level_value", 3]
-    dict["stress_level"] = utils.pick(mesgs, fields, filter_func=filter, allow_none_dict=True, rename_mapping={3: "body_battery"})
+    rename_mapping = {3: "body_battery", "stress_level_time": "timestamp", "stress_level_value": "stress_level"}
+    dict["stress_level"] = utils.pick(mesgs, fields, filter_func=filter, allow_none_dict=True, rename_mapping=rename_mapping)
 
     # resting heart rate section
     mesgs = raw_dict["monitoring_hr_data_mesgs"]
@@ -56,7 +57,7 @@ def parse_monitoring_raw_dict(raw_dict):
         # ascent / descent
         cum_ascent = msg.get(35)
         if cum_ascent is not None:
-            climb_list.append({"cum_ascent": cum_ascent, "cum_descent": msg.get(36)})
+            climb_list.append({"cum_ascent": cum_ascent, "cum_descent": msg.get(36), "timestamp": time})
 
         # steps, distance, calories
         # ### TODO: get not cumulative (keep run/walk split ?)                ###
