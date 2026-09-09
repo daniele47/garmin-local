@@ -81,7 +81,11 @@ def parse_monitoring_raw_dict(raw_dict):
         # ascent / descent
         cum_ascent = msg.get(35)
         if cum_ascent is not None:
-            climb_list.append({"cum_ascent": msg[35], "cum_descent": msg.get(36), "timestamp": time})
+            cum_descent = msg.get(36)
+            if cum_descent is not None:
+                cum_descent /= 1000.
+            cum_ascent /= 1000.
+            climb_list.append({"cum_ascent": cum_ascent, "cum_descent": cum_descent, "timestamp": time})
 
         # intensity minutes
         low_intensity = msg.get(37)
@@ -131,7 +135,7 @@ def parse_monitoring_raw_dict(raw_dict):
                 total_distance += val.get("dist", 0)
             movement_list.append({
                 "cum_calories": total_calories,
-                "cum_steps": total_steps,
+                "cum_steps": int(total_steps),
                 "cum_distance": total_distance,
                 "timestamp": time,
             })
