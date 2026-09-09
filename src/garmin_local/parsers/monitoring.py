@@ -98,12 +98,15 @@ def parse_monitoring_raw_dict(raw_dict):
                         movement_buffer_dict[activity_type]["dist"] = distance
                     else:
                         logging.warn(f"movement data lacks 'active_calories' field: {msg}")
+                        continue
                 case _:
                     calories = msg.get("active_calories")
                     if calories is not None:
                         movement_buffer_dict[activity_type]["cal"] = calories
                         movement_buffer_dict[activity_type]["steps"] = 0
                         movement_buffer_dict[activity_type]["dist"] = 0
+                    else:
+                        continue
 
             # sum up all cumulative values and put into movement list
             total_steps = 0
