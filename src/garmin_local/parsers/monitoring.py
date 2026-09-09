@@ -27,11 +27,17 @@ def parse_monitoring_raw_dict(raw_dict):
     # resting heart rate section
     mesgs = raw_dict["monitoring_hr_data_mesgs"]
     fields = ["current_day_resting_heart_rate", "resting_heart_rate", "timestamp"]
-    dict["resting_hr"] = utils.pick(mesgs, fields)
+    dict["resting_heart_rate"] = utils.pick(mesgs, fields)
+
+    # infos
+    mesgs = raw_dict["monitoring_info_mesgs"]
+    fields = ['activity_type', 'cycles_to_calories', 'cycles_to_distance', 'resting_metabolic_rate']
+    dict["info"] = utils.pick(mesgs, fields)
 
     # activity/heart rate section
     mesgs = raw_dict["monitoring_mesgs"]
     heart_rate_list = []
+    climb_list = []
     time = None
     for msg in mesgs:
         time_buffer = msg.get("timestamp")
@@ -47,11 +53,17 @@ def parse_monitoring_raw_dict(raw_dict):
         if heart_rate is not None:
             heart_rate_list.append({"heart_rate": heart_rate, "timestamp": time})
 
+        # ascent / descent
+        cum_ascent = msg.get(35)
+        if cum_ascent is not None:
+            climb_list.append({"cum_ascent": cum_ascent, "cum_descent": msg.get(36)})
+
         # steps, distance, calories
         # ### TODO: get not cumulative (keep run/walk split ?)                ###
         # ### get distance via the cycles * <factor> (it's a field somewhere) ###
 
     dict["heart_rate"] = heart_rate_list
+    dict["climb"] = climb_list
 
     # elevation
     mesgs = raw_dict.get("279")
