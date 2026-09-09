@@ -124,6 +124,16 @@ def parse_monitoring_raw_dict(raw_dict):
                 "timestamp": time,
             })
 
+            # clear useless entries that don't actually update anything
+            if len(movement_list) >= 2:
+                old1 = movement_list[-1]
+                old2 = movement_list[-2]
+                if old1["cum_calories"] == old2["cum_calories"] and \
+                        old1["cum_steps"] == old2["cum_steps"] and \
+                        old1["cum_distance"] == old2["cum_distance"]:
+                    logging.critical(f"{old1} {old2}")
+                    movement_list.pop()
+
     dict["heart_rate"] = heart_rate_list
     dict["climb"] = climb_list
     dict["intensity_minutes"] = intensity_min_list
