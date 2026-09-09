@@ -48,6 +48,8 @@ def parse_monitoring_raw_dict(raw_dict):
     heart_rate_list = []
     climb_list = []
     intensity_min_list = []
+    movement_list = []
+    movement_buffer_dict = {}
     time = None
     for msg in mesgs:
         time_buffer = msg.get("timestamp")
@@ -78,12 +80,47 @@ def parse_monitoring_raw_dict(raw_dict):
             })
 
         # steps, distance, calories
-        # ### TODO: get not cumulative (keep run/walk split ?)                ###
-        # ### get distance via the cycles * <factor> (it's a field somewhere) ###
+        activity_type = msg.get("activity_type")
+        if activity_type is not None:
+            if activity_type not in movement_buffer_dict:
+                movement_buffer_dict[activity_type] = {}
+            # get cum amounts x type
+            match activity_type:
+                case "sedentary": continue
+                case "walking" | "running":
+                    cycles = msg["cycles"]
+                    steps = cycles * 2
+                    distance = msg.get("distance", conversions_dict[activity_type]["cycles_to_distance"] * cycles)
+                    calories = msg["active_calories"]
+                    movement_buffer_dict[activity_type]["cal"] = calories
+                    movement_buffer_dict[activity_type]["steps"] = steps
+                    movement_buffer_dict[activity_type]["dist"] = distance
+                case _:
+                    calories = msg["active_calories"]
+                    movement_buffer_dict[activity_type]["cal"] = calories
+                    movement_buffer_dict[activity_type]["steps"] = 0
+                    movement_buffer_dict[activity_type]["dist"] = 0
+
+            # sum up all cumulative values and put into movement list
+            total_steps = 0
+            total_distance = 0
+            total_calories = 0
+            for i in movement_buffer_dict:
+                val = movement_buffer_dict[i]
+                total_calories += val.get("cal", 0)
+                total_steps += val.get("steps", 0)
+                total_distance += val.get("dist", 0)
+            movement_list.append({
+                "cum_calories": total_calories,
+                "cum_steps": total_steps,
+                "cum_distance": total_distance,
+                "timestamp": time,
+            })
 
     dict["heart_rate"] = heart_rate_list
     dict["climb"] = climb_list
     dict["intensity_minutes"] = intensity_min_list
+    dict["movement"] = movement_list
 
     # elevation
     mesgs = raw_dict.get("279")
