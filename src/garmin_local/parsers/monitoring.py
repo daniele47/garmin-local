@@ -30,6 +30,19 @@ def parse_monitoring_raw_dict(raw_dict):
     fields = ["current_day_resting_heart_rate", "resting_heart_rate", "timestamp"]
     dict["resting_heart_rate"] = utils.pick(mesgs, fields)
 
+    # infos
+    info_dict = {}
+    conversions_dict = {}  # only to compute missing data from cycles
+    mesgs = raw_dict["monitoring_info_mesgs"]
+    assert len(mesgs) == 1
+    msg = mesgs[0]
+    info_dict["resting_metabolic_rate"] = msg["resting_metabolic_rate"]
+    for i, activity in enumerate(msg["activity_type"]):
+        ctc = msg["cycles_to_calories"][i]
+        ctd = msg["cycles_to_distance"][i]
+        conversions_dict[activity] = {"cycles_to_calories": ctc, "cycles_to_distance": ctd}
+    dict["info"] = info_dict
+
     # activity/heart rate section
     mesgs = raw_dict["monitoring_mesgs"]
     heart_rate_list = []
