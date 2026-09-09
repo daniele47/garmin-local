@@ -19,17 +19,27 @@ def parse_monitoring_raw_dict(raw_dict):
     fields = ["respiration_rate", "timestamp"]
     dict["respiration"] = utils.pick(mesgs, fields, filter_func=filter, allow_none_dict=True)
 
-    # stress level section
-    def filter(x): return x["stress_level_value"] >= 0
-    mesgs = raw_dict.get("stress_level_mesgs")
-    fields = ["stress_level_time", "stress_level_value", 3]
-    rename_mapping = {3: "body_battery", "stress_level_time": "timestamp", "stress_level_value": "stress_level"}
-    dict["stress_level"] = utils.pick(mesgs, fields, filter_func=filter, allow_none_dict=True, rename_mapping=rename_mapping)
-
     # resting heart rate section
     mesgs = raw_dict["monitoring_hr_data_mesgs"]
     fields = ["current_day_resting_heart_rate", "resting_heart_rate", "timestamp"]
     dict["resting_heart_rate"] = utils.pick(mesgs, fields)
+
+    # stress level section
+    mesgs = raw_dict.get("stress_level_mesgs")
+    stress_list = []
+    if mesgs is not None:
+        for msg in mesgs:
+            stress_level = msg["stress_level_value"]
+            if stress_level < 0:
+                stress_level = None
+            assert msg[3] >= 0
+            stress_dict = {
+                "body_battery": msg[3],
+                "stress_level": stress_level,
+                "timestamp": msg["stress_level_time"],
+            }
+            stress_list.append(stress_dict)
+    dict["stress_level"] = stress_list
 
     # infos
     info_dict = {}
@@ -131,7 +141,6 @@ def parse_monitoring_raw_dict(raw_dict):
                 if old1["cum_calories"] == old2["cum_calories"] and \
                         old1["cum_steps"] == old2["cum_steps"] and \
                         old1["cum_distance"] == old2["cum_distance"]:
-                    logging.critical(f"{old1} {old2}")
                     movement_list.pop()
 
     dict["heart_rate"] = heart_rate_list
