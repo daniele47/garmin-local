@@ -97,7 +97,7 @@ def parse_monitoring_raw_dict(raw_dict):
                         movement_buffer_dict[activity_type]["steps"] = steps
                         movement_buffer_dict[activity_type]["dist"] = distance
                     else:
-                        logging.warn(f"movement data lacks 'active_calories' field: {msg}")
+                        logging.debug(f"movement data lacks 'active_calories' field: {msg}")
                         continue
                 case _:
                     calories = msg.get("active_calories")
