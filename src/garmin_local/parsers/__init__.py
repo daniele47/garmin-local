@@ -20,23 +20,20 @@ def parse_fit_stream_into_raw_dict(stream):  # stream -> raw_dict
 
 
 def parse_fit_raw_dict_into_dict(raw_dict):  # raw_dict -> dict
+    from ..parsers import activity, monitoring, sleep, hrv
     file_id_mesgs = raw_dict["file_id_mesgs"]
     assert len(file_id_mesgs) == 1
     match file_id_mesgs[0]["type"]:
         case "activity":        # /Activity
-            import garmin_local.parsers.activity as activity
             logging.info("Parsing fit raw dict as activity dict")
             return activity.parse_activity_raw_dict(raw_dict)
         case "monitoring_b":    # /Monitor
-            import garmin_local.parsers.monitoring as monitoring
             logging.info("Parsing fit raw dict as monitoring dict")
             return monitoring.parse_monitoring_raw_dict(raw_dict)
         case 49:                # /Sleep
-            import garmin_local.parsers.sleep as sleep
             logging.info("Parsing fit raw dict as sleep dict")
             return sleep.parse_sleep_raw_dict(raw_dict)
         case 68:                # /HRVStatus
-            import garmin_local.parsers.hrv as hrv
             logging.info("Parsing fit raw dict as hrv dict")
             return hrv.parse_hrv_raw_dict(raw_dict)
         case fit_type:

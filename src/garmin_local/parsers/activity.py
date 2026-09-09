@@ -1,7 +1,7 @@
 # NOTE: multi sport activities NOT supported! if needed, write a new parser
 #       that splits a multi session activity into N single pseudo activities!
 
-import garmin_local.utils as utils
+from .. import utils
 
 
 def parse_activity_raw_dict(raw_dict):
@@ -15,7 +15,7 @@ def parse_activity_raw_dict(raw_dict):
 
 
 def parse_activity_raw_dict_running(raw_dict):
-    import garmin_local.parsers as parsers
+    from .. import parsers
     dict = parsers.init_dict_id(raw_dict, "activity")
 
     # session section

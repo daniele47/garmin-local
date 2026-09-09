@@ -1,11 +1,11 @@
 import logging
-import garmin_local.utils as utils
+from .. import utils
 from garmin_fit_sdk import convert_datetime_to_timestamp as date_to_gsecs
 from garmin_fit_sdk import convert_timestamp_to_datetime as gsces_to_date
 
 
 def parse_monitoring_raw_dict(raw_dict):
-    import garmin_local.parsers as parsers
+    from .. import parsers
     dict = parsers.init_dict_id(raw_dict, "monitoring")
 
     # spo2 section

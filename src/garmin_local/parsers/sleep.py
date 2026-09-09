@@ -1,9 +1,9 @@
-import garmin_local.utils as utils
+from .. import utils
 import logging
 
 
 def parse_sleep_raw_dict(raw_dict):
-    import garmin_local.parsers as parsers
+    from .. import parsers
     dict = parsers.init_dict_id(raw_dict, "sleep")
 
     # sleep assessment section

@@ -1,4 +1,4 @@
-import garmin_local.utils as utils
+from . import utils
 
 
 def main():
