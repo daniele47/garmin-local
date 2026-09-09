@@ -30,11 +30,6 @@ def parse_monitoring_raw_dict(raw_dict):
     fields = ["current_day_resting_heart_rate", "resting_heart_rate", "timestamp"]
     dict["resting_heart_rate"] = utils.pick(mesgs, fields)
 
-    # infos
-    mesgs = raw_dict["monitoring_info_mesgs"]
-    fields = ['activity_type', 'cycles_to_calories', 'cycles_to_distance', 'resting_metabolic_rate']
-    dict["info"] = utils.pick(mesgs, fields)
-
     # activity/heart rate section
     mesgs = raw_dict["monitoring_mesgs"]
     heart_rate_list = []
