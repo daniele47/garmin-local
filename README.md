@@ -1,25 +1,14 @@
 # python project to manage garmin devices locally
 
+This project aims to replace garmin connect for data visualization, using garmin devices `.fit` files.
+
 ## how to build
 
 - enter into repository top level directory, and execute the following commands from there
 - use `direnv` or run `source .envrc` manually to automatically initialize venv 
 
-## ideas
+## TODO
 
-AGGREGATE STATS:
-    - mostly already computed in .fit files
-    - compute missing:
-        - min/max elevation: just min/max elevation from records
-        - moving time = time - #records with speed = 0.0
-        - for run/walk/idle -> use splits with `split_type = rwd_run/walk/stand`
+- fix movement_list adding initial partial totals too (should first make sure all activity type are parsed. add after the first duplicated activity type is found!)
+- make Dict a proper class, with an enforcment check making sure it respects the structure it is expected to have (split 1 dict x type, and rename to `ActivityPayload`, `CoursePayload`, ...)
 
-## todo
-
-.FIT FILE CREATORS
-- gpx -> `Courses .fit` file converter (even better if with road indications too!) 
-- coords -> `Location .fit` file creator
-
-## useful
-
-- `fitfile` pip library to parse fit files. idk if this is better then garmin sdk tho
