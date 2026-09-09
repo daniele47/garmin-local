@@ -20,3 +20,6 @@ AGGREGATE STATS:
 - gpx -> `Courses .fit` file converter (even better if with road indications too!) 
 - coords -> `Location .fit` file creator
 
+## useful
+
+- `fitfile` pip library to parse fit files. idk if this is better then garmin sdk tho
