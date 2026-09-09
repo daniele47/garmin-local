@@ -24,7 +24,21 @@ def parse_monitoring_raw_dict(raw_dict):
     fields = ["current_day_resting_heart_rate", "resting_heart_rate", "timestamp"]
     dict["resting_heart_rate"] = utils.pick(mesgs, fields)
 
+    # metabolic calories
+    mesgs = raw_dict["monitoring_info_mesgs"]
+    assert len(mesgs) == 1
+    msg = mesgs[0]
+    fields = ["resting_metabolic_rate"]
+    dict["info"] = utils.pick(msg, fields)
+    # __internally_useful_metadata__
+    conversions_dict = {}  # only to compute missing data from cycles
+    for i, activity in enumerate(msg["activity_type"]):
+        ctc = msg["cycles_to_calories"][i]
+        ctd = msg["cycles_to_distance"][i]
+        conversions_dict[activity] = {"cycles_to_calories": ctc, "cycles_to_distance": ctd}
+
     # stress level section
+    logging.debug("Manual handling of stress_level_mesgs list")
     mesgs = raw_dict.get("stress_level_mesgs")
     stress_list = []
     if mesgs is not None:
@@ -41,20 +55,8 @@ def parse_monitoring_raw_dict(raw_dict):
             stress_list.append(stress_dict)
     dict["stress_level"] = stress_list
 
-    # infos
-    info_dict = {}
-    conversions_dict = {}  # only to compute missing data from cycles
-    mesgs = raw_dict["monitoring_info_mesgs"]
-    assert len(mesgs) == 1
-    msg = mesgs[0]
-    info_dict["resting_metabolic_rate"] = msg["resting_metabolic_rate"]
-    for i, activity in enumerate(msg["activity_type"]):
-        ctc = msg["cycles_to_calories"][i]
-        ctd = msg["cycles_to_distance"][i]
-        conversions_dict[activity] = {"cycles_to_calories": ctc, "cycles_to_distance": ctd}
-    dict["info"] = info_dict
-
     # activity/heart rate section
+    logging.debug("Manual handling of monitoring_mesgs list")
     mesgs = raw_dict["monitoring_mesgs"]
     heart_rate_list = []
     climb_list = []

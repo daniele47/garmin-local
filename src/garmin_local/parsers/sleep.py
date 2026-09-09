@@ -19,6 +19,7 @@ def parse_sleep_raw_dict(raw_dict):
     dict["sleep_levels"] = utils.pick(mesgs, fields)
 
     # event section
+    logging.debug("Manual handling of event_mesgs list")
     events = []
     pair = [None, None]
     for event in raw_dict["event_mesgs"]:
