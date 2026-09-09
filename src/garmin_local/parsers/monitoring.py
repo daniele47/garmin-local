@@ -1,3 +1,4 @@
+import logging
 import garmin_local.utils as utils
 from garmin_fit_sdk import convert_datetime_to_timestamp as date_to_gsecs
 from garmin_fit_sdk import convert_timestamp_to_datetime as gsces_to_date
@@ -86,20 +87,23 @@ def parse_monitoring_raw_dict(raw_dict):
                 movement_buffer_dict[activity_type] = {}
             # get cum amounts x type
             match activity_type:
-                case "sedentary": continue
                 case "walking" | "running":
                     cycles = msg["cycles"]
                     steps = cycles * 2
                     distance = msg.get("distance", conversions_dict[activity_type]["cycles_to_distance"] * cycles)
-                    calories = msg["active_calories"]
-                    movement_buffer_dict[activity_type]["cal"] = calories
-                    movement_buffer_dict[activity_type]["steps"] = steps
-                    movement_buffer_dict[activity_type]["dist"] = distance
+                    calories = msg.get("active_calories")
+                    if calories is not None:
+                        movement_buffer_dict[activity_type]["cal"] = calories
+                        movement_buffer_dict[activity_type]["steps"] = steps
+                        movement_buffer_dict[activity_type]["dist"] = distance
+                    else:
+                        logging.warn(f"movement data lacks 'active_calories' field: {msg}")
                 case _:
-                    calories = msg["active_calories"]
-                    movement_buffer_dict[activity_type]["cal"] = calories
-                    movement_buffer_dict[activity_type]["steps"] = 0
-                    movement_buffer_dict[activity_type]["dist"] = 0
+                    calories = msg.get("active_calories")
+                    if calories is not None:
+                        movement_buffer_dict[activity_type]["cal"] = calories
+                        movement_buffer_dict[activity_type]["steps"] = 0
+                        movement_buffer_dict[activity_type]["dist"] = 0
 
             # sum up all cumulative values and put into movement list
             total_steps = 0
