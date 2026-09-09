@@ -47,9 +47,9 @@ def parse_monitoring_raw_dict(raw_dict):
         if heart_rate is not None:
             heart_rate_list.append({"heart_rate": heart_rate, "timestamp": time})
 
-        # TODO: steps, intensity minutes, calories:
-        #   - needs to understand how to deduce them from dictionaries with
-        #       `activity_type` inside `monitoring_mesgs`
+        # steps, distance, calories
+        # ### TODO: get not cumulative (keep run/walk split ?)                ###
+        # ### get distance via the cycles * <factor> (it's a field somewhere) ###
 
     dict["heart_rate"] = heart_rate_list
 
