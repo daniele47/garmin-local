@@ -1,9 +1,8 @@
-from pydantic import model_validator
+from pydantic import model_validator, BaseModel
 from datetime import datetime
-from .base import ImmutableModel
 
 
-class TimeRange(ImmutableModel):
+class TimeRange(BaseModel):
     start: datetime
     end: datetime
 

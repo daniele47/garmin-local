@@ -1,11 +1,10 @@
-from pydantic import Field
+from pydantic import Field, BaseModel
 from datetime import datetime
 from sortedcontainers_pydantic import SortedDict
-from ..base import ImmutableModel
 from ..time_range import TimeRange
 
 
-class HrvPayload(ImmutableModel):
+class HrvPayload(BaseModel):
     values: SortedDict[datetime, int] = Field(min_length=1)
     status: str | None = None
 
