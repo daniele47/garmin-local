@@ -1,4 +1,4 @@
-from pydantic import model_validator
+from pydantic import model_validator, Field
 from typing import Literal
 from ..utils import TimeRange
 from ..base import ImmutableModel
@@ -23,31 +23,15 @@ class SleepStats(ImmutableModel):
 
 class SleepLevel(ImmutableModel):
     time_range: TimeRange
-    level: Literal["deep", "light", "rem", "awake"]
+    value: Literal["deep", "light", "rem", "awake"]
 
 
 class SleepPayload(ImmutableModel):
+    levels: list[SleepLevel] = Field(min_length=1)
     stats: SleepStats | None = None
-    time_range: TimeRange
-    levels: list[SleepLevel]
 
     @model_validator(mode="after")
-    def check_levels_cover_range(self):
-        if not self.levels:
-            raise ValueError("SleepPayload must have at least one sleep level")
-
-        # First level must start at payload start
-        start_first_level = self.levels[0].time_range.start
-        start_sleep = self.time_range.start
-        if start_first_level != start_sleep:
-            raise ValueError(f"First level starts at {start_first_level}, expected {start_sleep}")
-
-        # Last level must end at payload end
-        end_last_level = self.levels[-1].time_range.end
-        end_sleep = self.time_range.end
-        if end_last_level != end_sleep:
-            raise ValueError(f"Last level ends at {end_last_level}, expected {end_sleep}")
-
+    def check_levels(self):
         # Levels must be contiguous
         for i in range(len(self.levels) - 1):
             end_prev = self.levels[i].time_range.end
@@ -55,4 +39,17 @@ class SleepPayload(ImmutableModel):
             if end_prev != start_new:
                 raise ValueError(f"Gap between level {i} (ends {end_prev}) and level {i + 1} (starts {start_new})")
 
+        # Check no consecutive levels have same value
+        for i in range(1, len(self.levels)):
+            prev_level = self.levels[i-1].value
+            next_level = self.levels[i].value
+            if prev_level == next_level:
+                raise ValueError(f"Same level type in consecutive ranges at index {i-1} ({prev_level}) and {i} ({next_level})")
+
         return self
+
+    def time_range(self) -> TimeRange:
+        return TimeRange(
+            start=self.levels[0].time_range.start,
+            end=self.levels[-1].time_range.end,
+        )

@@ -1,9 +1,8 @@
-from sortedcontainers_pydantic import SortedDict
-from datetime import datetime
-from .sleep import SleepPayload
 from ..base import ImmutableModel
+from .sleep import SleepPayload
+from .hrv import HrvPayload
 
 
 class WellnessPayload(ImmutableModel):
     sleep: list[SleepPayload] = []
-    hrv: SortedDict[datetime, int] = SortedDict()
+    hrv: list[HrvPayload] = []
