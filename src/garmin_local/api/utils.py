@@ -1,10 +1,9 @@
-from pydantic import BaseModel, model_validator, ConfigDict
+from pydantic import model_validator
 from datetime import datetime
+from .base import ImmutableModel
 
 
-class TimeRange(BaseModel):
-    model_config = ConfigDict(validate_assignment=True)
-
+class TimeRange(ImmutableModel):
     start: datetime
     end: datetime
 

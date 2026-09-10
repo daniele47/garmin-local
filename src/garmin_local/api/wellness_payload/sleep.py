@@ -1,9 +1,10 @@
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import model_validator
 from typing import Literal
 from ..utils import TimeRange
+from ..base import ImmutableModel
 
 
-class SleepStats(BaseModel):
+class SleepStats(ImmutableModel):
     average_stress_during_sleep: float
     awake_time_score: int
     awakenings_count: int
@@ -20,16 +21,12 @@ class SleepStats(BaseModel):
     sleep_restlessness_score: int
 
 
-class SleepLevel(BaseModel):
-    model_config = ConfigDict(validate_assignment=True)
-
+class SleepLevel(ImmutableModel):
     time_range: TimeRange
     level: Literal["deep", "light", "rem", "awake"]
 
 
-class SleepPayload(BaseModel):
-    model_config = ConfigDict(validate_assignment=True)
-
+class SleepPayload(ImmutableModel):
     stats: SleepStats | None = None
     time_range: TimeRange
     levels: list[SleepLevel]
