@@ -7,4 +7,5 @@ name = "garmin_local"
 version = "0.1.0"
 dependencies = [
     "garmin_fit_sdk",
+    "pydantic"
 ]

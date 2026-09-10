@@ -18,7 +18,6 @@ for filename in sys.argv[1:]:
 
     stream = parsers.parse_fit_file_into_stream(filename)
     raw_dict = parsers.parse_fit_stream_into_raw_dict(stream)
-    fit_dict = parsers.parse_fit_raw_dict_into_dict(raw_dict)
 
     ONLY_ENV = os.getenv("ONLY")
     only = []
@@ -34,6 +33,7 @@ for filename in sys.argv[1:]:
             skip_digits = True
 
     if os.getenv("NO_DICT") is None:
+        fit_dict = parsers.parse_fit_raw_dict_into_dict(raw_dict)
         pprint.pprint(fit_dict)
         if len(fit_dict) > 0:
             print("-" * 100 + "\n")
