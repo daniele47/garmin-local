@@ -16,7 +16,7 @@ def parse_garmin_fit_raw_into_payload_sleep(raw_dict: dict) -> dict:
     assert len(mesgs) == 2
     msg = mesgs[0]
     assert msg["event_type"] == "start"
-    assert mesgs[1]["event_type"] == "end"
+    assert mesgs[1]["event_type"] == "stop"
     start_time = msg["timestamp"]
 
     # levels
@@ -28,5 +28,6 @@ def parse_garmin_fit_raw_into_payload_sleep(raw_dict: dict) -> dict:
         value = msg["sleep_level"]
         levels.append({"time_range": time_range, "value": value})
         start_time = end_time
+    result["levels"] = levels
 
     return result

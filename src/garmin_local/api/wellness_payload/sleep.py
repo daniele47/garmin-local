@@ -1,4 +1,4 @@
-from pydantic import model_validator, Field, BaseModel
+from pydantic import model_validator, Field, BaseModel, validate_call
 from typing import Literal
 from ..time_range import TimeRange
 
@@ -47,6 +47,7 @@ class SleepPayload(BaseModel):
 
         return self
 
+    @validate_call(validate_return=True)
     def time_range(self) -> TimeRange:
         return TimeRange(
             start=self.levels[0].time_range.start,
