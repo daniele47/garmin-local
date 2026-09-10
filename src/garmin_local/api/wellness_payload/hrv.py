@@ -2,7 +2,7 @@ from pydantic import Field
 from datetime import datetime
 from sortedcontainers_pydantic import SortedDict
 from ..base import ImmutableModel
-from ..utils import TimeRange
+from ..time_range import TimeRange
 
 
 class HrvPayload(ImmutableModel):

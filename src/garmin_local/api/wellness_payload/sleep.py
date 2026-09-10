@@ -1,6 +1,6 @@
 from pydantic import model_validator, Field
 from typing import Literal
-from ..utils import TimeRange
+from ..time_range import TimeRange
 from ..base import ImmutableModel
 
 
