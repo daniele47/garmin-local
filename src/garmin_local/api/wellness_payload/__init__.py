@@ -10,7 +10,7 @@ from .sleep import SleepPayload
 class WellnessPayload(BaseModel):
     sleep: list[SleepPayload] = []
     hrv: list[HrvPayload] = []
-    monitor: MonitoringPayload = MonitoringPayload()
+    monitoring: MonitoringPayload = MonitoringPayload()
 
     @field_validator("sleep", "hrv", mode="after")
     def __sort_and_check__(cls, v):
