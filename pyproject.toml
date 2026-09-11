@@ -8,9 +8,7 @@ version = "0.1.0"
 dependencies = [
     "garmin_fit_sdk",
     "pydantic",
-    "sortedcontainers",
     "sortedcontainers-pydantic",
-    "sortedcontainers-stubs",
 ]
 
 [tool.ruff]
