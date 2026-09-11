@@ -2,7 +2,7 @@ from pydantic import validate_call
 
 
 @validate_call(validate_return=True)
-def parse_garmin_fit_raw_into_payload_hrv(raw_dict: dict) -> dict:
+def parse_garmin_fit_raw_into_payload_hrv(raw_dict: dict, wellness_dict: dict | None = None) -> dict:
     result = {}
 
     # status stats
@@ -20,4 +20,9 @@ def parse_garmin_fit_raw_into_payload_hrv(raw_dict: dict) -> dict:
         values[time] = msg["value"]
     result["values"] = values
 
-    return result
+    if wellness_dict is not None:
+        wellness_dict.setdefault("hrv", []).append(result)
+    else:
+        wellness_dict = result
+
+    return wellness_dict
