@@ -14,8 +14,16 @@ class WellnessPayload(BaseModel):
     def __sort_and_check__(cls, v):
         v.sort(key=lambda item: item.time_range().start)
 
-        for prev, curr in pairwise(v):
+        # deduplicate consecutive identical items
+        deduped = []
+        for item in v:
+            if deduped and item == deduped[-1]:
+                continue
+            deduped.append(item)
+
+        # check no overlaps
+        for prev, curr in pairwise(deduped):
             if prev.time_range().overlaps(curr.time_range()):
                 raise ValueError(f"overlap: {prev.time_range()} and {curr.time_range()}")
 
-        return v
+        return deduped
