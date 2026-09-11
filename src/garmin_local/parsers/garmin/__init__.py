@@ -1,5 +1,5 @@
-from garmin_fit_sdk import Stream, Decoder
-from pydantic import validate_call, ConfigDict
+from garmin_fit_sdk import Decoder, Stream
+from pydantic import ConfigDict, validate_call
 
 # 3 pass parsing:
 # (1) fit file -> (2) fit stream -> (3) fit raw dict -> (4) payload dict
@@ -22,23 +22,24 @@ def parse_garmin_fit_stream_into_raw(fit_stream: Stream) -> dict:  # (2) stream 
 
 @validate_call(validate_return=True)
 def parse_garmin_fit_raw_into_payload(raw_dict: dict, wellness_dict: dict | None = None) -> dict:  # (3) raw -> (4) payload
+    from . import sleep
+
     if wellness_dict is None:
         wellness_dict = {}
     file_id_mesgs = raw_dict["file_id_mesgs"]
     assert len(file_id_mesgs) == 1
     match file_id_mesgs[0]["type"]:
-        case "activity":        # /Activity
+        case "activity":  # /Activity
             ...
-        case "monitoring_b":    # /Monitor
+        case "monitoring_b":  # /Monitor
             ...
-        case 49:                # /Sleep
-            from .sleep import parse_garmin_fit_raw_into_payload_sleep
-            wellness_dict.setdefault("sleep", []).append(parse_garmin_fit_raw_into_payload_sleep(raw_dict))
-        case 68:                # /HRVStatus
+        case 49:  # /Sleep
+            wellness_dict.setdefault("sleep", []).append(sleep.parse_garmin_fit_raw_into_payload_sleep(raw_dict))
+        case 68:  # /HRVStatus
             ...
-        case "course":          # /Courses
+        case "course":  # /Courses
             ...
-        case 8:                 # /Location
+        case 8:  # /Location
             ...
         case fit_type:
             raise ValueError(f"unsupported fit type: {fit_type}")

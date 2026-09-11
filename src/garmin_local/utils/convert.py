@@ -9,4 +9,4 @@ def semicircles_to_degrees(semicircle: int) -> float:
 
 @validate_call(validate_return=True)
 def degrees_to_semicircles(degrees: float) -> int:
-    return int(round(degrees * (2**31) / 180))
+    return round(degrees * (2**31) / 180)

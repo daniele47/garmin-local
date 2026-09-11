@@ -1,5 +1,7 @@
-from pydantic import model_validator, Field, BaseModel, validate_call
 from typing import Literal
+
+from pydantic import BaseModel, Field, model_validator, validate_call
+
 from ..time_range import TimeRange
 
 
@@ -40,10 +42,10 @@ class SleepPayload(BaseModel):
 
         # Check no consecutive levels have same value
         for i in range(1, len(self.levels)):
-            prev_level = self.levels[i-1].value
+            prev_level = self.levels[i - 1].value
             next_level = self.levels[i].value
             if prev_level == next_level:
-                raise ValueError(f"Same level type in consecutive ranges at index {i-1} ({prev_level}) and {i} ({next_level})")
+                raise ValueError(f"Same level type in consecutive ranges at index {i - 1} ({prev_level}) and {i} ({next_level})")
 
         return self
 

@@ -1,6 +1,8 @@
-from pydantic import Field, BaseModel, validate_call
 from datetime import datetime
+
+from pydantic import BaseModel, Field, validate_call
 from sortedcontainers_pydantic import SortedDict
+
 from ..time_range import TimeRange
 
 

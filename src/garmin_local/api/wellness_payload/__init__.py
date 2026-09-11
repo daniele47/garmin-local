@@ -1,6 +1,7 @@
 from pydantic import BaseModel
-from .sleep import SleepPayload
+
 from .hrv import HrvPayload
+from .sleep import SleepPayload
 
 
 class WellnessPayload(BaseModel):

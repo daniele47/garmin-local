@@ -13,7 +13,7 @@ def reconstruct_timestamp(last_full_ts: int, timestamp_16: int) -> int:
 # ELEVATION CONVERSION #
 @validate_call(validate_return=True)
 def elevation_meters_to_val(meters: float) -> int:
-    return int(round((meters + 500) * 5))
+    return round((meters + 500) * 5)
 
 
 @validate_call(validate_return=True)

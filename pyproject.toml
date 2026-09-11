@@ -10,3 +10,6 @@ dependencies = [
     "pydantic",
     "sortedcontainers-pydantic",
 ]
+
+[tool.ruff]
+line-length = 150
