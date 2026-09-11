@@ -37,4 +37,4 @@ if __name__ == "__main__":
 
     wellness_payload = WellnessPayload.model_validate(parsed)
 
-    quick_plot(wellness_payload.monitoring.current_day_resting_heart_rate)
+    quick_plot(wellness_payload.monitoring.heart_rate)

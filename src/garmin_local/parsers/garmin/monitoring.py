@@ -1,6 +1,8 @@
+from garmin_fit_sdk import convert_datetime_to_timestamp as date_to_gsecs
 from garmin_fit_sdk import convert_timestamp_to_datetime
+from garmin_fit_sdk import convert_timestamp_to_datetime as gsces_to_date
 
-from garmin_local.utils.garmin import elevation_val_to_meters
+from garmin_local.utils.garmin import elevation_val_to_meters, reconstruct_timestamp
 
 from ...utils.ops import insert_with_crash_on_conflict
 
@@ -55,7 +57,7 @@ def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: 
     monitoring_dict["stress_level"] = stress_dict
     monitoring_dict["body_battery"] = bodybattery_dict
 
-    # resting heart rate section
+    # resting heart rate
     curr_day_resting_hr_dict = monitoring_dict.setdefault("current_day_resting_heart_rate", {})
     total_resting_hr_dict = monitoring_dict.setdefault("total_resting_heart_rate", {})
     mesgs = raw_dict.get("monitoring_hr_data_mesgs") or []
@@ -67,5 +69,25 @@ def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: 
         total_resting_hr_dict = insert_with_crash_on_conflict(total_resting_hr_dict, timestamp, tot_hr)
     monitoring_dict["current_day_resting_heart_rate"] = curr_day_resting_hr_dict
     monitoring_dict["total_resting_heart_rate"] = total_resting_hr_dict
+
+    # movement stats
+    heart_rate_dict = monitoring_dict.setdefault("heart_rate", {})
+    mesgs = raw_dict.get("monitoring_mesgs") or []
+    time = None
+    for msg in mesgs:
+        time_buffer = msg.get("timestamp")
+        time_16 = msg.get("timestamp_16")
+        assert time_buffer is None or time_16 is None
+        if time_buffer is not None:  # full time
+            time = time_buffer
+        if time_16 is not None:  # 16 bit time
+            time = gsces_to_date(reconstruct_timestamp(date_to_gsecs(time), time_16))
+
+        # heart rate
+        heart_rate = msg.get("heart_rate")
+        if heart_rate is not None:
+            heart_rate_dict = insert_with_crash_on_conflict(heart_rate_dict, time, heart_rate)
+
+    monitoring_dict["heart_rate"] = heart_rate_dict
 
     return wellness_dict
