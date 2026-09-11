@@ -1,13 +1,16 @@
 from datetime import datetime
+from typing import Annotated
 
 from pydantic import BaseModel, Field, validate_call
 from sortedcontainers_pydantic import SortedDict
 
 from ..time_range import TimeRange
 
+HrvValue = Annotated[int, Field(ge=0, le=500)]
+
 
 class HrvPayload(BaseModel):
-    values: SortedDict[datetime, int] = Field(min_length=1)
+    values: SortedDict[datetime, HrvValue] = Field(min_length=1)
     status: str | None = None
 
     @validate_call(validate_return=True)

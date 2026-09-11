@@ -6,20 +6,20 @@ from ..time_range import TimeRange
 
 
 class SleepStats(BaseModel):
-    average_stress_during_sleep: float
-    awake_time_score: int
-    awakenings_count: int
-    awakenings_count_score: int
-    combined_awake_score: int
-    deep_sleep_score: int
-    interruptions_score: int
-    light_sleep_score: int
-    overall_sleep_score: int
-    rem_sleep_score: int
-    sleep_duration_score: int
-    sleep_quality_score: int
-    sleep_recovery_score: int
-    sleep_restlessness_score: int
+    average_stress_during_sleep: float = Field(ge=0, le=100)
+    awake_time_score: int = Field(ge=0, le=100)
+    awakenings_count: int = Field(ge=0, le=50)
+    awakenings_count_score: int = Field(ge=0, le=100)
+    combined_awake_score: int = Field(ge=0, le=100)
+    deep_sleep_score: int = Field(ge=0, le=100)
+    interruptions_score: int = Field(ge=0, le=100)
+    light_sleep_score: int = Field(ge=0, le=100)
+    overall_sleep_score: int = Field(ge=0, le=100)
+    rem_sleep_score: int = Field(ge=0, le=100)
+    sleep_duration_score: int = Field(ge=0, le=100)
+    sleep_quality_score: int = Field(ge=0, le=100)
+    sleep_recovery_score: int = Field(ge=0, le=100)
+    sleep_restlessness_score: int = Field(ge=0, le=100)
 
 
 class SleepLevel(BaseModel):
