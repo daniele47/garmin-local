@@ -22,7 +22,8 @@ def parse_garmin_fit_stream_into_raw(fit_stream: Stream) -> dict:  # (2) stream 
 
 @validate_call(validate_return=True)
 def parse_garmin_fit_raw_into_payload(raw_dict: dict, wellness_dict: dict | None = None) -> dict:  # (3) raw -> (4) payload
-    from . import sleep
+    from .hrv import parse_garmin_fit_raw_into_payload_hrv
+    from .sleep import parse_garmin_fit_raw_into_payload_sleep
 
     if wellness_dict is None:
         wellness_dict = {}
@@ -34,9 +35,9 @@ def parse_garmin_fit_raw_into_payload(raw_dict: dict, wellness_dict: dict | None
         case "monitoring_b":  # /Monitor
             ...
         case 49:  # /Sleep
-            wellness_dict.setdefault("sleep", []).append(sleep.parse_garmin_fit_raw_into_payload_sleep(raw_dict))
+            wellness_dict.setdefault("sleep", []).append(parse_garmin_fit_raw_into_payload_sleep(raw_dict))
         case 68:  # /HRVStatus
-            ...
+            wellness_dict.setdefault("hrv", []).append(parse_garmin_fit_raw_into_payload_hrv(raw_dict))
         case "course":  # /Courses
             ...
         case 8:  # /Location
