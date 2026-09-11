@@ -23,8 +23,8 @@ class MonitoringPayload(BaseModel):
     elevation: SortedDict[datetime, ElevationValue] = SortedDict()
     respiration_rate: SortedDict[datetime, RespirationValue] = SortedDict()
     oxygen_saturation_rate: SortedDict[datetime, OxygenSaturationValue] = SortedDict()
-    stress_level_rate: SortedDict[datetime, StressLevelValue] = SortedDict()
-    body_battery_rate: SortedDict[datetime, BodyBatteryValue] = SortedDict()
+    stress_level: SortedDict[datetime, StressLevelValue] = SortedDict()
+    body_battery: SortedDict[datetime, BodyBatteryValue] = SortedDict()
 
     # DELTA TIME STATISTICS, which should at worse have record gaps of 1 day
     # No hard restriction though ;-)

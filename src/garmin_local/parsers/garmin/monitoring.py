@@ -1,14 +1,41 @@
-from pydantic import validate_call
+from garmin_fit_sdk import convert_timestamp_to_datetime
+
+from garmin_local.utils.garmin import elevation_val_to_meters
+
+from ...utils.ops import insert_with_crash_on_conflict
 
 
-@validate_call(validate_return=True)
 def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: dict | None = None) -> dict:
     type_name = "monitoring"
     if wellness_dict is None:
         wellness_dict = {}
     if type_name not in wellness_dict:
         wellness_dict[type_name] = {}
+    monitoring_dict = wellness_dict[type_name]
 
-    raise ValueError("TODO: MONITORING PARSING!")
+    # elevation
+    elevation_dict = monitoring_dict.setdefault("elevation", {})
+    mesgs = raw_dict.get("279")
+    if mesgs is not None:
+        for msg in mesgs:
+            elevation = elevation_val_to_meters(msg[0])
+            timestamp = convert_timestamp_to_datetime(msg[253])
+            elevation_dict = insert_with_crash_on_conflict(elevation_dict, timestamp, elevation)
+    monitoring_dict["elevation"] = elevation_dict
+
+    # stress level and body battery
+    stress_dict = monitoring_dict.setdefault("stress_level", {})
+    bodybattery_dict = monitoring_dict.setdefault("body_battery", {})
+    mesgs = raw_dict.get("stress_level_mesgs")
+    if mesgs is not None:
+        for msg in mesgs:
+            stress = msg["stress_level_value"]
+            bodybattery = msg[3]
+            timestamp = msg["stress_level_time"]
+            if stress >= 0:
+                stress_dict = insert_with_crash_on_conflict(stress_dict, timestamp, stress)
+            bodybattery_dict = insert_with_crash_on_conflict(bodybattery_dict, timestamp, bodybattery)
+    monitoring_dict["stress_level"] = stress_dict
+    monitoring_dict["body_battery"] = bodybattery_dict
 
     return wellness_dict

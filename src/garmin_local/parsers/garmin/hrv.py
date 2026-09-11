@@ -1,7 +1,3 @@
-from pydantic import validate_call
-
-
-@validate_call(validate_return=True)
 def parse_garmin_fit_raw_into_payload_hrv(raw_dict: dict, wellness_dict: dict | None = None) -> dict:
     result = {}
 

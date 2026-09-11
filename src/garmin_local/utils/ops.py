@@ -1,9 +1,6 @@
 from typing import Any
 
-from pydantic import validate_call
 
-
-@validate_call(validate_return=True)
 def insert_with_crash_on_conflict(dictionary: dict, key: Any, value: Any) -> dict:
     assert dictionary is not None and key is not None
     if key in dictionary:
