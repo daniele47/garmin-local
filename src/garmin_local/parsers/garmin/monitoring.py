@@ -15,48 +15,57 @@ def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: 
 
     # elevation
     elevation_dict = monitoring_dict.setdefault("elevation", {})
-    mesgs = raw_dict.get("279")
-    if mesgs is not None:
-        for msg in mesgs:
-            elevation = elevation_val_to_meters(msg[0])
-            timestamp = convert_timestamp_to_datetime(msg[253])
-            elevation_dict = insert_with_crash_on_conflict(elevation_dict, timestamp, elevation)
+    mesgs = raw_dict.get("279") or []
+    for msg in mesgs:
+        elevation = elevation_val_to_meters(msg[0])
+        timestamp = convert_timestamp_to_datetime(msg[253])
+        elevation_dict = insert_with_crash_on_conflict(elevation_dict, timestamp, elevation)
     monitoring_dict["elevation"] = elevation_dict
 
     # respiration
     respiration_dict = monitoring_dict.setdefault("respiration_rate", {})
-    mesgs = raw_dict.get("respiration_rate_mesgs")
-    if mesgs is not None:
-        for msg in mesgs:
-            respiration = msg["respiration_rate"]
-            timestamp = msg["timestamp"]
-            if respiration > 0:
-                respiration_dict = insert_with_crash_on_conflict(respiration_dict, timestamp, respiration)
+    mesgs = raw_dict.get("respiration_rate_mesgs") or []
+    for msg in mesgs:
+        respiration = msg["respiration_rate"]
+        timestamp = msg["timestamp"]
+        if respiration > 0:
+            respiration_dict = insert_with_crash_on_conflict(respiration_dict, timestamp, respiration)
     monitoring_dict["respiration_rate"] = respiration_dict
 
     # oxygen saturation
     spo2_dict = monitoring_dict.setdefault("oxygen_saturation", {})
-    mesgs = raw_dict.get("spo2_data_mesgs")
-    if mesgs is not None:
-        for msg in mesgs:
-            spo2 = msg["reading_spo2"]
-            timestamp = msg["timestamp"]
-            spo2_dict = insert_with_crash_on_conflict(spo2_dict, timestamp, spo2)
+    mesgs = raw_dict.get("spo2_data_mesgs") or []
+    for msg in mesgs:
+        spo2 = msg["reading_spo2"]
+        timestamp = msg["timestamp"]
+        spo2_dict = insert_with_crash_on_conflict(spo2_dict, timestamp, spo2)
     monitoring_dict["oxygen_saturation"] = spo2_dict
 
     # stress level and body battery
     stress_dict = monitoring_dict.setdefault("stress_level", {})
     bodybattery_dict = monitoring_dict.setdefault("body_battery", {})
-    mesgs = raw_dict.get("stress_level_mesgs")
-    if mesgs is not None:
-        for msg in mesgs:
-            stress = msg["stress_level_value"]
-            bodybattery = msg[3]
-            timestamp = msg["stress_level_time"]
-            if stress >= 0:
-                stress_dict = insert_with_crash_on_conflict(stress_dict, timestamp, stress)
-            bodybattery_dict = insert_with_crash_on_conflict(bodybattery_dict, timestamp, bodybattery)
+    mesgs = raw_dict.get("stress_level_mesgs") or []
+    for msg in mesgs:
+        stress = msg["stress_level_value"]
+        bodybattery = msg[3]
+        timestamp = msg["stress_level_time"]
+        if stress >= 0:
+            stress_dict = insert_with_crash_on_conflict(stress_dict, timestamp, stress)
+        bodybattery_dict = insert_with_crash_on_conflict(bodybattery_dict, timestamp, bodybattery)
     monitoring_dict["stress_level"] = stress_dict
     monitoring_dict["body_battery"] = bodybattery_dict
+
+    # resting heart rate section
+    curr_day_resting_hr_dict = monitoring_dict.setdefault("current_day_resting_heart_rate", {})
+    total_resting_hr_dict = monitoring_dict.setdefault("total_resting_heart_rate", {})
+    mesgs = raw_dict.get("monitoring_hr_data_mesgs") or []
+    for msg in mesgs:
+        day_hr = msg["current_day_resting_heart_rate"]
+        tot_hr = msg["resting_heart_rate"]
+        timestamp = msg["timestamp"]
+        curr_day_resting_hr_dict = insert_with_crash_on_conflict(curr_day_resting_hr_dict, timestamp, day_hr)
+        total_resting_hr_dict = insert_with_crash_on_conflict(total_resting_hr_dict, timestamp, tot_hr)
+    monitoring_dict["current_day_resting_heart_rate"] = curr_day_resting_hr_dict
+    monitoring_dict["total_resting_heart_rate"] = total_resting_hr_dict
 
     return wellness_dict
