@@ -4,7 +4,7 @@ from garmin_local.api.wellness_payload.sleep import SleepPayload
 
 
 @validate_call(validate_return=True)
-def parse_garmin_fit_raw_into_payload_sleep(raw_dict: dict, validate=True) -> SleepPayload | dict:
+def parse_garmin_fit_raw_into_payload_sleep(raw_dict: dict, validate=True) -> dict | SleepPayload:
     result = {}
 
     # sleep stats
@@ -33,6 +33,6 @@ def parse_garmin_fit_raw_into_payload_sleep(raw_dict: dict, validate=True) -> Sl
     result["levels"] = levels
 
     if validate:
-        SleepPayload.model_validate(result)
+        return SleepPayload.model_validate(result)
     else:
         return result
