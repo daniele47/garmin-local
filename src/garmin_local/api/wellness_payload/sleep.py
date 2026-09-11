@@ -1,3 +1,4 @@
+from itertools import pairwise
 from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator, validate_call
@@ -32,7 +33,7 @@ class SleepPayload(BaseModel):
     stats: SleepStats | None = None
 
     @model_validator(mode="after")
-    def check_levels(self):
+    def __check_levels__(self):
         # Levels must be contiguous
         for i in range(len(self.levels) - 1):
             end_prev = self.levels[i].time_range.end
@@ -41,11 +42,9 @@ class SleepPayload(BaseModel):
                 raise ValueError(f"Gap between level {i} (ends {end_prev}) and level {i + 1} (starts {start_new})")
 
         # Check no consecutive levels have same value
-        for i in range(1, len(self.levels)):
-            prev_level = self.levels[i - 1].value
-            next_level = self.levels[i].value
-            if prev_level == next_level:
-                raise ValueError(f"Same level type in consecutive ranges at index {i - 1} ({prev_level}) and {i} ({next_level})")
+        for i, (prev_level, next_level) in enumerate(pairwise(self.levels)):
+            if prev_level.value == next_level.value:
+                raise ValueError(f"Same level type in consecutive ranges at index {i} ({prev_level.value}) and {i + 1} ({next_level.value})")
 
         return self
 
