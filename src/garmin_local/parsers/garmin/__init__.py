@@ -34,7 +34,7 @@ def parse_garmin_fit_raw_into_payload(raw_dict: dict, wellness_dict: dict | None
         case "monitoring_b":  # /Monitor
             ...
         case 49:  # /Sleep
-            wellness_dict.setdefault("sleep", []).append(sleep.parse_garmin_fit_raw_into_payload_sleep(raw_dict))
+            wellness_dict.setdefault("sleep", []).append(sleep.parse_garmin_fit_raw_into_payload_sleep(raw_dict, validate=False))
         case 68:  # /HRVStatus
             ...
         case "course":  # /Courses

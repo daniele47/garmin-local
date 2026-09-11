@@ -1,8 +1,10 @@
 from pydantic import validate_call
 
+from garmin_local.api.wellness_payload.sleep import SleepPayload
+
 
 @validate_call(validate_return=True)
-def parse_garmin_fit_raw_into_payload_sleep(raw_dict: dict) -> dict:
+def parse_garmin_fit_raw_into_payload_sleep(raw_dict: dict, validate=True) -> SleepPayload | dict:
     result = {}
 
     # sleep stats
@@ -30,4 +32,7 @@ def parse_garmin_fit_raw_into_payload_sleep(raw_dict: dict) -> dict:
         start_time = end_time
     result["levels"] = levels
 
-    return result
+    if validate:
+        SleepPayload.model_validate(result)
+    else:
+        return result
