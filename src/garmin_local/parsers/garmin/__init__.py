@@ -35,10 +35,6 @@ def parse_garmin_fit_raw_into_payload(raw_dict: dict, wellness_dict: dict | None
             wellness_dict = parse_garmin_fit_raw_into_payload_sleep(raw_dict, wellness_dict=wellness_dict)
         case 68:  # /HRVStatus
             wellness_dict = parse_garmin_fit_raw_into_payload_hrv(raw_dict, wellness_dict=wellness_dict)
-        case "course":  # /Courses
-            ...
-        case 8:  # /Location
-            ...
         case fit_type:
             raise ValueError(f"unsupported fit type: {fit_type}")
     return wellness_dict
