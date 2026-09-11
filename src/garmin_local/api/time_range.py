@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from pydantic import BaseModel, ConfigDict, model_validator, validate_call
 
@@ -16,3 +16,7 @@ class TimeRange(BaseModel):
     @validate_call(config=ConfigDict(defer_build=True), validate_return=True)
     def overlaps(self, other: "TimeRange") -> bool:
         return self.start < other.end and other.start < self.end
+
+    @validate_call(config=ConfigDict(defer_build=True), validate_return=True)
+    def duration(self) -> timedelta:
+        return self.end - self.start
