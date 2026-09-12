@@ -11,3 +11,6 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 - `pyright` and `ruff` are used as lsp and formatter respectively
 
+## TODO
+
+- decide if to add back `distance` in monitoring parser
