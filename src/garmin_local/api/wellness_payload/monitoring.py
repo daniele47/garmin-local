@@ -10,11 +10,11 @@ RespirationValue = Annotated[float, Field(ge=0.01, le=100)]
 OxygenSaturationValue = Annotated[int, Field(ge=1, le=100)]
 StressLevelValue = Annotated[int, Field(ge=0, le=100)]
 BodyBatteryValue = Annotated[int, Field(ge=0, le=100)]
-FloorUpValue = Annotated[int, Field(ge=1, le=100)]
-StepValue = Annotated[int, Field(ge=1, le=10_000)]
-DistanceValue = Annotated[float, Field(ge=0.01, le=10_000)]
-CalorieValue = Annotated[int, Field(ge=1, le=1_000)]
-IntenseMinValue = Annotated[int, Field(ge=1, le=1_500)]
+FloorUpValue = Annotated[int, Field(ge=1)]
+StepValue = Annotated[int, Field(ge=1)]
+DistanceValue = Annotated[float, Field(ge=0.01)]
+CalorieValue = Annotated[int, Field(ge=1)]
+IntenseMinValue = Annotated[int, Field(ge=1)]
 
 
 class MonitoringPayload(BaseModel):

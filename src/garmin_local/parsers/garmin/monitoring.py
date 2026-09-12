@@ -70,17 +70,6 @@ def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: 
     monitoring_dict["current_day_resting_heart_rate"] = curr_day_resting_hr_dict
     monitoring_dict["total_resting_heart_rate"] = total_resting_hr_dict
 
-    # __internal__ : cycles -> distance factors
-    mesgs = raw_dict["monitoring_info_mesgs"]
-    assert len(mesgs) == 1
-    msg = mesgs[0]
-    cycles_to_distance = {}
-    types = msg["activity_type"]
-    assert len(types) == 2
-    for i, activity in enumerate(types):
-        assert activity in ["walking", "running"]
-        cycles_to_distance[activity] = msg["cycles_to_distance"][i]
-
     # movement stats
     heart_rate_dict = monitoring_dict.setdefault("heart_rate", {})
     low_intensity_min_dict = monitoring_dict.setdefault("low_intensity_min", {})
@@ -140,13 +129,16 @@ def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: 
         # calories, step, distance
         activity_type = msg.get("activity_type")
         if activity_type is not None:
-            cycles = msg.get("cycles")
             calories = msg.get("active_calories")
-            if activity_type in cycles_to_distance:
-                cum_steps[activity_type] = cycles * 2
-                cum_distance[activity_type] = cycles * cycles_to_distance[activity_type]
+            cycles = msg.get("cycles")
+            distance = msg.get("distance")
             if calories:
                 cum_calories[activity_type] = calories
+            if cycles:
+                assert activity_type in ["walking", "running"]
+                cum_steps[activity_type] = cycles * 2
+            if distance:
+                cum_distance[activity_type] = distance
 
             tot_steps = sum(cum_steps.values())
             tot_distance = sum(cum_distance.values())
