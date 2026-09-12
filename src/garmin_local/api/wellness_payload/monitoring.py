@@ -7,14 +7,14 @@ from sortedcontainers_pydantic import SortedDict
 HeartRateValue = Annotated[int, Field(ge=1, le=250)]
 ElevationValue = Annotated[float, Field(ge=-500, le=10_000)]
 RespirationValue = Annotated[float, Field(ge=0.01, le=100)]
-OxygenSaturationValue = Annotated[int, Field(ge=0, le=100)]
+OxygenSaturationValue = Annotated[int, Field(ge=1, le=100)]
 StressLevelValue = Annotated[int, Field(ge=0, le=100)]
 BodyBatteryValue = Annotated[int, Field(ge=0, le=100)]
-FloorUpValue = Annotated[int, Field(ge=0, le=10_000)]
-StepValue = Annotated[int, Field(ge=0, le=10_000)]
-DistanceValue = Annotated[float, Field(ge=0, le=10_000)]
-CalorieValue = Annotated[int, Field(ge=0, le=1_000)]
-IntenseMinValue = Annotated[int, Field(ge=0, le=1_500)]
+FloorUpValue = Annotated[int, Field(ge=1, le=100)]
+StepValue = Annotated[int, Field(ge=1, le=10_000)]
+DistanceValue = Annotated[float, Field(ge=0.01, le=10_000)]
+CalorieValue = Annotated[int, Field(ge=1, le=1_000)]
+IntenseMinValue = Annotated[int, Field(ge=1, le=1_500)]
 
 
 class MonitoringPayload(BaseModel):

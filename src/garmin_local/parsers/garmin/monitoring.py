@@ -74,10 +74,12 @@ def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: 
     heart_rate_dict = monitoring_dict.setdefault("heart_rate", {})
     low_intensity_min_dict = monitoring_dict.setdefault("low_intensity_min", {})
     high_intensity_min_dict = monitoring_dict.setdefault("high_intensity_min", {})
+    floors_up_dict = monitoring_dict.setdefault("floors_up", {})
     mesgs = raw_dict.get("monitoring_mesgs") or []
     time = None
     low_prev = None
     high_prev = None
+    floors_up_prev = None
     for msg in mesgs:
         time_buffer = msg.get("timestamp")
         time_16 = msg.get("timestamp_16")
@@ -106,8 +108,18 @@ def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: 
                 insert_with_crash_on_conflict(high_intensity_min_dict, time, delta)
             high_prev = high_int
 
+        # floors up
+        floor_up = msg.get(35)
+        if floor_up is not None:
+            floor_up = floor_up // 3000
+            delta = floor_up - (floors_up_prev or 0)
+            if floors_up_prev is not None and delta != 0:
+                insert_with_crash_on_conflict(floors_up_dict, time, delta)
+            floors_up_prev = floor_up
+
     monitoring_dict["heart_rate"] = heart_rate_dict
     monitoring_dict["low_intensity_min"] = low_intensity_min_dict
     monitoring_dict["high_intensity_min"] = high_intensity_min_dict
+    monitoring_dict["floors_up"] = floors_up_dict
 
     return wellness_dict
