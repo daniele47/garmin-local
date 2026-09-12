@@ -70,16 +70,33 @@ def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: 
     monitoring_dict["current_day_resting_heart_rate"] = curr_day_resting_hr_dict
     monitoring_dict["total_resting_heart_rate"] = total_resting_hr_dict
 
+    # __internal__ : cycles -> distance factors
+    mesgs = raw_dict["monitoring_info_mesgs"]
+    assert len(mesgs) == 1
+    msg = mesgs[0]
+    cycles_to_distance = {}
+    types = msg["activity_type"]
+    assert len(types) == 2
+    for i, activity in enumerate(types):
+        assert activity in ["walking", "running"]
+        cycles_to_distance[activity] = msg["cycles_to_distance"][i]
+
     # movement stats
     heart_rate_dict = monitoring_dict.setdefault("heart_rate", {})
     low_intensity_min_dict = monitoring_dict.setdefault("low_intensity_min", {})
     high_intensity_min_dict = monitoring_dict.setdefault("high_intensity_min", {})
     floors_up_dict = monitoring_dict.setdefault("floors_up", {})
+    steps_dict = monitoring_dict.setdefault("steps", {})
+    distance_dict = monitoring_dict.setdefault("distance", {})
+    calories_dict = monitoring_dict.setdefault("calories", {})
     mesgs = raw_dict.get("monitoring_mesgs") or []
     time = None
     low_prev = None
     high_prev = None
     floors_up_prev = None
+    cum_steps = {}
+    cum_distance = {}
+    cum_calories = {}
     for msg in mesgs:
         time_buffer = msg.get("timestamp")
         time_16 = msg.get("timestamp_16")
@@ -117,9 +134,24 @@ def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: 
                 insert_with_crash_on_conflict(floors_up_dict, time, delta)
             floors_up_prev = floor_up
 
+        # calories, step, distance
+        activity_type = msg.get("activity_type")
+        if activity_type is not None:
+            calories = msg.get("active_calories")
+            if activity_type in cycles_to_distance:
+                cycles = msg["cycles"]
+                cum_steps[activity_type] = cycles * 2
+                cum_distance[activity_type] = cycles * cycles_to_distance[activity_type]
+            if calories:
+                cum_calories[activity_type] = calories
+            print(f"{cum_calories} - {cum_steps} - {cum_distance} | {msg}")
+
     monitoring_dict["heart_rate"] = heart_rate_dict
     monitoring_dict["low_intensity_min"] = low_intensity_min_dict
     monitoring_dict["high_intensity_min"] = high_intensity_min_dict
     monitoring_dict["floors_up"] = floors_up_dict
+    monitoring_dict["steps"] = steps_dict
+    monitoring_dict["distance"] = distance_dict
+    monitoring_dict["calories"] = calories_dict
 
     return wellness_dict
