@@ -30,7 +30,6 @@ class MonitoringPayload(BaseModel):
     # No hard restriction though ;-)
     floors_up: SortedDict[datetime, FloorUpValue] = SortedDict()
     steps: SortedDict[datetime, StepValue] = SortedDict()
-    distance: SortedDict[datetime, DistanceValue] = SortedDict()
     calories: SortedDict[datetime, CalorieValue] = SortedDict()
     # intense minutes = low_intensity_min + 2 * high_intensity_min
     low_intensity_min: SortedDict[datetime, IntenseMinValue] = SortedDict()
