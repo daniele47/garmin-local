@@ -4,7 +4,7 @@ from typing import Annotated
 from pydantic import BaseModel, Field
 from sortedcontainers_pydantic import SortedDict
 
-HeartRateValue = Annotated[int, Field(ge=0, le=250)]
+HeartRateValue = Annotated[int, Field(ge=1, le=250)]
 ElevationValue = Annotated[float, Field(ge=-500, le=10_000)]
 RespirationValue = Annotated[float, Field(ge=0.01, le=100)]
 OxygenSaturationValue = Annotated[int, Field(ge=0, le=100)]

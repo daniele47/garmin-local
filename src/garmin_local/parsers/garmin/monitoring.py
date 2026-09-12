@@ -21,7 +21,7 @@ def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: 
     for msg in mesgs:
         elevation = elevation_val_to_meters(msg[0])
         timestamp = convert_timestamp_to_datetime(msg[253])
-        elevation_dict = insert_with_crash_on_conflict(elevation_dict, timestamp, elevation)
+        insert_with_crash_on_conflict(elevation_dict, timestamp, elevation)
     monitoring_dict["elevation"] = elevation_dict
 
     # respiration
@@ -31,7 +31,7 @@ def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: 
         respiration = msg["respiration_rate"]
         timestamp = msg["timestamp"]
         if respiration > 0:
-            respiration_dict = insert_with_crash_on_conflict(respiration_dict, timestamp, respiration)
+            insert_with_crash_on_conflict(respiration_dict, timestamp, respiration)
     monitoring_dict["respiration_rate"] = respiration_dict
 
     # oxygen saturation
@@ -40,7 +40,7 @@ def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: 
     for msg in mesgs:
         spo2 = msg["reading_spo2"]
         timestamp = msg["timestamp"]
-        spo2_dict = insert_with_crash_on_conflict(spo2_dict, timestamp, spo2)
+        insert_with_crash_on_conflict(spo2_dict, timestamp, spo2)
     monitoring_dict["oxygen_saturation"] = spo2_dict
 
     # stress level and body battery
@@ -52,8 +52,8 @@ def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: 
         bodybattery = msg[3]
         timestamp = msg["stress_level_time"]
         if stress >= 0:
-            stress_dict = insert_with_crash_on_conflict(stress_dict, timestamp, stress)
-        bodybattery_dict = insert_with_crash_on_conflict(bodybattery_dict, timestamp, bodybattery)
+            insert_with_crash_on_conflict(stress_dict, timestamp, stress)
+        insert_with_crash_on_conflict(bodybattery_dict, timestamp, bodybattery)
     monitoring_dict["stress_level"] = stress_dict
     monitoring_dict["body_battery"] = bodybattery_dict
 
@@ -65,15 +65,19 @@ def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: 
         day_hr = msg["current_day_resting_heart_rate"]
         tot_hr = msg["resting_heart_rate"]
         timestamp = msg["timestamp"]
-        curr_day_resting_hr_dict = insert_with_crash_on_conflict(curr_day_resting_hr_dict, timestamp, day_hr)
-        total_resting_hr_dict = insert_with_crash_on_conflict(total_resting_hr_dict, timestamp, tot_hr)
+        insert_with_crash_on_conflict(curr_day_resting_hr_dict, timestamp, day_hr)
+        insert_with_crash_on_conflict(total_resting_hr_dict, timestamp, tot_hr)
     monitoring_dict["current_day_resting_heart_rate"] = curr_day_resting_hr_dict
     monitoring_dict["total_resting_heart_rate"] = total_resting_hr_dict
 
     # movement stats
     heart_rate_dict = monitoring_dict.setdefault("heart_rate", {})
+    low_intensity_min_dict = monitoring_dict.setdefault("low_intensity_min", {})
+    high_intensity_min_dict = monitoring_dict.setdefault("high_intensity_min", {})
     mesgs = raw_dict.get("monitoring_mesgs") or []
     time = None
+    low_prev = None
+    high_prev = None
     for msg in mesgs:
         time_buffer = msg.get("timestamp")
         time_16 = msg.get("timestamp_16")
@@ -85,9 +89,25 @@ def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: 
 
         # heart rate
         heart_rate = msg.get("heart_rate")
-        if heart_rate is not None:
-            heart_rate_dict = insert_with_crash_on_conflict(heart_rate_dict, time, heart_rate)
+        if heart_rate is not None and heart_rate > 0:
+            insert_with_crash_on_conflict(heart_rate_dict, time, heart_rate)
+
+        # intensity minutes
+        low_int = msg.get(37)
+        high_int = msg.get(38)
+        if low_int is not None:
+            delta = low_int - (low_prev or 0)
+            if low_prev is not None and delta != 0:
+                insert_with_crash_on_conflict(low_intensity_min_dict, time, delta)
+            low_prev = low_int
+        if high_int is not None:
+            delta = high_int - (high_prev or 0)
+            if high_prev is not None and delta != 0:
+                insert_with_crash_on_conflict(high_intensity_min_dict, time, delta)
+            high_prev = high_int
 
     monitoring_dict["heart_rate"] = heart_rate_dict
+    monitoring_dict["low_intensity_min"] = low_intensity_min_dict
+    monitoring_dict["high_intensity_min"] = high_intensity_min_dict
 
     return wellness_dict
