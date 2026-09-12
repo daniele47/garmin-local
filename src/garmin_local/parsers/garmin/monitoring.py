@@ -97,6 +97,9 @@ def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: 
     cum_steps = {}
     cum_distance = {}
     cum_calories = {}
+    prev_steps = 0
+    prev_distance = 0
+    prev_calories = 0
     for msg in mesgs:
         time_buffer = msg.get("timestamp")
         time_16 = msg.get("timestamp_16")
@@ -137,14 +140,30 @@ def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: 
         # calories, step, distance
         activity_type = msg.get("activity_type")
         if activity_type is not None:
+            cycles = msg.get("cycles")
             calories = msg.get("active_calories")
             if activity_type in cycles_to_distance:
-                cycles = msg["cycles"]
                 cum_steps[activity_type] = cycles * 2
                 cum_distance[activity_type] = cycles * cycles_to_distance[activity_type]
             if calories:
                 cum_calories[activity_type] = calories
-            print(f"{cum_calories} - {cum_steps} - {cum_distance} | {msg}")
+
+            tot_steps = sum(cum_steps.values())
+            tot_distance = sum(cum_distance.values())
+            tot_calories = sum(cum_calories.values())
+            delta_steps = tot_steps - prev_steps
+            delta_distance = tot_distance - prev_distance
+            delta_calories = tot_calories - prev_calories
+            prev_steps = tot_steps
+            prev_distance = tot_distance
+            prev_calories = tot_calories
+            if "duration_min" not in msg:
+                if delta_steps:
+                    insert_with_crash_on_conflict(steps_dict, time, delta_steps)
+                if delta_distance:
+                    insert_with_crash_on_conflict(distance_dict, time, delta_distance)
+                if delta_calories:
+                    insert_with_crash_on_conflict(calories_dict, time, delta_calories)
 
     monitoring_dict["heart_rate"] = heart_rate_dict
     monitoring_dict["low_intensity_min"] = low_intensity_min_dict
