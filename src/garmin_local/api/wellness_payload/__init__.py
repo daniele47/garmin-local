@@ -11,11 +11,11 @@ from .sleep import SleepPayload
 class WellnessPayload(BaseModel):
     sleep: list[SleepPayload] = []
     hrv: list[HrvPayload] = []
-    monitoring: MonitoringPayload = MonitoringPayload()
     activities: list[ActivityPayload] = []
+    monitoring: MonitoringPayload = MonitoringPayload()
 
     @field_validator("sleep", "hrv", "activities", mode="after")
-    def _sort_and_check(cls, v):
+    def _sort_and_check_time_ranges(cls, v):
         # sort elements
         ordered = sorted(v, key=lambda item: item.time_range().start)
 

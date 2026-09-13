@@ -2,9 +2,8 @@ from garmin_fit_sdk import convert_datetime_to_timestamp as date_to_gsecs
 from garmin_fit_sdk import convert_timestamp_to_datetime
 from garmin_fit_sdk import convert_timestamp_to_datetime as gsces_to_date
 
-from garmin_local.api.wellness_payload.monitoring import merge_monitoring_payloads
-from garmin_local.utils.garmin import elevation_val_to_meters, reconstruct_timestamp
-
+from ...api.wellness_payload.monitoring import merge_monitoring_payloads
+from ...utils.garmin import elevation_val_to_meters, reconstruct_timestamp
 from ...utils.ops import insert_with_crash_on_conflict
 
 

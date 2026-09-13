@@ -1,11 +1,8 @@
-# WIP
-
 from itertools import pairwise
 
 from pydantic import BaseModel, Field, model_validator
 
-from garmin_local.api.wellness_payload.values import AwakeningCount, FractionScore, Score, SleepLevel
-
+from ...api.wellness_payload.values import AwakeningCount, FractionScore, Score, SleepLevel
 from ..time_range import TimeRange
 
 

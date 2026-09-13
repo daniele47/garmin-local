@@ -29,25 +29,8 @@ class MonitoringPayload(BaseModel):
     total_resting_heart_rate: SortedDict[datetime, HeartRateValue] = SortedDict()
 
 
-__FIELDS = [
-    "heart_rate",
-    "elevation",
-    "respiration_rate",
-    "oxygen_saturation",
-    "stress_level",
-    "body_battery",
-    "floors_up",
-    "steps",
-    "calories",
-    "low_intensity_min",
-    "high_intensity_min",
-    "current_day_resting_heart_rate",
-    "total_resting_heart_rate",
-]
-
-
 def merge_monitoring_payloads(into: dict, other: dict) -> dict:
-    for field in __FIELDS:
+    for field in MonitoringPayload.model_fields:
         target = into.setdefault(field, {})
         for timestamp, value in (other.get(field) or {}).items():
             insert_with_crash_on_conflict(target, timestamp, value)
