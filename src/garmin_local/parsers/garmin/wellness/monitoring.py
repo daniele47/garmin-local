@@ -1,11 +1,10 @@
 from garmin_fit_sdk import convert_datetime_to_timestamp as date_to_gsecs
 from garmin_fit_sdk import convert_timestamp_to_datetime as gsces_to_date
 
-from garmin_local.parsers.garmin import FitInput
-
 from ....api.wellness_payload.monitoring import merge_monitoring_payloads
 from ....utils.garmin import elevation_val_to_meters, reconstruct_timestamp
 from ....utils.ops import insert_with_crash_on_conflict
+from . import FitInput
 
 
 def parse_garmin_fit_into_payload_monitoring(fit_input: FitInput, wellness_dict: dict | None = None) -> dict:

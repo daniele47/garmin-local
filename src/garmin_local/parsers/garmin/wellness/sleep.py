@@ -1,4 +1,4 @@
-from garmin_local.parsers.garmin import FitInput
+from . import FitInput
 
 
 def parse_garmin_fit_into_payload_sleep(fit_input: FitInput, wellness_dict: dict | None = None) -> dict:
