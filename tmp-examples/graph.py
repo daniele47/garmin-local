@@ -2,6 +2,7 @@
 
 from sys import argv
 
+import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 
 from garmin_local.api.wellness_payload import WellnessPayload
@@ -14,17 +15,22 @@ def quick_plot(data: dict):
         print("No data to plot")
         return
 
-    timestamps = sorted(data.keys())
-    values = [data[t] for t in timestamps]
+    timestamps_utc = sorted(data.keys())
+    timestamps_local = [t.astimezone().replace(tzinfo=None) for t in timestamps_utc]
+    values = [data[t] for t in timestamps_utc]
 
-    plt.figure(figsize=(12, 4))
-    plt.plot(timestamps, values, marker=".", linestyle="-")
-    plt.grid(True, alpha=0.3)
+    fig, ax = plt.subplots(figsize=(12, 4))
+    ax.plot(timestamps_local, values, marker=".", linestyle="-")
+    ax.grid(True, alpha=0.3)
+
+    # Format x-axis as YYYY-MM-DD hh:mm
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m-%d %H:%M"))
+    fig.autofmt_xdate()
 
     # Auto-fit: add 5% margin
     y_min, y_max = min(values), max(values)
     margin = (y_max - y_min) * 0.05 or 1
-    plt.ylim(y_min - margin, y_max + margin)
+    ax.set_ylim(y_min - margin, y_max + margin)
 
     plt.tight_layout()
     plt.show()
@@ -37,4 +43,4 @@ if __name__ == "__main__":
 
     wellness_payload = WellnessPayload.model_validate(parsed)
 
-    quick_plot(wellness_payload.monitoring.heart_rate)
+    quick_plot(wellness_payload.monitoring.elevation)
