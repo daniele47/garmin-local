@@ -33,7 +33,7 @@ class SleepPayload(BaseModel):
     stats: SleepStats | None = None
 
     @model_validator(mode="after")
-    def __check_levels__(self):
+    def _check_levels(self):
         # Levels must be contiguous
         for i in range(len(self.levels) - 1):
             end_prev = self.levels[i].time_range.end
