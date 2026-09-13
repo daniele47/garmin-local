@@ -45,6 +45,7 @@ if __name__ == "__main__":
             if count > 0:
                 print("-" * 100 + "\n")
 
+            print(parse_garmin_fit_file_into_raw(i).keys(), "\n")
             for message in raw_dict:
                 if len(only) != 0 and message not in only:
                     continue
@@ -52,7 +53,6 @@ if __name__ == "__main__":
                     continue
                 key = raw_dict[message]
                 print(f"{message}: {len(key)} ({type(key)})")
-            print(parse_garmin_fit_file_into_raw(i).keys())
         if NODICT is None:
             print("-" * 100 + "\n")
             parsed_single = parse_garmin_fit_file_into_payload(i, wellness_dict=parsed)
