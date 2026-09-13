@@ -23,13 +23,13 @@ class SleepStats(BaseModel):
     sleep_restlessness_score: Score
 
 
-class SleepLevels(BaseModel):
+class SleepLevelRange(BaseModel):
     time_range: TimeRange
     value: SleepLevel
 
 
 class SleepPayload(BaseModel):
-    levels: list[SleepLevels] = Field(min_length=1)
+    levels: list[SleepLevelRange] = Field(min_length=1)
     stats: SleepStats | None = None
 
     @model_validator(mode="after")
