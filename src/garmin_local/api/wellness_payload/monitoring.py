@@ -4,6 +4,8 @@ from typing import Annotated
 from pydantic import BaseModel, Field
 from sortedcontainers_pydantic import SortedDict
 
+from ...utils.ops import insert_with_crash_on_conflict
+
 HeartRateValue = Annotated[int, Field(ge=1, le=250)]
 ElevationValue = Annotated[float, Field(ge=-500, le=10_000)]
 RespirationValue = Annotated[float, Field(ge=0.01, le=100)]
@@ -37,3 +39,29 @@ class MonitoringPayload(BaseModel):
     # resting heart rate stats
     current_day_resting_heart_rate: SortedDict[datetime, HeartRateValue] = SortedDict()
     total_resting_heart_rate: SortedDict[datetime, HeartRateValue] = SortedDict()
+
+
+__FIELDS__ = [
+    "heart_rate",
+    "elevation",
+    "respiration_rate",
+    "oxygen_saturation",
+    "stress_level",
+    "body_battery",
+    "floors_up",
+    "steps",
+    "calories",
+    "low_intensity_min",
+    "high_intensity_min",
+    "current_day_resting_heart_rate",
+    "total_resting_heart_rate",
+]
+
+
+def merge_monitoring_payloads(into: dict, other: dict) -> dict:
+    for field in __FIELDS__:
+        target = into.setdefault(field, {})
+        for timestamp, value in (other.get(field) or {}).items():
+            insert_with_crash_on_conflict(target, timestamp, value)
+
+    return into

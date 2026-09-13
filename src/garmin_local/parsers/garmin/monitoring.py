@@ -2,49 +2,42 @@ from garmin_fit_sdk import convert_datetime_to_timestamp as date_to_gsecs
 from garmin_fit_sdk import convert_timestamp_to_datetime
 from garmin_fit_sdk import convert_timestamp_to_datetime as gsces_to_date
 
+from garmin_local.api.wellness_payload.monitoring import merge_monitoring_payloads
 from garmin_local.utils.garmin import elevation_val_to_meters, reconstruct_timestamp
 
 from ...utils.ops import insert_with_crash_on_conflict
 
 
 def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: dict | None = None) -> dict:
-    type_name = "monitoring"
-    if wellness_dict is None:
-        wellness_dict = {}
-    if type_name not in wellness_dict:
-        wellness_dict[type_name] = {}
-    monitoring_dict = wellness_dict[type_name]
+    monitoring_dict = merge_monitoring_payloads({}, {})
 
     # elevation
-    elevation_dict = monitoring_dict.setdefault("elevation", {})
+    elevation_dict = monitoring_dict["elevation"]
     mesgs = raw_dict.get("279") or []
     for msg in mesgs:
         elevation = elevation_val_to_meters(msg[0])
         timestamp = convert_timestamp_to_datetime(msg[253])
         insert_with_crash_on_conflict(elevation_dict, timestamp, elevation)
-    monitoring_dict["elevation"] = elevation_dict
 
     # respiration
-    respiration_dict = monitoring_dict.setdefault("respiration_rate", {})
+    respiration_dict = monitoring_dict["respiration_rate"]
     mesgs = raw_dict.get("respiration_rate_mesgs") or []
     for msg in mesgs:
         respiration = msg["respiration_rate"]
         timestamp = msg["timestamp"]
         if respiration > 0:
             insert_with_crash_on_conflict(respiration_dict, timestamp, respiration)
-    monitoring_dict["respiration_rate"] = respiration_dict
 
     # oxygen saturation
-    spo2_dict = monitoring_dict.setdefault("oxygen_saturation", {})
+    spo2_dict = monitoring_dict["oxygen_saturation"]
     mesgs = raw_dict.get("spo2_data_mesgs") or []
     for msg in mesgs:
         spo2 = msg["reading_spo2"]
         timestamp = msg["timestamp"]
         insert_with_crash_on_conflict(spo2_dict, timestamp, spo2)
-    monitoring_dict["oxygen_saturation"] = spo2_dict
 
     # stress level and body battery
-    stress_dict = monitoring_dict.setdefault("stress_level", {})
+    stress_dict = monitoring_dict["stress_level"]
     bodybattery_dict = monitoring_dict.setdefault("body_battery", {})
     mesgs = raw_dict.get("stress_level_mesgs") or []
     for msg in mesgs:
@@ -54,12 +47,10 @@ def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: 
         if stress >= 0:
             insert_with_crash_on_conflict(stress_dict, timestamp, stress)
         insert_with_crash_on_conflict(bodybattery_dict, timestamp, bodybattery)
-    monitoring_dict["stress_level"] = stress_dict
-    monitoring_dict["body_battery"] = bodybattery_dict
 
     # resting heart rate
-    curr_day_resting_hr_dict = monitoring_dict.setdefault("current_day_resting_heart_rate", {})
-    total_resting_hr_dict = monitoring_dict.setdefault("total_resting_heart_rate", {})
+    curr_day_resting_hr_dict = monitoring_dict["current_day_resting_heart_rate"]
+    total_resting_hr_dict = monitoring_dict["total_resting_heart_rate"]
     mesgs = raw_dict.get("monitoring_hr_data_mesgs") or []
     for msg in mesgs:
         day_hr = msg["current_day_resting_heart_rate"]
@@ -67,16 +58,14 @@ def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: 
         timestamp = msg["timestamp"]
         insert_with_crash_on_conflict(curr_day_resting_hr_dict, timestamp, day_hr)
         insert_with_crash_on_conflict(total_resting_hr_dict, timestamp, tot_hr)
-    monitoring_dict["current_day_resting_heart_rate"] = curr_day_resting_hr_dict
-    monitoring_dict["total_resting_heart_rate"] = total_resting_hr_dict
 
     # movement stats
-    heart_rate_dict = monitoring_dict.setdefault("heart_rate", {})
-    low_intensity_min_dict = monitoring_dict.setdefault("low_intensity_min", {})
-    high_intensity_min_dict = monitoring_dict.setdefault("high_intensity_min", {})
-    floors_up_dict = monitoring_dict.setdefault("floors_up", {})
-    steps_dict = monitoring_dict.setdefault("steps", {})
-    calories_dict = monitoring_dict.setdefault("calories", {})
+    heart_rate_dict = monitoring_dict["heart_rate"]
+    low_intensity_min_dict = monitoring_dict["low_intensity_min"]
+    high_intensity_min_dict = monitoring_dict["high_intensity_min"]
+    floors_up_dict = monitoring_dict["floors_up"]
+    steps_dict = monitoring_dict["steps"]
+    calories_dict = monitoring_dict["calories"]
     mesgs = raw_dict.get("monitoring_mesgs") or []
     time = None
     low_prev = None
@@ -146,11 +135,9 @@ def parse_garmin_fit_raw_into_payload_monitoring(raw_dict: dict, wellness_dict: 
                 if delta_calories:
                     insert_with_crash_on_conflict(calories_dict, time, delta_calories)
 
-    monitoring_dict["heart_rate"] = heart_rate_dict
-    monitoring_dict["low_intensity_min"] = low_intensity_min_dict
-    monitoring_dict["high_intensity_min"] = high_intensity_min_dict
-    monitoring_dict["floors_up"] = floors_up_dict
-    monitoring_dict["steps"] = steps_dict
-    monitoring_dict["calories"] = calories_dict
-
-    return wellness_dict
+    if wellness_dict is None:
+        return monitoring_dict
+    else:
+        monitoring_tmp = wellness_dict.setdefault("monitoring", {})
+        merge_monitoring_payloads(monitoring_tmp, monitoring_dict)
+        return wellness_dict
