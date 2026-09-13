@@ -14,7 +14,6 @@ Score = Annotated[int, Field(ge=0, le=100)]
 
 # Others
 HrvValue = Annotated[int, Field(ge=0, le=500)]
-AwakeningCount = Annotated[int, Field(ge=0, le=50)]
 
 # Literals
 SleepLevel = Literal["deep", "light", "rem", "awake"]

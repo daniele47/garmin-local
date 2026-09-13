@@ -1,15 +1,15 @@
 from itertools import pairwise
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, NonNegativeInt, model_validator
 
-from ...api.wellness_payload.values import AwakeningCount, FractionScore, Score, SleepLevel
+from ...api.wellness_payload.values import FractionScore, Score, SleepLevel
 from ..time_range import TimeRange
 
 
 class SleepStats(BaseModel):
     average_stress_during_sleep: FractionScore
     awake_time_score: Score
-    awakenings_count: AwakeningCount
+    awakenings_count: NonNegativeInt
     awakenings_count_score: Score
     combined_awake_score: Score
     deep_sleep_score: Score
