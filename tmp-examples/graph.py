@@ -6,7 +6,7 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 
 from garmin_local.api.wellness_payload import WellnessPayload
-from garmin_local.parsers.garmin import parse_garmin_fit_file_into_payload
+from garmin_local.parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
 
 
 def quick_plot(data: dict):
@@ -39,7 +39,7 @@ def quick_plot(data: dict):
 if __name__ == "__main__":
     parsed = {}
     for i in argv[1:]:
-        parsed = parse_garmin_fit_file_into_payload(i, wellness_dict=parsed)
+        parsed = parse_garmin_fit_into_payload_wellness(i, wellness_dict=parsed)
 
     wellness_payload = WellnessPayload.model_validate(parsed)
 

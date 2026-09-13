@@ -1,14 +1,20 @@
-def parse_garmin_fit_raw_into_payload_hrv(raw_dict: dict, wellness_dict: dict | None = None) -> dict:
+from garmin_local.parsers.garmin import FitInput
+
+
+def parse_garmin_fit_into_payload_hrv(fit_input: FitInput, wellness_dict: dict | None = None) -> dict:
+    from .. import parse_garmin_fit_into_raw
+
+    fit_input = parse_garmin_fit_into_raw(fit_input)
     result = {}
 
     # status stats
-    mesgs = raw_dict["hrv_status_summary_mesgs"]
+    mesgs = fit_input["hrv_status_summary_mesgs"]
     assert len(mesgs) == 1
     msg = mesgs[0]
     result["status"] = msg["status"]
 
     # hrv values
-    mesgs = raw_dict["hrv_value_mesgs"]
+    mesgs = fit_input["hrv_value_mesgs"]
     values = {}
     for msg in mesgs:
         time = msg["timestamp"]

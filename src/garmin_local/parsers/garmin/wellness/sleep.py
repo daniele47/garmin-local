@@ -1,14 +1,20 @@
-def parse_garmin_fit_raw_into_payload_sleep(raw_dict: dict, wellness_dict: dict | None = None) -> dict:
+from garmin_local.parsers.garmin import FitInput
+
+
+def parse_garmin_fit_into_payload_sleep(fit_input: FitInput, wellness_dict: dict | None = None) -> dict:
+    from .. import parse_garmin_fit_into_raw
+
+    fit_input = parse_garmin_fit_into_raw(fit_input)
     result = {}
 
     # sleep stats
-    mesgs = raw_dict["sleep_assessment_mesgs"]
+    mesgs = fit_input["sleep_assessment_mesgs"]
     assert len(mesgs) == 1
     msg = mesgs[0]
     result["stats"] = msg
 
     # start event
-    mesgs = raw_dict["event_mesgs"]
+    mesgs = fit_input["event_mesgs"]
     assert len(mesgs) == 2
     msg = mesgs[0]
     assert msg["event_type"] == "start"
@@ -16,7 +22,7 @@ def parse_garmin_fit_raw_into_payload_sleep(raw_dict: dict, wellness_dict: dict 
     start_time = msg["timestamp"]
 
     # levels
-    mesgs = raw_dict["sleep_level_mesgs"]
+    mesgs = fit_input["sleep_level_mesgs"]
     levels = []
     for msg in mesgs:
         end_time = msg["timestamp"]
