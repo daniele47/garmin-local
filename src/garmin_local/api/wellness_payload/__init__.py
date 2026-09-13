@@ -2,6 +2,7 @@ from itertools import groupby, pairwise
 
 from pydantic import BaseModel, field_validator
 
+from ...utils.ops import call_field_or_method
 from .activity import ActivityPayload
 from .hrv import HrvPayload
 from .monitoring import MonitoringPayload
@@ -24,7 +25,9 @@ class WellnessPayload(BaseModel):
 
         # check no overlaps
         for prev, curr in pairwise(dedup):
-            if prev.time_range().overlaps(curr.time_range()):
-                raise ValueError(f"overlap: {prev.time_range()} and {curr.time_range()}")
+            prev_timerange = call_field_or_method(prev, "time_range")
+            curr_timerange = call_field_or_method(curr, "time_range")
+            if prev_timerange.overlaps(curr_timerange):
+                raise ValueError(f"overlap: {prev_timerange} and {curr_timerange}")
 
         return dedup
