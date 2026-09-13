@@ -25,15 +25,17 @@ if __name__ == "__main__":
             skip_digits = True
 
     for i in argv[1:]:
-        if NOAPI is None:
+        raw_dict = parse_garmin_fit_into_raw_dict(i)
+        try:
             parsed = parse_garmin_fit_into_payload_wellness(i, wellness_dict=parsed)
+        except:
+            parsed = {}
 
         if NODICT is None or NORAW is None:
             print(i)
 
         if NORAW is None:
             count = 0
-            raw_dict = parse_garmin_fit_into_raw_dict(i)
             for message in raw_dict:
                 if len(only) != 0 and message not in only:
                     continue
@@ -47,12 +49,11 @@ if __name__ == "__main__":
                 print("-" * 100 + "\n")
 
             try:
-                raw_dict = parse_garmin_fit_into_raw_dict(i)
                 s = raw_dict["session_mesgs"][0]
                 print(s["sport"], s["sub_sport"])
             except KeyError:
                 ...
-            print(parse_garmin_fit_into_raw_dict(i).keys(), "\n")
+            print(raw_dict.keys(), "\n")
             for message in raw_dict:
                 if len(only) != 0 and message not in only:
                     continue
