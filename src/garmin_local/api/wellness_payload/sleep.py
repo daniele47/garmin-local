@@ -1,45 +1,46 @@
+# WIP
+
 from itertools import pairwise
-from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
+
+from garmin_local.api.wellness_payload.values import AwakeningCount, FractionScore, Score, SleepLevel
 
 from ..time_range import TimeRange
 
 
 class SleepStats(BaseModel):
-    average_stress_during_sleep: float = Field(ge=0, le=100)
-    awake_time_score: int = Field(ge=0, le=100)
-    awakenings_count: int = Field(ge=0, le=50)
-    awakenings_count_score: int = Field(ge=0, le=100)
-    combined_awake_score: int = Field(ge=0, le=100)
-    deep_sleep_score: int = Field(ge=0, le=100)
-    interruptions_score: int = Field(ge=0, le=100)
-    light_sleep_score: int = Field(ge=0, le=100)
-    overall_sleep_score: int = Field(ge=0, le=100)
-    rem_sleep_score: int = Field(ge=0, le=100)
-    sleep_duration_score: int = Field(ge=0, le=100)
-    sleep_quality_score: int = Field(ge=0, le=100)
-    sleep_recovery_score: int = Field(ge=0, le=100)
-    sleep_restlessness_score: int = Field(ge=0, le=100)
+    average_stress_during_sleep: FractionScore
+    awake_time_score: Score
+    awakenings_count: AwakeningCount
+    awakenings_count_score: Score
+    combined_awake_score: Score
+    deep_sleep_score: Score
+    interruptions_score: Score
+    light_sleep_score: Score
+    overall_sleep_score: Score
+    rem_sleep_score: Score
+    sleep_duration_score: Score
+    sleep_quality_score: Score
+    sleep_recovery_score: Score
+    sleep_restlessness_score: Score
 
 
-class SleepLevel(BaseModel):
+class SleepLevels(BaseModel):
     time_range: TimeRange
-    value: Literal["deep", "light", "rem", "awake"]
+    value: SleepLevel
 
 
 class SleepPayload(BaseModel):
-    levels: list[SleepLevel] = Field(min_length=1)
+    levels: list[SleepLevels] = Field(min_length=1)
     stats: SleepStats | None = None
 
     @model_validator(mode="after")
     def _check_levels(self):
         # Levels must be contiguous
-        for i in range(len(self.levels) - 1):
-            end_prev = self.levels[i].time_range.end
-            start_new = self.levels[i + 1].time_range.start
-            if end_prev != start_new:
-                raise ValueError(f"Gap between level {i} (ends {end_prev}) and level {i + 1} (starts {start_new})")
+        for i, (prev, curr) in enumerate(pairwise(self.levels)):
+            if prev.time_range.end != curr.time_range.start:
+                raise ValueError(f"Gap between level {i} (ends {prev.time_range.end}) and level {i + 1} (starts {curr.time_range.start})")
 
         # Check no consecutive levels have same value
         for i, (prev_level, next_level) in enumerate(pairwise(self.levels)):

@@ -1,21 +1,10 @@
 from datetime import datetime
-from typing import Annotated
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, PositiveInt
 from sortedcontainers_pydantic import SortedDict
 
 from ...utils.ops import insert_with_crash_on_conflict
-
-HeartRateValue = Annotated[int, Field(ge=1, le=250)]
-ElevationValue = Annotated[float, Field(ge=-500, le=10_000)]
-RespirationValue = Annotated[float, Field(ge=0.01, le=100)]
-OxygenSaturationValue = Annotated[int, Field(ge=1, le=100)]
-StressLevelValue = Annotated[int, Field(ge=0, le=100)]
-BodyBatteryValue = Annotated[int, Field(ge=0, le=100)]
-FloorUpValue = Annotated[int, Field(ge=1)]
-StepValue = Annotated[int, Field(ge=1)]
-CalorieValue = Annotated[int, Field(ge=1)]
-IntenseMinValue = Annotated[int, Field(ge=1)]
+from .values import *
 
 
 class MonitoringPayload(BaseModel):
@@ -24,17 +13,17 @@ class MonitoringPayload(BaseModel):
     elevation: SortedDict[datetime, ElevationValue] = SortedDict()
     respiration_rate: SortedDict[datetime, RespirationValue] = SortedDict()
     oxygen_saturation: SortedDict[datetime, OxygenSaturationValue] = SortedDict()
-    stress_level: SortedDict[datetime, StressLevelValue] = SortedDict()
-    body_battery: SortedDict[datetime, BodyBatteryValue] = SortedDict()
+    stress_level: SortedDict[datetime, Score] = SortedDict()
+    body_battery: SortedDict[datetime, Score] = SortedDict()
 
     # DELTA TIME STATISTICS, which should at worse have record gaps of 1 day
     # No hard restriction though ;-)
-    floors_up: SortedDict[datetime, FloorUpValue] = SortedDict()
-    steps: SortedDict[datetime, StepValue] = SortedDict()
-    calories: SortedDict[datetime, CalorieValue] = SortedDict()
+    floors_up: SortedDict[datetime, PositiveInt] = SortedDict()
+    steps: SortedDict[datetime, PositiveInt] = SortedDict()
+    calories: SortedDict[datetime, PositiveInt] = SortedDict()
     # intense minutes = low_intensity_min + 2 * high_intensity_min
-    low_intensity_min: SortedDict[datetime, IntenseMinValue] = SortedDict()
-    high_intensity_min: SortedDict[datetime, IntenseMinValue] = SortedDict()
+    low_intensity_min: SortedDict[datetime, PositiveInt] = SortedDict()
+    high_intensity_min: SortedDict[datetime, PositiveInt] = SortedDict()
     # resting heart rate stats
     current_day_resting_heart_rate: SortedDict[datetime, HeartRateValue] = SortedDict()
     total_resting_heart_rate: SortedDict[datetime, HeartRateValue] = SortedDict()
@@ -62,5 +51,4 @@ def merge_monitoring_payloads(into: dict, other: dict) -> dict:
         target = into.setdefault(field, {})
         for timestamp, value in (other.get(field) or {}).items():
             insert_with_crash_on_conflict(target, timestamp, value)
-
     return into

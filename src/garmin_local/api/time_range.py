@@ -9,7 +9,7 @@ class TimeRange(BaseModel):
 
     @model_validator(mode="after")
     def _check_range(self):
-        if self.start >= self.end:
+        if self.start > self.end:
             raise ValueError(f"start ({self.start}) must be before end ({self.end})")
         return self
 

@@ -1,12 +1,10 @@
 from datetime import datetime
-from typing import Annotated
 
 from pydantic import BaseModel, Field
 from sortedcontainers_pydantic import SortedDict
 
 from ..time_range import TimeRange
-
-HrvValue = Annotated[int, Field(ge=0, le=500)]
+from .values import HrvValue
 
 
 class HrvPayload(BaseModel):
