@@ -5,7 +5,7 @@ from garmin_fit_sdk import Decoder, Stream
 FitInput: TypeAlias = str | Stream | dict
 
 
-def parse_garmin_fit_into_raw(fit_input: FitInput) -> dict:
+def parse_garmin_fit_into_raw_dict(fit_input: FitInput) -> dict:
     if isinstance(fit_input, dict):
         return fit_input
     if isinstance(fit_input, str):

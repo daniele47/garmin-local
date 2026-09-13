@@ -2,12 +2,12 @@ from .. import FitInput
 
 
 def parse_garmin_fit_into_payload_wellness(fit_input: FitInput, wellness_dict: dict | None = None) -> dict:  # (3) raw -> (4) payload
-    from .. import parse_garmin_fit_into_raw
+    from .. import parse_garmin_fit_into_raw_dict
     from .hrv import parse_garmin_fit_into_payload_hrv
     from .monitoring import parse_garmin_fit_into_payload_monitoring
     from .sleep import parse_garmin_fit_into_payload_sleep
 
-    fit_input = parse_garmin_fit_into_raw(fit_input)
+    fit_input = parse_garmin_fit_into_raw_dict(fit_input)
 
     if wellness_dict is None:
         wellness_dict = {}

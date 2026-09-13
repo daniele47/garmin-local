@@ -3,7 +3,8 @@ from pprint import pprint
 from sys import argv
 
 from .api.wellness_payload import WellnessPayload
-from .parsers.garmin import parse_garmin_fit_file_into_payload, parse_garmin_fit_file_into_raw
+from .parsers.garmin import parse_garmin_fit_into_raw_dict
+from .parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
 
 if __name__ == "__main__":
     parsed = {}
@@ -25,14 +26,14 @@ if __name__ == "__main__":
 
     for i in argv[1:]:
         if NOAPI is None:
-            parsed = parse_garmin_fit_file_into_payload(i, wellness_dict=parsed)
+            parsed = parse_garmin_fit_into_payload_wellness(i, wellness_dict=parsed)
 
         if NODICT is None or NORAW is None:
             print(i)
 
         if NORAW is None:
             count = 0
-            raw_dict = parse_garmin_fit_file_into_raw(i)
+            raw_dict = parse_garmin_fit_into_raw_dict(i)
             for message in raw_dict:
                 if len(only) != 0 and message not in only:
                     continue
@@ -46,12 +47,12 @@ if __name__ == "__main__":
                 print("-" * 100 + "\n")
 
             try:
-                raw_dict = parse_garmin_fit_file_into_raw(i)
+                raw_dict = parse_garmin_fit_into_raw_dict(i)
                 s = raw_dict["session_mesgs"][0]
                 print(s["sport"], s["sub_sport"])
             except KeyError:
                 ...
-            print(parse_garmin_fit_file_into_raw(i).keys(), "\n")
+            print(parse_garmin_fit_into_raw_dict(i).keys(), "\n")
             for message in raw_dict:
                 if len(only) != 0 and message not in only:
                     continue
@@ -61,7 +62,7 @@ if __name__ == "__main__":
                 print(f"{message}: {len(key)} ({type(key)})")
         if NODICT is None:
             print("-" * 100 + "\n")
-            parsed_single = parse_garmin_fit_file_into_payload(i, wellness_dict=parsed)
+            parsed_single = parse_garmin_fit_into_payload_wellness(i, wellness_dict=parsed)
             pprint(parsed_single)
         if NODICT is None or NORAW is None:
             print("\n" + "#" * 80 + "\n")

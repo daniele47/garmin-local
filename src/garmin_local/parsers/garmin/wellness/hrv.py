@@ -2,9 +2,9 @@ from . import FitInput
 
 
 def parse_garmin_fit_into_payload_hrv(fit_input: FitInput, wellness_dict: dict | None = None) -> dict:
-    from .. import parse_garmin_fit_into_raw
+    from .. import parse_garmin_fit_into_raw_dict
 
-    fit_input = parse_garmin_fit_into_raw(fit_input)
+    fit_input = parse_garmin_fit_into_raw_dict(fit_input)
     result = {}
 
     # status stats
