@@ -24,7 +24,8 @@ if __name__ == "__main__":
             skip_digits = True
 
     for i in argv[1:]:
-        parsed = parse_garmin_fit_file_into_payload(i, wellness_dict=parsed)
+        if NOAPI is None:
+            parsed = parse_garmin_fit_file_into_payload(i, wellness_dict=parsed)
 
         if NODICT is None or NORAW is None:
             print(i)
