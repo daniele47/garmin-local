@@ -45,6 +45,9 @@ if __name__ == "__main__":
             if count > 0:
                 print("-" * 100 + "\n")
 
+            raw_dict = parse_garmin_fit_file_into_raw(i)
+            s = raw_dict["session_mesgs"][0]
+            print(s["sport"], s["sub_sport"])
             print(parse_garmin_fit_file_into_raw(i).keys(), "\n")
             for message in raw_dict:
                 if len(only) != 0 and message not in only:
