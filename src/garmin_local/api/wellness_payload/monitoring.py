@@ -14,7 +14,6 @@ StressLevelValue = Annotated[int, Field(ge=0, le=100)]
 BodyBatteryValue = Annotated[int, Field(ge=0, le=100)]
 FloorUpValue = Annotated[int, Field(ge=1)]
 StepValue = Annotated[int, Field(ge=1)]
-DistanceValue = Annotated[float, Field(ge=0.01)]
 CalorieValue = Annotated[int, Field(ge=1)]
 IntenseMinValue = Annotated[int, Field(ge=1)]
 
