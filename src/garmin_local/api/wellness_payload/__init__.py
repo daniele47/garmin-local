@@ -5,7 +5,7 @@ from pydantic import BaseModel, field_validator
 from ...utils.ops import call_field_or_method
 from .activity import ActivityPayload
 from .hrv import HrvPayload
-from .monitoring import MonitoringPayload
+from .monitoring import MonitoringPayload, merge_monitoring_payloads
 from .sleep import SleepPayload
 
 
@@ -31,3 +31,11 @@ class WellnessPayload(BaseModel):
                 raise ValueError(f"overlap: {prev_timerange} and {curr_timerange}")
 
         return dedup
+
+
+def merge_wellness_payloads(into: dict, other: dict) -> dict:
+    for list_field in ["sleep", "hrv", "activities"]:
+        target = into.setdefault(list_field, [])
+        target.extend(other.get(list_field) or [])
+    merge_monitoring_payloads(into.setdefault("monitoring", {}), other.get("monitoring") or {})
+    return into

@@ -26,10 +26,6 @@ if __name__ == "__main__":
 
     for i in argv[1:]:
         raw_dict = parse_garmin_fit_into_raw_dict(i)
-        try:
-            parsed = parse_garmin_fit_into_payload_wellness(i)
-        except:
-            parsed = {}
 
         if NODICT is None or NORAW is None:
             print(i)
