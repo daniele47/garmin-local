@@ -1,7 +1,7 @@
 from pydantic import ConfigDict, validate_call
 
 from ....api.wellness_payload import WellnessPayload
-from .. import FitFileTypes, FitInput, parse_garmin_fit_into_type
+from .. import FitInput, FitTypes, parse_garmin_fit_into_type
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True), validate_return=True)
@@ -29,13 +29,13 @@ def parse_garmin_fit_into_payload_wellness(fit_input: FitInput | list[FitInput],
     wellness_dict = {"activity": [], "monitoring": {}, "sleep": [], "hrv": []}
 
     match parse_garmin_fit_into_type(fit_input):
-        case FitFileTypes.ACTIVITY:
+        case FitTypes.ACTIVITY:
             wellness_dict["activity"].append(parse_garmin_fit_into_payload_activity(fit_input))
-        case FitFileTypes.MONITORING:
+        case FitTypes.MONITORING:
             merge_monitoring_payloads(wellness_dict["monitoring"], parse_garmin_fit_into_payload_monitoring(fit_input))
-        case FitFileTypes.SLEEP:
+        case FitTypes.SLEEP:
             wellness_dict["sleep"].append(parse_garmin_fit_into_payload_sleep(fit_input))
-        case FitFileTypes.HRV:
+        case FitTypes.HRV:
             wellness_dict["hrv"].append(parse_garmin_fit_into_payload_hrv(fit_input))
         case fit_type:
             raise ValueError(f"unsupported fit type: {fit_type}")

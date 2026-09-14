@@ -6,7 +6,7 @@ from garmin_fit_sdk import Decoder, Stream
 FitInput: TypeAlias = str | Stream | dict
 
 
-class FitFileTypes(Enum):
+class FitTypes(Enum):
     ACTIVITY = auto()
     MONITORING = auto()
     SLEEP = auto()
@@ -27,23 +27,23 @@ def parse_garmin_fit_into_raw_dict(fit_input: FitInput) -> dict:
     return messages
 
 
-def parse_garmin_fit_into_type(fit_input: FitInput) -> FitFileTypes:
+def parse_garmin_fit_into_type(fit_input: FitInput) -> FitTypes:
     fit_input = parse_garmin_fit_into_raw_dict(fit_input)
 
     file_id_mesgs = fit_input["file_id_mesgs"]
     assert len(file_id_mesgs) == 1
     match file_id_mesgs[0]["type"]:
         case "activity":  # /Activity
-            return FitFileTypes.ACTIVITY
+            return FitTypes.ACTIVITY
         case "monitoring_b":  # /Monitor
-            return FitFileTypes.MONITORING
+            return FitTypes.MONITORING
         case 49:  # /Sleep
-            return FitFileTypes.SLEEP
+            return FitTypes.SLEEP
         case 68:  # /HRVStatus
-            return FitFileTypes.HRV
+            return FitTypes.HRV
         case "course":  # /Courses
-            return FitFileTypes.COURSE
+            return FitTypes.COURSE
         case 8:  # /Location
-            return FitFileTypes.LOCATION
+            return FitTypes.LOCATION
         case fit_type:
             raise ValueError(f"unsupported fit type: {fit_type}")
