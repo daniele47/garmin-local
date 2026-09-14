@@ -13,6 +13,6 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## TODO
 
-- parse `activity` (sessions only for now)
+- api+parse `activity` 
 - add integrity checks for time_ranges on `ActivityPayload`
     - add `time_range` method that derives it from the session
