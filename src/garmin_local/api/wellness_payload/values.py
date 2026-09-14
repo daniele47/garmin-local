@@ -15,4 +15,4 @@ Score = Annotated[int, Field(ge=0, le=100)]
 
 # Literals
 SleepLevel = Literal["deep", "light", "rem", "awake"]
-Sport = Literal["walking", "running", "floor_climbing"]
+Sport = Literal["walking", "running", "cycling", "floor_climbing"]
