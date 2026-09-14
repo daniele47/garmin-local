@@ -65,5 +65,6 @@ if __name__ == "__main__":
             print("\n" + "#" * 80 + "\n")
 
     if NOAPI is None:
+        parsed = parse_garmin_fit_into_payload_wellness(argv[1:])
         wellness = WellnessPayload.model_validate(parsed)
         print(wellness.model_dump_json(indent=2))

@@ -1,13 +1,21 @@
 from pydantic import ConfigDict, validate_call
 
-from garmin_local.api.wellness_payload import WellnessPayload
+from garmin_local.api.wellness_payload import WellnessPayload, merge_wellness_payloads
 from garmin_local.api.wellness_payload.monitoring import merge_monitoring_payloads
 
 from .. import FitInput
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True), validate_return=True)
-def parse_garmin_fit_into_payload_wellness(fit_input: FitInput, validate: bool = False) -> dict | WellnessPayload:
+def parse_garmin_fit_into_payload_wellness(fit_input: FitInput | list[FitInput], validate: bool = False) -> dict | WellnessPayload:
+    if isinstance(fit_input, list):
+        parsed = {}
+        for i in fit_input:
+            merge_wellness_payloads(parsed, parse_garmin_fit_into_payload_wellness(i))
+        if validate:
+            return WellnessPayload.model_validate(parsed)
+        return parsed
+
     from .. import parse_garmin_fit_into_raw_dict
     from .hrv import parse_garmin_fit_into_payload_hrv
     from .monitoring import parse_garmin_fit_into_payload_monitoring

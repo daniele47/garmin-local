@@ -9,7 +9,15 @@ from . import FitInput
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True), validate_return=True)
-def parse_garmin_fit_into_payload_monitoring(fit_input: FitInput, validate: bool = False) -> dict | MonitoringPayload:
+def parse_garmin_fit_into_payload_monitoring(fit_input: FitInput | list[FitInput], validate: bool = False) -> dict | MonitoringPayload:
+    if isinstance(fit_input, list):
+        parsed = {}
+        for i in fit_input:
+            merge_monitoring_payloads(parsed, parse_garmin_fit_into_payload_monitoring(i))
+        if validate:
+            return MonitoringPayload.model_validate(parsed)
+        return parsed
+
     from .. import parse_garmin_fit_into_raw_dict
 
     fit_input = parse_garmin_fit_into_raw_dict(fit_input)
