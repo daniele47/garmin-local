@@ -23,7 +23,9 @@ def parse_garmin_fit_into_payload_hrv(fit_input: FitInput, validate: bool = Fals
     for msg in mesgs:
         time = msg["timestamp"]
         assert time not in values
-        values[time] = msg["value"]
+        value = msg.get("value")
+        if value is not None:
+            values[time] = value
     result["values"] = values
 
     if validate:
