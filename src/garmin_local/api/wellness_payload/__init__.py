@@ -12,10 +12,10 @@ from .sleep import SleepPayload
 class WellnessPayload(BaseModel):
     sleep: list[SleepPayload] = []
     hrv: list[HrvPayload] = []
-    activities: list[ActivityPayload] = []
+    activity: list[ActivityPayload] = []
     monitoring: MonitoringPayload = MonitoringPayload()
 
-    @field_validator("sleep", "hrv", "activities", mode="after")
+    @field_validator("sleep", "hrv", "activity", mode="after")
     def _sort_and_check_time_ranges(cls, v):
         # sort elements
         ordered = sorted(v, key=lambda item: item.time_range().start)
@@ -34,7 +34,7 @@ class WellnessPayload(BaseModel):
 
 
 def merge_wellness_payloads(into: dict, other: dict) -> dict:
-    for list_field in ["sleep", "hrv", "activities"]:
+    for list_field in ["sleep", "hrv", "activity"]:
         target = into.setdefault(list_field, [])
         target.extend(other.get(list_field) or [])
     merge_monitoring_payloads(into.setdefault("monitoring", {}), other.get("monitoring") or {})
