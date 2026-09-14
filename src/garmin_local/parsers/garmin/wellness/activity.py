@@ -9,13 +9,24 @@ from . import FitInput
 def clean_split_dicts(split_dict: dict | list[dict]) -> dict | list[dict]:
     if isinstance(split_dict, list):
         return [clean_split_dicts(i) for i in split_dict]
+    # time
     start_time = split_dict["start_time"]
     end_time = start_time + timedelta(seconds=int(split_dict["total_elapsed_time"]))
     split_dict["time_range"] = {"start": start_time, "end": end_time}
-    split_dict["avg_cadence"] = split_dict["avg_cadence"] + split_dict["avg_fractional_cadence"]
-    split_dict["max_cadence"] = split_dict["max_cadence"] + split_dict["max_fractional_cadence"]
-    split_dict["avg_speed"] = split_dict["enhanced_avg_speed"]
-    split_dict["max_speed"] = split_dict["enhanced_max_speed"]
+
+    # speed
+    split_dict["avg_speed"] = split_dict.get("enhanced_avg_speed")
+    split_dict["max_speed"] = split_dict.get("enhanced_max_speed")
+
+    # cadence
+    avg_cadence = split_dict.get("avg_cadence")
+    avg_fractional_cadence = split_dict.get("avg_fractional_cadence")
+    if avg_cadence and avg_fractional_cadence:
+        avg_cadence = avg_cadence + avg_fractional_cadence
+    max_cadence = split_dict.get("max_cadence")
+    max_fractional_cadence = split_dict.get("max_fractional_cadence")
+    if max_cadence and max_fractional_cadence:
+        max_cadence = max_cadence + max_fractional_cadence
 
     # session stats
     total_training = split_dict.get("total_training_effect")
