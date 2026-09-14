@@ -15,3 +15,5 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 - parse `activity` (sessions only for now)
 - add integrity checks on `ActivityPayload`
+- add an enum in fit raw parser to get the fit file type
+- allow list inputs in wellness and monitoring parsers

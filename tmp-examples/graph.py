@@ -39,7 +39,7 @@ def quick_plot(data: dict):
 if __name__ == "__main__":
     parsed = {}
     for i in argv[1:]:
-        parsed = parse_garmin_fit_into_payload_wellness(i, wellness_dict=parsed)
+        parsed = parse_garmin_fit_into_payload_wellness(i)
 
     wellness_payload = WellnessPayload.model_validate(parsed)
 

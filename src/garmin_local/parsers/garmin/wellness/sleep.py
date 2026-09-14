@@ -1,7 +1,12 @@
+from pydantic import ConfigDict, validate_call
+
+from garmin_local.api.wellness_payload.sleep import SleepPayload
+
 from . import FitInput
 
 
-def parse_garmin_fit_into_payload_sleep(fit_input: FitInput, wellness_dict: dict | None = None) -> dict:
+@validate_call(config=ConfigDict(arbitrary_types_allowed=True), validate_return=True)
+def parse_garmin_fit_into_payload_sleep(fit_input: FitInput, validate: bool = False) -> dict | SleepPayload:
     from .. import parse_garmin_fit_into_raw_dict
 
     fit_input = parse_garmin_fit_into_raw_dict(fit_input)
@@ -32,9 +37,6 @@ def parse_garmin_fit_into_payload_sleep(fit_input: FitInput, wellness_dict: dict
         start_time = end_time
     result["levels"] = levels
 
-    if wellness_dict is not None:
-        wellness_dict.setdefault("sleep", []).append(result)
-    else:
-        wellness_dict = result
-
-    return wellness_dict
+    if validate:
+        SleepPayload.model_validate(result)
+    return result

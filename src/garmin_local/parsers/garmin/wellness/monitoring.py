@@ -1,13 +1,15 @@
 from garmin_fit_sdk import convert_datetime_to_timestamp as date_to_gsecs
 from garmin_fit_sdk import convert_timestamp_to_datetime as gsces_to_date
+from pydantic import ConfigDict, validate_call
 
-from ....api.wellness_payload.monitoring import merge_monitoring_payloads
+from ....api.wellness_payload.monitoring import MonitoringPayload, merge_monitoring_payloads
 from ....utils.garmin import elevation_val_to_meters, reconstruct_timestamp
 from ....utils.ops import insert_with_crash_on_conflict
 from . import FitInput
 
 
-def parse_garmin_fit_into_payload_monitoring(fit_input: FitInput, wellness_dict: dict | None = None) -> dict:
+@validate_call(config=ConfigDict(arbitrary_types_allowed=True), validate_return=True)
+def parse_garmin_fit_into_payload_monitoring(fit_input: FitInput, validate: bool = False) -> dict | MonitoringPayload:
     from .. import parse_garmin_fit_into_raw_dict
 
     fit_input = parse_garmin_fit_into_raw_dict(fit_input)
@@ -137,9 +139,6 @@ def parse_garmin_fit_into_payload_monitoring(fit_input: FitInput, wellness_dict:
                 if delta_calories:
                     insert_with_crash_on_conflict(calories_dict, time, delta_calories)
 
-    if wellness_dict is None:
-        return monitoring_dict
-    else:
-        monitoring_tmp = wellness_dict.setdefault("monitoring", {})
-        merge_monitoring_payloads(monitoring_tmp, monitoring_dict)
-        return wellness_dict
+    if validate:
+        return MonitoringPayload.model_validate(monitoring_dict)
+    return monitoring_dict
