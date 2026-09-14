@@ -1,4 +1,4 @@
-from pydantic import BaseModel, NonNegativeFloat, NonNegativeInt, PositiveFloat, PositiveInt
+from pydantic import BaseModel, Field, NonNegativeFloat, NonNegativeInt, PositiveFloat, PositiveInt
 
 from ..time_range import TimeRange
 from .values import Sport
@@ -46,5 +46,4 @@ class LapStats(BaseModel): ...
 
 
 class ActivityPayload(BaseModel):
-    time_range: TimeRange
-    sessions_stats: list[SessionStats]
+    sessions_stats: list[SessionStats] = Field(min_length=1)
