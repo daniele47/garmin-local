@@ -14,8 +14,11 @@ This project aims to replace garmin connect for data visualization, using garmin
 ## TODO
 
 - api+parse `activity` 
+   - derive total distance, time_range, ...
+   - add checks, where possible. (only on times and distance)
 - add integrity checks for time_ranges on `ActivityPayload`
     - add `time_range` method that derives it from the session
 - use `all_key_subkeys` branch and compute difference in subkeys between session and laps, 
   and use it to see what i am missing in laps/sessions
 - make all values in activity float AND significative (millimeters, meters, ...)
+
