@@ -4,12 +4,12 @@ from pydantic import BaseModel, Field
 from sortedcontainers_pydantic import SortedDict
 
 from ..time_range import TimeRange
-from .values import HrvValue
+from .values import HrvStatus, HrvValue
 
 
 class HrvPayload(BaseModel):
     values: SortedDict[datetime, HrvValue] = Field(min_length=1)
-    status: str | None = None
+    status: HrvStatus | None = None
 
     def time_range(self) -> TimeRange:
         return TimeRange(

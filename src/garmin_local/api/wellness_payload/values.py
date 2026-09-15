@@ -15,6 +15,7 @@ Percentage = Annotated[int, Field(ge=0, le=100)]
 TrainingScore = Annotated[float, Field(ge=0, le=5)]
 
 # Literals
+HrvStatus = Literal["none"]
 SleepLevel = Literal["deep", "light", "rem", "awake"]
 Sport = Literal["walking", "running", "cycling", "floor_climbing"]
 
