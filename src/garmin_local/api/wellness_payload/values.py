@@ -9,17 +9,15 @@ HrvValue = Annotated[int, Field(ge=0, le=500)]
 OxygenSaturationValue = Annotated[int, Field(gt=0, le=100)]
 RespirationRate = Annotated[float, Field(gt=0, le=100)]
 
-# Score
-FractionalPercentage = Annotated[float, Field(ge=0, le=100)]
-Percentage = Annotated[int, Field(ge=0, le=100)]
-TrainingScore = Annotated[float, Field(ge=0, le=5)]
-
 # Literals
 HrvStatus = Literal["none"]
 SleepLevel = Literal["deep", "light", "rem", "awake"]
 Sport = Literal["walking", "running", "cycling", "floor_climbing"]
 
 # Numerals
+FractionalPercentage = Annotated[float, Field(ge=0, le=100)]
+Percentage = Annotated[int, Field(ge=0, le=100)]
+TrainingScore = Annotated[float, Field(ge=0, le=5)]
 Count = NonNegativeInt
 
 # Units
@@ -32,3 +30,5 @@ Celsius = float
 KiloCalorie = NonNegativeInt
 Watts = NonNegativeInt
 Joules = NonNegativeInt
+Cycles = NonNegativeInt
+CyclesPerMinute = NonNegativeFloat

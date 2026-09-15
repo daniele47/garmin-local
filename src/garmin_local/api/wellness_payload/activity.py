@@ -3,6 +3,8 @@ from pydantic import BaseModel, Field
 from ..time_range import TimeRange
 from .values import (
     Celsius,
+    Cycles,
+    CyclesPerMinute,
     ElevationMeters,
     FractionalPercentage,
     HeartRateValue,
@@ -26,10 +28,9 @@ class SplitStats(BaseModel):
     total_distance: Meters
 
     # averages
-    # avg_cadence: NonNegativeFloat | None = None
+    avg_cadence: CyclesPerMinute | None = None
     avg_heart_rate: HeartRateValue | None = None
     avg_power: Watts | None = None
-    # avg_running_cadence: NonNegativeInt | None = None
     avg_stance_time: MilliSeconds | None = None
     avg_step_length: MilliMeters | None = None
     avg_temperature: Celsius | None = None
@@ -39,10 +40,9 @@ class SplitStats(BaseModel):
 
     # max / min
     max_speed: MetersPerSecond | None = None
-    # max_cadence: NonNegativeFloat | None = None
+    max_cadence: CyclesPerMinute | None = None
     max_heart_rate: HeartRateValue | None = None
     max_power: Watts | None = None
-    # max_running_cadence: NonNegativeInt | None = None
     max_temperature: Celsius | None = None
     min_temperature: Celsius | None = None
     max_altitude: ElevationMeters | None = None
@@ -51,9 +51,8 @@ class SplitStats(BaseModel):
     # totals
     total_ascent: Meters | None = None
     total_calories: KiloCalorie | None = None
-    # total_cycles: NonNegativeInt | None = None
+    total_cycles: Cycles | None = None
     total_descent: Meters | None = None
-    # total_strides: NonNegativeInt | None = None
     total_work: Joules | None = None
     normalized_power: Watts | None = None
 

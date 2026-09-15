@@ -20,5 +20,6 @@ This project aims to replace garmin connect for data visualization, using garmin
     - add `time_range` method that derives it from the session
 - use `all_key_subkeys` branch and compute difference in subkeys between session and laps, 
   and use it to see what i am missing in laps/sessions
+- add methods to derive missing fields that can be derived?
 - rename/add:
     - added distance back
