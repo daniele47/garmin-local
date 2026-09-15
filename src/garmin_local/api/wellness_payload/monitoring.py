@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, PositiveInt
+from pydantic import BaseModel
 from sortedcontainers_pydantic import SortedDict
 
 from ...utils.ops import insert_with_crash_on_conflict
@@ -18,12 +18,12 @@ class MonitoringPayload(BaseModel):
 
     # DELTA TIME STATISTICS, which should at worse have record gaps of 1 day
     # No hard restriction though ;-)
-    floors_up: SortedDict[datetime, PositiveInt] = SortedDict()
-    steps: SortedDict[datetime, PositiveInt] = SortedDict()
-    calories: SortedDict[datetime, PositiveInt] = SortedDict()
+    floors_up: SortedDict[datetime, NonZeroCount] = SortedDict()
+    steps: SortedDict[datetime, NonZeroCount] = SortedDict()
+    calories: SortedDict[datetime, NonZeroCount] = SortedDict()
     # intense minutes = low_intensity_min + 2 * high_intensity_min
-    low_intensity_min: SortedDict[datetime, PositiveInt] = SortedDict()
-    high_intensity_min: SortedDict[datetime, PositiveInt] = SortedDict()
+    low_intensity_min: SortedDict[datetime, NonZeroCount] = SortedDict()
+    high_intensity_min: SortedDict[datetime, NonZeroCount] = SortedDict()
     # resting heart rate stats
     current_day_resting_heart_rate: SortedDict[datetime, HeartRateValue] = SortedDict()
     total_resting_heart_rate: SortedDict[datetime, HeartRateValue] = SortedDict()
