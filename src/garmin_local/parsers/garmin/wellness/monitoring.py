@@ -101,10 +101,10 @@ def parse_garmin_fit_into_payload_monitoring(fit_input: FitInput | list[FitInput
 
         # intensity minutes
         low_int_min = msg.get("moderate_activity_minutes")
-        if low_int_min is not None:
+        if low_int_min:
             insert_with_crash_on_conflict(low_intensity_min_dict, time, low_int_min)
         high_int_min = msg.get("vigorous_activity_minutes")
-        if high_int_min is not None:
+        if high_int_min:
             insert_with_crash_on_conflict(high_intensity_min_dict, time, high_int_min)
 
         # floors up
