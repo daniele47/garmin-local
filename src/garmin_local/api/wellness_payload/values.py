@@ -29,4 +29,6 @@ Seconds = NonNegativeFloat
 MilliSeconds = NonNegativeFloat
 MetersPerSecond = NonNegativeFloat
 Celsius = float
+KiloCalorie = NonNegativeInt
 Watts = NonNegativeInt
+Joules = NonNegativeInt

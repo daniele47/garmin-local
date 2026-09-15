@@ -5,6 +5,8 @@ from .values import (
     Celsius,
     FractionalPercentage,
     HeartRateValue,
+    Joules,
+    KiloCalorie,
     Meters,
     MetersPerSecond,
     MilliMeters,
@@ -18,7 +20,6 @@ from .values import (
 
 class SplitStats(BaseModel):
     # info
-    sport: Sport
     time_range: TimeRange
     total_timer_time: Seconds
     total_distance: Meters
@@ -46,15 +47,16 @@ class SplitStats(BaseModel):
 
     # totals
     total_ascent: Meters | None = None
-    # total_calories: PositiveInt | None = None
+    total_calories: KiloCalorie | None = None
     # total_cycles: NonNegativeInt | None = None
     total_descent: Meters | None = None
     # total_strides: NonNegativeInt | None = None
-    # total_work: PositiveInt | None = None
+    total_work: Joules | None = None
     normalized_power: Watts | None = None
 
 
 class SessionStats(SplitStats):
+    sport: Sport
     total_anaerobic_training_effect: TrainingScore | None = None
     total_aerobic_training_effect: TrainingScore | None = None
 
