@@ -30,9 +30,8 @@ def clean_split_dicts(split_dict: dict | list[dict]) -> dict | list[dict]:
 
     # session stats
     total_training = split_dict.get("total_training_effect")
-    total_anaerobic_training = split_dict.get("total_anaerobic_training_effect")
-    if total_training and total_anaerobic_training:
-        split_dict["total_aerobic_training_effect"] = total_training - total_anaerobic_training
+    if total_training:
+        split_dict["total_aerobic_training_effect"] = total_training
 
     return split_dict
 
