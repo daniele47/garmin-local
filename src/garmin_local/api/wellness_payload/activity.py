@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 from ..time_range import TimeRange
 from .values import (
     Celsius,
+    ElevationMeters,
     FractionalPercentage,
     HeartRateValue,
     Joules,
@@ -44,8 +45,8 @@ class SplitStats(BaseModel):
     # max_running_cadence: NonNegativeInt | None = None
     max_temperature: Celsius | None = None
     min_temperature: Celsius | None = None
-    max_altitude: Meters | None = None
-    min_altitude: Meters | None = None
+    max_altitude: ElevationMeters | None = None
+    min_altitude: ElevationMeters | None = None
 
     # totals
     total_ascent: Meters | None = None
