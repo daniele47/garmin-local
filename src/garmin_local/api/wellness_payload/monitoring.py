@@ -18,12 +18,12 @@ class MonitoringPayload(BaseModel):
 
     # DELTA TIME STATISTICS, which should at worse have record gaps of 1 day
     # No hard restriction though ;-)
-    floors_up: SortedDict[datetime, NonZeroCount] = SortedDict()
-    steps: SortedDict[datetime, NonZeroCount] = SortedDict()
-    calories: SortedDict[datetime, NonZeroCount] = SortedDict()
+    floors_up: SortedDict[datetime, Count] = SortedDict()
+    steps: SortedDict[datetime, Count] = SortedDict()
+    calories: SortedDict[datetime, Count] = SortedDict()
     # intense minutes = low_intensity_min + 2 * high_intensity_min
-    low_intensity_min: SortedDict[datetime, NonZeroCount] = SortedDict()
-    high_intensity_min: SortedDict[datetime, NonZeroCount] = SortedDict()
+    low_intensity_min: SortedDict[datetime, Count] = SortedDict()
+    high_intensity_min: SortedDict[datetime, Count] = SortedDict()
     # resting heart rate stats
     current_day_resting_heart_rate: SortedDict[datetime, HeartRateValue] = SortedDict()
     total_resting_heart_rate: SortedDict[datetime, HeartRateValue] = SortedDict()

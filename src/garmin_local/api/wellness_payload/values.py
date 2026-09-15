@@ -1,6 +1,6 @@
 from typing import Annotated, Literal
 
-from pydantic import Field, NonNegativeInt, PositiveInt
+from pydantic import Field, NonNegativeInt
 
 # Monitoring
 ElevationValue = Annotated[float, Field(ge=-500, le=10_000)]
@@ -18,5 +18,4 @@ SleepLevel = Literal["deep", "light", "rem", "awake"]
 Sport = Literal["walking", "running", "cycling", "floor_climbing"]
 
 # Numerals
-NonZeroCount = PositiveInt
 Count = NonNegativeInt
