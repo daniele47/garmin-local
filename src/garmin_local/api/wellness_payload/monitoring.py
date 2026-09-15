@@ -4,7 +4,7 @@ from pydantic import BaseModel
 from sortedcontainers_pydantic import SortedDict
 
 from ...utils.ops import insert_with_crash_on_conflict
-from .values import Count, ElevationValue, HeartRateValue, OxygenSaturationValue, RespirationValue, Score
+from .values import Count, ElevationValue, HeartRateValue, OxygenSaturationValue, Percentage, RespirationValue
 
 
 class MonitoringPayload(BaseModel):
@@ -13,8 +13,8 @@ class MonitoringPayload(BaseModel):
     elevation: SortedDict[datetime, ElevationValue] = SortedDict()
     respiration_rate: SortedDict[datetime, RespirationValue] = SortedDict()
     oxygen_saturation: SortedDict[datetime, OxygenSaturationValue] = SortedDict()
-    stress_level: SortedDict[datetime, Score] = SortedDict()
-    body_battery: SortedDict[datetime, Score] = SortedDict()
+    stress_level: SortedDict[datetime, Percentage] = SortedDict()
+    body_battery: SortedDict[datetime, Percentage] = SortedDict()
 
     # DELTA TIME STATISTICS, which should at worse have record gaps of 1 day
     # No hard restriction though ;-)

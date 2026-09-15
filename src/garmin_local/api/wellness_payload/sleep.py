@@ -2,25 +2,25 @@ from itertools import pairwise
 
 from pydantic import BaseModel, Field, model_validator
 
-from ...api.wellness_payload.values import Count, FractionalScore, Score, SleepLevel
+from ...api.wellness_payload.values import Count, FractionalPercentage, Percentage, SleepLevel
 from ..time_range import TimeRange
 
 
 class SleepStats(BaseModel):
-    average_stress_during_sleep: FractionalScore
-    awake_time_score: Score
+    average_stress_during_sleep: FractionalPercentage
+    awake_time_score: Percentage
     awakenings_count: Count
-    awakenings_count_score: Score
-    combined_awake_score: Score
-    deep_sleep_score: Score
-    interruptions_score: Score
-    light_sleep_score: Score
-    overall_sleep_score: Score
-    rem_sleep_score: Score
-    sleep_duration_score: Score
-    sleep_quality_score: Score
-    sleep_recovery_score: Score
-    sleep_restlessness_score: Score
+    awakenings_count_score: Percentage
+    combined_awake_score: Percentage
+    deep_sleep_score: Percentage
+    interruptions_score: Percentage
+    light_sleep_score: Percentage
+    overall_sleep_score: Percentage
+    rem_sleep_score: Percentage
+    sleep_duration_score: Percentage
+    sleep_quality_score: Percentage
+    sleep_recovery_score: Percentage
+    sleep_restlessness_score: Percentage
 
 
 class SleepLevelRange(BaseModel):

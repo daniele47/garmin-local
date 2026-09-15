@@ -10,8 +10,8 @@ OxygenSaturationValue = Annotated[int, Field(gt=0, le=100)]
 RespirationValue = Annotated[float, Field(gt=0, le=100)]
 
 # Score
-FractionalScore = Annotated[float, Field(ge=0, le=100)]
-Score = Annotated[int, Field(ge=0, le=100)]
+FractionalPercentage = Annotated[float, Field(ge=0, le=100)]
+Percentage = Annotated[int, Field(ge=0, le=100)]
 TrainingScore = Annotated[float, Field(ge=0, le=5)]
 
 # Literals

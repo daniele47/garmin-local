@@ -1,14 +1,26 @@
 from pydantic import BaseModel, Field
 
 from ..time_range import TimeRange
-from .values import Celsius, HeartRateValue, Meters, MetersPerSecond, MilliMeters, MilliSeconds, Seconds, Sport, TrainingScore, Watts
+from .values import (
+    Celsius,
+    FractionalPercentage,
+    HeartRateValue,
+    Meters,
+    MetersPerSecond,
+    MilliMeters,
+    MilliSeconds,
+    Seconds,
+    Sport,
+    TrainingScore,
+    Watts,
+)
 
 
 class SplitStats(BaseModel):
     # info
+    sport: Sport
     time_range: TimeRange
     total_timer_time: Seconds
-    total_moving_time: Seconds
     total_distance: Meters
 
     # averages
@@ -20,7 +32,7 @@ class SplitStats(BaseModel):
     avg_step_length: MilliMeters | None = None
     avg_temperature: Celsius | None = None
     avg_vertical_oscillation: MilliMeters | None = None
-    # avg_vertical_ratio: NonNegativeFloat | None = None
+    avg_vertical_ratio: FractionalPercentage | None = None
     avg_speed: MetersPerSecond | None = None
 
     # max / min
@@ -43,7 +55,6 @@ class SplitStats(BaseModel):
 
 
 class SessionStats(SplitStats):
-    sport: Sport
     total_anaerobic_training_effect: TrainingScore | None = None
     total_aerobic_training_effect: TrainingScore | None = None
 
