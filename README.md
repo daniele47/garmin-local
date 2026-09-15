@@ -20,5 +20,5 @@ This project aims to replace garmin connect for data visualization, using garmin
     - add `time_range` method that derives it from the session
 - use `all_key_subkeys` branch and compute difference in subkeys between session and laps, 
   and use it to see what i am missing in laps/sessions
-- make all values in activity float AND significative (millimeters, meters, ...)
-
+- monitoring now seem to properly report all?
+- rename high/low intensity min to moderate/vigorous activity minutes
