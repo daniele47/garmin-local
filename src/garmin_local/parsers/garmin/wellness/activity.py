@@ -18,6 +18,10 @@ def clean_split_dicts(split_dict: dict | list[dict]) -> dict | list[dict]:
     split_dict["avg_speed"] = split_dict.get("enhanced_avg_speed")
     split_dict["max_speed"] = split_dict.get("enhanced_max_speed")
 
+    # elevation
+    split_dict["max_altitude"] = split_dict.get("enhanced_max_altitude")
+    split_dict["min_altitude"] = split_dict.get("enhanced_min_altitude")
+
     # cadence
     avg_cadence = split_dict.get("avg_cadence")
     avg_fractional_cadence = split_dict.get("avg_fractional_cadence")
