@@ -22,6 +22,5 @@ This project aims to replace garmin connect for data visualization, using garmin
   and use it to see what i am missing in laps/sessions
 - monitoring now seem to properly report all?
 - rename/add:
-    - high/low intensity min to moderate/vigorous activity minutes
     - floors up -> ascent, add descent
     - added distance back

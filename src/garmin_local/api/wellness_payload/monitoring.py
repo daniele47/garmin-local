@@ -22,8 +22,8 @@ class MonitoringPayload(BaseModel):
     steps: SortedDict[datetime, Count] = SortedDict()
     calories: SortedDict[datetime, Count] = SortedDict()
     # intense minutes = low_intensity_min + 2 * high_intensity_min
-    low_intensity_min: SortedDict[datetime, Count] = SortedDict()
-    high_intensity_min: SortedDict[datetime, Count] = SortedDict()
+    moderate_activity_minutes: SortedDict[datetime, Count] = SortedDict()
+    vigorous_activity_minutes: SortedDict[datetime, Count] = SortedDict()
     # resting heart rate stats
     current_day_resting_heart_rate: SortedDict[datetime, HeartRateValue] = SortedDict()
     total_resting_heart_rate: SortedDict[datetime, HeartRateValue] = SortedDict()

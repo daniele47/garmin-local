@@ -73,8 +73,8 @@ def parse_garmin_fit_into_payload_monitoring(fit_input: FitInput | list[FitInput
 
     # movement stats
     heart_rate_dict = monitoring_dict["heart_rate"]
-    low_intensity_min_dict = monitoring_dict["low_intensity_min"]
-    high_intensity_min_dict = monitoring_dict["high_intensity_min"]
+    moderate_activity_min_dict = monitoring_dict["moderate_activity_minutes"]
+    vigorous_activity_min_dict = monitoring_dict["vigorous_activity_minutes"]
     floors_up_dict = monitoring_dict["floors_up"]
     steps_dict = monitoring_dict["steps"]
     calories_dict = monitoring_dict["calories"]
@@ -100,12 +100,12 @@ def parse_garmin_fit_into_payload_monitoring(fit_input: FitInput | list[FitInput
             insert_with_crash_on_conflict(heart_rate_dict, time, heart_rate)
 
         # intensity minutes
-        low_int_min = msg.get("moderate_activity_minutes")
-        if low_int_min:
-            insert_with_crash_on_conflict(low_intensity_min_dict, time, low_int_min)
-        high_int_min = msg.get("vigorous_activity_minutes")
-        if high_int_min:
-            insert_with_crash_on_conflict(high_intensity_min_dict, time, high_int_min)
+        moderate_min = msg.get("moderate_activity_minutes")
+        if moderate_min:
+            insert_with_crash_on_conflict(moderate_activity_min_dict, time, moderate_min)
+        vigorous_min = msg.get("vigorous_activity_minutes")
+        if vigorous_min:
+            insert_with_crash_on_conflict(vigorous_activity_min_dict, time, vigorous_min)
 
         # floors up
         floor_up = msg.get(35)
