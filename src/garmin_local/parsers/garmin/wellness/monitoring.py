@@ -80,8 +80,6 @@ def parse_garmin_fit_into_payload_monitoring(fit_input: FitInput | list[FitInput
     calories_dict = monitoring_dict["calories"]
     mesgs = fit_input.get("monitoring_mesgs") or []
     time = None
-    low_prev = None
-    high_prev = None
     floors_up_prev = None
     cum_steps = {}
     cum_calories = {}
@@ -102,18 +100,12 @@ def parse_garmin_fit_into_payload_monitoring(fit_input: FitInput | list[FitInput
             insert_with_crash_on_conflict(heart_rate_dict, time, heart_rate)
 
         # intensity minutes
-        low_int = msg.get(37)
-        high_int = msg.get(38)
-        if low_int is not None:
-            delta = low_int - (low_prev or 0)
-            if low_prev is not None and delta != 0:
-                insert_with_crash_on_conflict(low_intensity_min_dict, time, delta)
-            low_prev = low_int
-        if high_int is not None:
-            delta = high_int - (high_prev or 0)
-            if high_prev is not None and delta != 0:
-                insert_with_crash_on_conflict(high_intensity_min_dict, time, delta)
-            high_prev = high_int
+        low_int_min = msg.get("moderate_activity_minutes")
+        if low_int_min is not None:
+            insert_with_crash_on_conflict(low_intensity_min_dict, time, low_int_min)
+        high_int_min = msg.get("vigorous_activity_minutes")
+        if high_int_min is not None:
+            insert_with_crash_on_conflict(high_intensity_min_dict, time, high_int_min)
 
         # floors up
         floor_up = msg.get(35)
