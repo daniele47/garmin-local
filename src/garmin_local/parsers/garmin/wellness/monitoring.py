@@ -76,11 +76,13 @@ def parse_garmin_fit_into_payload_monitoring(fit_input: FitInput | list[FitInput
     moderate_activity_min_dict = monitoring_dict["moderate_activity_minutes"]
     vigorous_activity_min_dict = monitoring_dict["vigorous_activity_minutes"]
     floors_up_dict = monitoring_dict["floors_up"]
+    floors_down_dict = monitoring_dict["floors_down"]
     steps_dict = monitoring_dict["steps"]
     calories_dict = monitoring_dict["calories"]
     mesgs = fit_input.get("monitoring_mesgs") or []
     time = None
     floors_up_prev = None
+    floors_down_prev = None
     cum_steps = {}
     cum_calories = {}
     prev_steps = 0
@@ -115,6 +117,14 @@ def parse_garmin_fit_into_payload_monitoring(fit_input: FitInput | list[FitInput
             if floors_up_prev is not None and delta != 0:
                 insert_with_crash_on_conflict(floors_up_dict, time, delta)
             floors_up_prev = floor_up
+        # floors down
+        floor_down = msg.get(36)
+        if floor_down is not None:
+            floor_down = floor_down // 3000
+            delta = floor_down - (floors_down_prev or 0)
+            if floors_down_prev is not None and delta != 0:
+                insert_with_crash_on_conflict(floors_down_dict, time, delta)
+            floors_down_prev = floor_down
 
         # calories, step
         activity_type = msg.get("activity_type")

@@ -19,6 +19,7 @@ class MonitoringPayload(BaseModel):
     # DELTA TIME STATISTICS, which should at worse have record gaps of 1 day
     # No hard restriction though ;-)
     floors_up: SortedDict[datetime, Count] = SortedDict()
+    floors_down: SortedDict[datetime, Count] = SortedDict()
     steps: SortedDict[datetime, Count] = SortedDict()
     calories: SortedDict[datetime, Count] = SortedDict()
     # intense minutes = low_intensity_min + 2 * high_intensity_min
