@@ -21,4 +21,7 @@ This project aims to replace garmin connect for data visualization, using garmin
 - use `all_key_subkeys` branch and compute difference in subkeys between session and laps, 
   and use it to see what i am missing in laps/sessions
 - monitoring now seem to properly report all?
-- rename high/low intensity min to moderate/vigorous activity minutes
+- rename/add:
+    - high/low intensity min to moderate/vigorous activity minutes
+    - floors up -> ascent, add descent
+    - added distance back
