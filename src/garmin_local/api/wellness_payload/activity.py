@@ -4,8 +4,8 @@ from itertools import pairwise
 from pydantic import BaseModel, Field, field_validator
 from sortedcontainers_pydantic import SortedDict
 
-from ..time_range import TimeRange
-from .values import *
+from ..shared.time_range import TimeRange
+from ..shared.values import *
 
 
 class TimeInZone(BaseModel):

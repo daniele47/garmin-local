@@ -2,8 +2,8 @@ from itertools import pairwise
 
 from pydantic import BaseModel, Field, field_validator
 
-from ...api.wellness_payload.values import Count, FractionalPercentage, Percentage, SleepLevel
-from ..time_range import TimeRange
+from ..shared.time_range import TimeRange
+from ..shared.values import Count, FractionalPercentage, Percentage, SleepLevel
 
 
 class SleepStats(BaseModel):

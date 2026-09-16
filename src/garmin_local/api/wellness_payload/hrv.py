@@ -3,8 +3,8 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 from sortedcontainers_pydantic import SortedDict
 
-from ..time_range import TimeRange
-from .values import HrvStatus, HrvValue
+from ..shared.time_range import TimeRange
+from ..shared.values import HrvStatus, HrvValue
 
 
 class HrvPayload(BaseModel):
