@@ -13,6 +13,7 @@ RespirationRate = Annotated[float, Field(gt=0, le=100)]
 HrvStatus = Literal["none"]
 SleepLevel = Literal["deep", "light", "rem", "awake"]
 Sport = Literal["walking", "running", "cycling", "floor_climbing"]
+SplitKind = Literal["run", "walk", "idle"]
 
 # Numerals
 FractionalPercentage = Annotated[float, Field(ge=0, le=100)]

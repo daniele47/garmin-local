@@ -5,26 +5,7 @@ from pydantic import BaseModel, Field, field_validator
 from sortedcontainers_pydantic import SortedDict
 
 from ..time_range import TimeRange
-from .values import (
-    Celsius,
-    Cycles,
-    CyclesPerMinute,
-    ElevationMeters,
-    FractionalPercentage,
-    HeartRateValue,
-    Joules,
-    KiloCalorie,
-    Latitude,
-    Longitude,
-    Meters,
-    MetersPerSecond,
-    MilliMeters,
-    MilliSeconds,
-    Seconds,
-    Sport,
-    TrainingScore,
-    Watts,
-)
+from .values import *
 
 
 class Segment(BaseModel):
@@ -72,6 +53,11 @@ class Session(Segment):
 class Lap(Segment): ...
 
 
+class Split(BaseModel):
+    time_range: TimeRange
+    kind: SplitKind
+
+
 class TrackPoint(BaseModel):
     # location
     altitude: ElevationMeters | None = None
@@ -98,10 +84,11 @@ class Pause(BaseModel):
 class ActivityPayload(BaseModel):
     sessions: list[Session] = Field(min_length=1)
     laps: list[Lap] = []
-    track_points: SortedDict[datetime, TrackPoint] = SortedDict()
+    splits: list[Split] = []
     pauses: list[Pause] = []
+    track_points: SortedDict[datetime, TrackPoint] = SortedDict()
 
-    @field_validator("sessions", "laps", "pauses", mode="after")
+    @field_validator("sessions", "laps", "splits", "pauses", mode="after")
     def _check_time_ranges(cls, v):
         # Levels must be contiguous
         for i, (prev, curr) in enumerate(pairwise(v)):
