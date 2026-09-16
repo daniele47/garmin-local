@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, model_validator
 
-from .shared.values import ElevationMeters, Latitude, Longitude
+from ..shared.values import ElevationMeters, Latitude, Longitude
 
 
 class GpxPoint(BaseModel):

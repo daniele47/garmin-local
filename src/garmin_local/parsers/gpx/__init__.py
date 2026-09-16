@@ -7,12 +7,14 @@ from pydantic import ConfigDict, validate_call
 
 from garmin_local.api.gpx import GpxPayload
 
-GpxInput: TypeAlias = str | StringIO
+GpxInput: TypeAlias = str | Path | StringIO
 
 
 def parse_gpx_into_content(gpx_input: GpxInput):
     if isinstance(gpx_input, StringIO):
         return gpx_input
+    if isinstance(gpx_input, str):
+        gpx_input = Path(gpx_input)
     return Path(gpx_input).read_text()
 
 
