@@ -13,6 +13,10 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## TODO
 
+- MISSING: 
+    - distance parsing in `monitoring`
+    - time in zones parsing in `activities`
+
 - api+parse `activity` 
    - derive total distance, time_range, ...
    - add checks, where possible. (only on times and distance)
