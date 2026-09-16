@@ -1,6 +1,7 @@
 from datetime import datetime
+from itertools import pairwise
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 from sortedcontainers_pydantic import SortedDict
 
 from ..time_range import TimeRange
@@ -94,6 +95,15 @@ class ActivityPayload(BaseModel):
     sessions: list[Session] = Field(min_length=1)
     laps: list[Lap] = []
     track_points: SortedDict[datetime, TrackPoint] = SortedDict()
+
+    @field_validator("sessions", "laps", mode="after")
+    def _check_time_ranges(cls, v):
+        # Levels must be contiguous
+        for i, (prev, curr) in enumerate(pairwise(v)):
+            if prev.time_range.end > curr.time_range.start:
+                raise ValueError(f"Overlap between item {i}({prev.time_range.end}) and {i + 1}({curr.time_range.start})")
+
+        return v
 
     def time_range(self) -> TimeRange:
         return TimeRange(

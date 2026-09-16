@@ -1,6 +1,6 @@
 from itertools import pairwise
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator
 
 from ...api.wellness_payload.values import Count, FractionalPercentage, Percentage, SleepLevel
 from ..time_range import TimeRange
@@ -32,19 +32,19 @@ class SleepPayload(BaseModel):
     levels: list[SleepLevelRange] = Field(min_length=1)
     stats: SleepStats | None = None
 
-    @model_validator(mode="after")
-    def _check_levels(self):
+    @field_validator("levels", mode="after")
+    def _check_levels(cls, v):
         # Levels must be contiguous
-        for i, (prev, curr) in enumerate(pairwise(self.levels)):
+        for i, (prev, curr) in enumerate(pairwise(v)):
             if prev.time_range.end != curr.time_range.start:
                 raise ValueError(f"Gap between level {i} (ends {prev.time_range.end}) and level {i + 1} (starts {curr.time_range.start})")
 
         # Check no consecutive levels have same value
-        for i, (prev_level, next_level) in enumerate(pairwise(self.levels)):
+        for i, (prev_level, next_level) in enumerate(pairwise(v)):
             if prev_level.value == next_level.value:
                 raise ValueError(f"Same level type in consecutive ranges at index {i} ({prev_level.value}) and {i + 1} ({next_level.value})")
 
-        return self
+        return v
 
     def time_range(self) -> TimeRange:
         return TimeRange(
