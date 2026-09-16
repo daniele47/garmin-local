@@ -71,8 +71,8 @@ class TrackPoint(BaseModel):
     # location
     distance: Meters = 0.0
     altitude: ElevationMeters | None = None
-    position_latitude: Latitude | None = None
-    position_longitude: Longitude | None = None
+    latitude: Latitude | None = None
+    longitude: Longitude | None = None
     speed: MetersPerSecond | None = None
 
     # sensors data
@@ -95,7 +95,7 @@ class ActivityPayload(BaseModel):
     laps: list[Lap] = []
     splits: list[Split] = []
     pauses: list[Pause] = []
-    track_points: SortedDict[datetime, TrackPoint] = SortedDict()
+    points: SortedDict[datetime, TrackPoint] = SortedDict()
 
     @field_validator("sessions", "laps", "splits", "pauses", mode="after")
     def _check_time_ranges(cls, v):

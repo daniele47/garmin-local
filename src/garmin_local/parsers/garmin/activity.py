@@ -53,7 +53,7 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
 
     # parse records
     prev_distance = 0.0
-    track_points = {}
+    points = {}
     for msg in fit_input["record_mesgs"]:
         # cadence
         fractional_cadence = msg.get("fractional_cadence")
@@ -71,12 +71,12 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
         latitude = msg.get("position_lat")
         longitude = msg.get("position_long")
         if latitude is not None and longitude is not None:
-            msg["position_latitude"] = semicircles_to_degrees(latitude)
-            msg["position_longitude"] = semicircles_to_degrees(longitude)
+            msg["latitude"] = semicircles_to_degrees(latitude)
+            msg["longitude"] = semicircles_to_degrees(longitude)
 
         # insert dictionary into track_points
-        insert_with_crash_on_conflict(track_points, msg["timestamp"], msg)
-    result["track_points"] = track_points
+        insert_with_crash_on_conflict(points, msg["timestamp"], msg)
+    result["points"] = points
 
     # parse event
     stop_time = None
