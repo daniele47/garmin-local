@@ -6,6 +6,7 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 - enter into repository top level directory, and execute the following commands from there
 - use `direnv` or run `source .envrc` manually to automatically initialize venv 
+- execute `pip install --group dev -e` to download all development time dependencies
 
 ## tools used
 

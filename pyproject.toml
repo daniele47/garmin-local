@@ -12,5 +12,12 @@ dependencies = [
     "gpxpy",
 ]
 
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+python_files = "*.py"
+testpaths = ["tests"]
+
 [tool.ruff]
 line-length = 150
