@@ -2,7 +2,10 @@ from datetime import timedelta
 
 from pydantic import ConfigDict, validate_call
 
+from garmin_local.utils.convert import semicircles_to_degrees
+
 from ....api.wellness_payload.activity import ActivityPayload
+from ....utils.ops import insert_with_crash_on_conflict
 from . import FitInput
 
 
@@ -48,8 +51,35 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
     result = {}
 
     # sessions and laps stats
-    result["sessions_stats"] = clean_split_dicts(fit_input["session_mesgs"])
-    result["laps_stats"] = clean_split_dicts(fit_input["lap_mesgs"])
+    result["sessions"] = clean_split_dicts(fit_input["session_mesgs"])
+    result["laps"] = clean_split_dicts(fit_input["lap_mesgs"])
+
+    # parse records
+    prev_distance = 0.0
+    track_points = {}
+    for msg in fit_input["record_mesgs"]:
+        # cadence
+        fractional_cadence = msg.get("fractional_cadence")
+        cadence = msg.get("cadence")
+        if fractional_cadence is not None and cadence is not None:
+            msg["cadence"] = cadence + fractional_cadence
+
+        # location
+        distance = msg.get("distance")
+        if distance is not None:
+            msg["distance"] = distance - prev_distance
+            prev_distance = distance
+        msg["altitude"] = msg.get("enhanced_altitude")
+        msg["speed"] = msg.get("enhanced_speed")
+        latitude = msg.get("position_lat")
+        longitude = msg.get("position_long")
+        if latitude is not None and longitude is not None:
+            msg["position_latitude"] = semicircles_to_degrees(latitude)
+            msg["position_longitude"] = semicircles_to_degrees(longitude)
+
+        # insert dictionary into track_points
+        insert_with_crash_on_conflict(track_points, msg["timestamp"], msg)
+    result["track_points"] = track_points
 
     if validate:
         return ActivityPayload.model_validate(result)
