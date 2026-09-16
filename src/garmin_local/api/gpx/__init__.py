@@ -1,4 +1,5 @@
 from datetime import datetime
+from itertools import pairwise
 
 from pydantic import BaseModel, model_validator
 
@@ -19,7 +20,14 @@ class GpxPayload(BaseModel):
     def _check_timestamps(self):
         if not self.points:
             return self
+
         has_ts = [p.timestamp is not None for p in self.points]
         if any(has_ts) and not all(has_ts):
             raise ValueError("Gpx points either all have timestamps or none do!")
+
+        if all(has_ts):
+            for i, (prev, curr) in enumerate(pairwise(self.points)):
+                if prev.timestamp >= curr.timestamp:
+                    raise ValueError(f"Timestamps out of order: point {i} ({prev.timestamp}) is after or at the same time of point {i + 1} ({curr.timestamp})")
+
         return self
