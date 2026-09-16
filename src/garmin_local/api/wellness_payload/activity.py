@@ -1,7 +1,7 @@
 from datetime import datetime
 from itertools import pairwise
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, field_validator
 from sortedcontainers_pydantic import SortedDict
 
 from ..time_range import TimeRange
@@ -91,12 +91,17 @@ class TrackPoint(BaseModel):
     vertical_ratio: FractionalPercentage | None = None
 
 
+class Pause(BaseModel):
+    time_range: TimeRange
+
+
 class ActivityPayload(BaseModel):
     sessions: list[Session] = Field(min_length=1)
     laps: list[Lap] = []
     track_points: SortedDict[datetime, TrackPoint] = SortedDict()
+    pauses: list[Pause] = []
 
-    @field_validator("sessions", "laps", mode="after")
+    @field_validator("sessions", "laps", "pauses", mode="after")
     def _check_time_ranges(cls, v):
         # Levels must be contiguous
         for i, (prev, curr) in enumerate(pairwise(v)):

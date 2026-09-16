@@ -81,6 +81,21 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
         insert_with_crash_on_conflict(track_points, msg["timestamp"], msg)
     result["track_points"] = track_points
 
+    # parse event
+    stop_time = None
+    pauses = []
+    for msg in fit_input["event_mesgs"]:
+        if msg["event"] == "timer":
+            event_type = msg["event_type"]
+            if stop_time is None:
+                if event_type == "stop_all":
+                    stop_time = msg["timestamp"]
+            else:
+                if event_type == "start":
+                    pauses.append({"time_range": {"start": stop_time, "end": msg["timestamp"]}})
+                    stop_time = None
+    result["pauses"] = pauses
+
     if validate:
         return ActivityPayload.model_validate(result)
     return result
