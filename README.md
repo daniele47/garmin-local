@@ -23,3 +23,4 @@ This project aims to replace garmin connect for data visualization, using garmin
     - add method to derive moving time from timer time - track points with speed = 0
 - add methods to derive missing fields that can be derived?
     - or at least in garmin parser derive session min/max elevation from laps
+- add tests for parsers
