@@ -1,4 +1,7 @@
+from datetime import datetime
+
 from pydantic import BaseModel, Field
+from sortedcontainers_pydantic import SortedDict
 
 from ..time_range import TimeRange
 from .values import (
@@ -10,6 +13,8 @@ from .values import (
     HeartRateValue,
     Joules,
     KiloCalorie,
+    Latitude,
+    Longitude,
     Meters,
     MetersPerSecond,
     MilliMeters,
@@ -21,7 +26,7 @@ from .values import (
 )
 
 
-class SegmentStats(BaseModel):
+class Segment(BaseModel):
     # info
     time_range: TimeRange
     total_timer_time: Seconds
@@ -57,21 +62,41 @@ class SegmentStats(BaseModel):
     normalized_power: Watts | None = None
 
 
-class SessionStats(SegmentStats):
+class Session(Segment):
     sport: Sport
     total_anaerobic_training_effect: TrainingScore | None = None
     total_aerobic_training_effect: TrainingScore | None = None
 
 
-class LapStats(SegmentStats): ...
+class Lap(Segment): ...
+
+
+class TrackPoint(BaseModel):
+    # location
+    altitude: ElevationMeters | None = None
+    distance: Meters | None = None
+    position_latitude: Latitude | None = None
+    position_longitude: Longitude | None = None
+    speed: MetersPerSecond | None = None
+
+    # sensors data
+    cadence: CyclesPerMinute | None = None
+    heart_rate: HeartRateValue | None = None
+    power: Watts | None = None
+    stance_time: MilliSeconds | None = None
+    step_length: MilliMeters | None = None
+    temperature: Celsius | None = None
+    vertical_oscillation: MilliMeters | None = None
+    vertical_ratio: FractionalPercentage | None = None
 
 
 class ActivityPayload(BaseModel):
-    sessions_stats: list[SessionStats] = Field(min_length=1)
-    laps_stats: list[LapStats] = []
+    sessions: list[Session] = Field(min_length=1)
+    laps: list[Lap] = []
+    track_points: SortedDict[datetime, TrackPoint] = SortedDict()
 
     def time_range(self) -> TimeRange:
         return TimeRange(
-            start=self.sessions_stats[0].time_range.start,
-            end=self.sessions_stats[-1].time_range.end,
+            start=self.sessions[0].time_range.start,
+            end=self.sessions[-1].time_range.end,
         )
