@@ -69,8 +69,8 @@ class Split(BaseModel):
 
 class TrackPoint(BaseModel):
     # location
+    distance: Meters = 0.0
     altitude: ElevationMeters | None = None
-    distance: Meters | None = None
     position_latitude: Latitude | None = None
     position_longitude: Longitude | None = None
     speed: MetersPerSecond | None = None
