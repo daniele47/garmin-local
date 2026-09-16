@@ -21,7 +21,7 @@ from .values import (
 )
 
 
-class SplitStats(BaseModel):
+class SegmentStats(BaseModel):
     # info
     time_range: TimeRange
     total_timer_time: Seconds
@@ -57,13 +57,13 @@ class SplitStats(BaseModel):
     normalized_power: Watts | None = None
 
 
-class SessionStats(SplitStats):
+class SessionStats(SegmentStats):
     sport: Sport
     total_anaerobic_training_effect: TrainingScore | None = None
     total_aerobic_training_effect: TrainingScore | None = None
 
 
-class LapStats(SplitStats): ...
+class LapStats(SegmentStats): ...
 
 
 class ActivityPayload(BaseModel):
