@@ -8,6 +8,11 @@ from ..time_range import TimeRange
 from .values import *
 
 
+class TimeInZone(BaseModel):
+    upper_bound: HeartRateValue | Watts
+    time_in_zone: Seconds
+
+
 class Segment(BaseModel):
     # info
     time_range: TimeRange
@@ -42,6 +47,10 @@ class Segment(BaseModel):
     total_descent: Meters | None = None
     total_work: Joules | None = None
     normalized_power: Watts | None = None
+
+    # time in zones
+    time_in_zone_heart_rate: list[TimeInZone] = []
+    time_in_zone_power: list[TimeInZone] = []
 
 
 class Session(Segment):

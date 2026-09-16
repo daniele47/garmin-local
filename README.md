@@ -15,7 +15,6 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 - MISSING: 
     - distance parsing in `monitoring`
-    - time in zones parsing in `activities`
 
 - api+parse `activity` 
    - derive total distance, time_range, ...
@@ -23,5 +22,3 @@ This project aims to replace garmin connect for data visualization, using garmin
     - add method to derive moving time from timer time - track points with speed = 0
 - add methods to derive missing fields that can be derived?
     - or at least in garmin parser derive session min/max elevation from laps
-- rename/add:
-    - added distance back

@@ -105,6 +105,35 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
         splits.append({"time_range": time_range, "kind": kind_map[msg["split_type"]]})
     result["splits"] = splits
 
+    # parse time in zones
+    for msg in fit_input["time_in_zone_mesgs"]:
+        time_in_zone_heart_rate = []
+        time_in_zone_power = []
+
+        # heart rate zones
+        hr_bounds = msg.get("hr_zone_high_boundary")
+        if hr_bounds:
+            for bound, time_in_zone in zip(hr_bounds, msg["time_in_hr_zone"]):
+                if bound:
+                    time_in_zone_heart_rate.append({"upper_bound": bound, "time_in_zone": time_in_zone})
+
+        # power zones
+        power_bounds = msg.get("power_zone_high_boundary")
+        if power_bounds:
+            for bound, time_in_zone in zip(power_bounds, msg["time_in_power_zone"]):
+                if bound:
+                    time_in_zone_power.append({"upper_bound": bound, "time_in_zone": time_in_zone})
+
+        # publish array
+        index = msg["reference_index"]
+        match msg["reference_mesg"]:
+            case "session":
+                result["sessions"][index]["time_in_zone_heart_rate"] = time_in_zone_heart_rate
+                result["sessions"][index]["time_in_zone_power"] = time_in_zone_power
+            case "lap":
+                result["laps"][index]["time_in_zone_heart_rate"] = time_in_zone_heart_rate
+                result["laps"][index]["time_in_zone_power"] = time_in_zone_power
+
     if validate:
         return ActivityPayload.model_validate(result)
     return result
