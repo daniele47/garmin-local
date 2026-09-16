@@ -96,6 +96,15 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
                     stop_time = None
     result["pauses"] = pauses
 
+    # parse run/walk/idle splits
+    splits = []
+    kind_map = {"rwd_walk": "walk", "rwd_run": "run", "rwd_stand": "idle"}
+    mesgs = fit_input.get("split_mesgs") or []
+    for msg in mesgs:
+        time_range = {"start": msg["start_time"], "end": msg["end_time"]}
+        splits.append({"time_range": time_range, "kind": kind_map[msg["split_type"]]})
+    result["splits"] = splits
+
     if validate:
         return ActivityPayload.model_validate(result)
     return result
