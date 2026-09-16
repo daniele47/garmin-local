@@ -9,6 +9,7 @@ dependencies = [
     "garmin_fit_sdk",
     "pydantic",
     "sortedcontainers-pydantic",
+    "gpxpy",
 ]
 
 [tool.ruff]
