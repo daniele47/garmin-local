@@ -1,4 +1,3 @@
-from io import StringIO
 from pathlib import Path
 from typing import TypeAlias
 
@@ -7,15 +6,13 @@ from pydantic import ConfigDict, validate_call
 
 from garmin_local.api.gpx import GpxPayload
 
-GpxInput: TypeAlias = str | Path | StringIO
+GpxInput: TypeAlias = str | Path
 
 
-def parse_gpx_into_content(gpx_input: GpxInput):
-    if isinstance(gpx_input, StringIO):
-        return gpx_input
+def parse_gpx_into_content(gpx_input: GpxInput) -> str:
     if isinstance(gpx_input, str):
-        gpx_input = Path(gpx_input)
-    return Path(gpx_input).read_text()
+        return gpx_input
+    return gpx_input.read_text()
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True), validate_return=True)
