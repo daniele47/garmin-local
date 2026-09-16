@@ -4,15 +4,18 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## how to build
 
-- enter into repository top level directory, and execute the following commands from there
 - use `direnv` or run `source .envrc` manually to automatically initialize venv 
-- execute `pip install --group dev -e` to download all development time dependencies
 
-## tools used
+## how to test
+
+- execute `pip install --group dev -e` to download all development time dependencies
+- execute `pytest` to run all tests
+
+### tools used
 
 - `pyright` and `ruff` are used as lsp and formatter respectively
 
-## TODO
+### TODO
 
 - MISSING: 
     - distance parsing in `monitoring`
@@ -24,3 +27,6 @@ This project aims to replace garmin connect for data visualization, using garmin
 - add methods to derive missing fields that can be derived?
     - or at least in garmin parser derive session min/max elevation from laps
 - add tests for parsers
+- add a method to compute `elevation` from `coordinates`, so gpx files without elevations can be completed
+
+NOTE: think if to split code that requires internet for privacy + utility (not always we can have an internet connection)
