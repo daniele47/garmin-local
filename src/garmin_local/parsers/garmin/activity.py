@@ -2,10 +2,10 @@ from datetime import timedelta
 
 from pydantic import ConfigDict, validate_call
 
-from ....api.wellness_payload.activity import ActivityPayload
-from ....utils.convert import semicircles_to_degrees
-from ....utils.ops import insert_with_crash_on_conflict
-from . import FitInput
+from ...api.wellness.activity import ActivityPayload
+from ...utils.convert import semicircles_to_degrees
+from ...utils.ops import insert_with_crash_on_conflict
+from . import FitInput, parse_garmin_fit_into_raw_dict
 
 
 def clean_split_dicts(split_dict: dict | list[dict]) -> dict | list[dict]:
@@ -44,8 +44,6 @@ def clean_split_dicts(split_dict: dict | list[dict]) -> dict | list[dict]:
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True), validate_return=True)
 def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool = False) -> dict | ActivityPayload:
-    from .. import parse_garmin_fit_into_raw_dict
-
     fit_input = parse_garmin_fit_into_raw_dict(fit_input)
     result = {}
 

@@ -1,12 +1,11 @@
 from pydantic import ConfigDict, validate_call
 
-from ....api.wellness_payload.hrv import HrvPayload
-from . import FitInput
+from ...api.wellness.hrv import HrvPayload
+from . import FitInput, parse_garmin_fit_into_raw_dict
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True), validate_return=True)
 def parse_garmin_fit_into_payload_hrv(fit_input: FitInput, validate: bool = False) -> dict | HrvPayload:
-    from .. import parse_garmin_fit_into_raw_dict
 
     fit_input = parse_garmin_fit_into_raw_dict(fit_input)
     result = {}

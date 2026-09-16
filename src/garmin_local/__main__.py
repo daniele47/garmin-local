@@ -2,7 +2,7 @@ from os import getenv
 from pprint import pprint
 from sys import argv
 
-from .api.wellness_payload import WellnessPayload
+from .api.wellness import WellnessPayload
 from .parsers.garmin import parse_garmin_fit_into_raw_dict
 from .parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
 

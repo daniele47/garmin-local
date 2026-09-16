@@ -5,7 +5,7 @@ from sys import argv
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 
-from garmin_local.api.wellness_payload import WellnessPayload, merge_wellness_payloads
+from garmin_local.api.wellness import WellnessPayload
 from garmin_local.parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
 
 
