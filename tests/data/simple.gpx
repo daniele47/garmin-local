@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="test" xmlns="http://www.topografix.com/GPX/1/1">
-    <trk>
-        <trkseg>
-            <trkpt lat="45.4642" lon="9.1900">
-                <ele>120.5</ele>
-                <time>2026-09-16T10:00:00Z</time>
-            </trkpt>
-            <trkpt lat="45.4643" lon="9.1901">
-                <ele>121.0</ele>
-                <time>2026-09-16T10:00:05Z</time>
-            </trkpt>
-            <trkpt lat="45.4644" lon="9.1902">
-                <ele>121.5</ele>
-                <time>2026-09-16T10:00:10Z</time>
-            </trkpt>
-            <trkpt lat="45.4645" lon="9.1903">
-                <ele>122.0</ele>
-                <time>2026-09-16T10:00:15Z</time>
-            </trkpt>
-            <trkpt lat="45.4646" lon="9.1904">
-                <ele>122.5</ele>
-                <time>2026-09-16T10:00:20Z</time>
-            </trkpt>
-        </trkseg>
-    </trk>
+<gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd" version="1.1" creator="gpx.py -- https://github.com/tkrajina/gpxpy">
+  <trk>
+    <trkseg>
+      <trkpt lat="45.4642" lon="9.19">
+        <ele>120.5</ele>
+        <time>2026-09-16T10:00:00Z</time>
+      </trkpt>
+      <trkpt lat="45.4643" lon="9.1901">
+        <ele>121.0</ele>
+        <time>2026-09-16T10:00:05Z</time>
+      </trkpt>
+      <trkpt lat="45.4644" lon="9.1902">
+        <ele>121.5</ele>
+        <time>2026-09-16T10:00:10Z</time>
+      </trkpt>
+      <trkpt lat="45.4645" lon="9.1903">
+        <ele>122.0</ele>
+        <time>2026-09-16T10:00:15Z</time>
+      </trkpt>
+      <trkpt lat="45.4646" lon="9.1904">
+        <ele>122.5</ele>
+        <time>2026-09-16T10:00:20Z</time>
+      </trkpt>
+    </trkseg>
+  </trk>
 </gpx>
