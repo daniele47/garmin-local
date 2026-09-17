@@ -1,6 +1,7 @@
 #!/bin/env python
 
 from os import getenv
+from pathlib import Path
 from pprint import pprint
 from sys import argv
 
@@ -27,7 +28,7 @@ if __name__ == "__main__":
             skip_digits = True
 
     for i in argv[1:]:
-        raw_dict = parse_garmin_fit_into_raw_dict(i)
+        raw_dict = parse_garmin_fit_into_raw_dict(Path(i))
 
         if NODICT is None or NORAW is None:
             print(i)
@@ -61,12 +62,12 @@ if __name__ == "__main__":
                 print(f"{message}: {len(key)} ({type(key)})")
         if NODICT is None:
             print("-" * 100 + "\n")
-            parsed_single = parse_garmin_fit_into_payload_wellness(i)
+            parsed_single = parse_garmin_fit_into_payload_wellness(Path(i))
             pprint(parsed_single)
         if NODICT is None or NORAW is None:
             print("\n" + "#" * 80 + "\n")
 
     if NOAPI is None:
-        parsed = parse_garmin_fit_into_payload_wellness(argv[1:])
+        parsed = parse_garmin_fit_into_payload_wellness([Path(i) for i in argv[1:]])
         wellness = WellnessPayload.model_validate(parsed)
         print(wellness.model_dump_json(indent=2))
