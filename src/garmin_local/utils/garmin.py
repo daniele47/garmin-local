@@ -6,10 +6,10 @@ def reconstruct_timestamp(last_full_ts: int, timestamp_16: int) -> int:
     return nxt
 
 
-# ELEVATION CONVERSION #
-def elevation_meters_to_val(meters: float) -> int:
+# ALTITUDE CONVERSION #
+def altitude_meters_to_val(meters: float) -> int:
     return round((meters + 500) * 5)
 
 
-def elevation_val_to_meters(val: int) -> float:
+def altitude_val_to_meters(val: int) -> float:
     return (val / 5) - 500

@@ -4,13 +4,13 @@ from pydantic import BaseModel
 from sortedcontainers_pydantic import SortedDict
 
 from ...utils.ops import insert_with_crash_on_conflict
-from ..shared.values import Count, ElevationMeters, HeartRateValue, OxygenSaturationValue, Percentage, RespirationRate
+from ..shared.values import AltitudeMeters, Count, HeartRateValue, OxygenSaturationValue, Percentage, RespirationRate
 
 
 class MonitoringPayload(BaseModel):
     # EVENT STATISTICS, perfectly record only a moment in time
     heart_rate: SortedDict[datetime, HeartRateValue] = SortedDict()
-    elevation: SortedDict[datetime, ElevationMeters] = SortedDict()
+    altitude: SortedDict[datetime, AltitudeMeters] = SortedDict()
     respiration_rate: SortedDict[datetime, RespirationRate] = SortedDict()
     oxygen_saturation: SortedDict[datetime, OxygenSaturationValue] = SortedDict()
     stress_level: SortedDict[datetime, Percentage] = SortedDict()

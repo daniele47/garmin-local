@@ -19,7 +19,7 @@ def serialize_payload_gpx_into_gpx(payload: GpxPayload, into_file: Path | None =
             GPXTrackPoint(
                 latitude=point.latitude,
                 longitude=point.longitude,
-                elevation=point.elevation,
+                elevation=point.altitude,
                 time=point.timestamp,
             )
         )

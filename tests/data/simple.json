@@ -1,9 +1,9 @@
 {
     "points": [
-        {"latitude": 45.4642, "longitude": 9.1900, "elevation": 120.5, "timestamp": "2026-09-16T10:00:00Z"},
-        {"latitude": 45.4643, "longitude": 9.1901, "elevation": 121.0, "timestamp": "2026-09-16T10:00:05Z"},
-        {"latitude": 45.4644, "longitude": 9.1902, "elevation": 121.5, "timestamp": "2026-09-16T10:00:10Z"},
-        {"latitude": 45.4645, "longitude": 9.1903, "elevation": 122.0, "timestamp": "2026-09-16T10:00:15Z"},
-        {"latitude": 45.4646, "longitude": 9.1904, "elevation": 122.5, "timestamp": "2026-09-16T10:00:20Z"}
+        {"latitude": 45.4642, "longitude": 9.1900, "altitude": 120.5, "timestamp": "2026-09-16T10:00:00Z"},
+        {"latitude": 45.4643, "longitude": 9.1901, "altitude": 121.0, "timestamp": "2026-09-16T10:00:05Z"},
+        {"latitude": 45.4644, "longitude": 9.1902, "altitude": 121.5, "timestamp": "2026-09-16T10:00:10Z"},
+        {"latitude": 45.4645, "longitude": 9.1903, "altitude": 122.0, "timestamp": "2026-09-16T10:00:15Z"},
+        {"latitude": 45.4646, "longitude": 9.1904, "altitude": 122.5, "timestamp": "2026-09-16T10:00:20Z"}
     ]
 }

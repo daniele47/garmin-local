@@ -91,8 +91,8 @@ def serialize_payload_gpx_into_opentracks(
             },
         )
 
-        if point.elevation is not None:
-            ET.SubElement(trkpt, "ele").text = str(point.elevation)
+        if point.altitude is not None:
+            ET.SubElement(trkpt, "ele").text = str(point.altitude)
 
         if point.timestamp is not None:
             ET.SubElement(trkpt, "time").text = _format_time(point.timestamp)

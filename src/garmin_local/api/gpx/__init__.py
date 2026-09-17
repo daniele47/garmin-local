@@ -3,13 +3,13 @@ from itertools import pairwise
 
 from pydantic import BaseModel, Field, model_validator
 
-from ..shared.values import ElevationMeters, Latitude, Longitude
+from ..shared.values import AltitudeMeters, Latitude, Longitude
 
 
 class GpxPoint(BaseModel):
     latitude: Latitude
     longitude: Longitude
-    elevation: ElevationMeters | None = None
+    altitude: AltitudeMeters | None = None
     timestamp: datetime | None = None
 
 

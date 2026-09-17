@@ -41,8 +41,8 @@ class Segment(BaseModel):
     max_power: Watts | None = None
     max_temperature: Celsius | None = None
     min_temperature: Celsius | None = None
-    max_altitude: ElevationMeters | None = None
-    min_altitude: ElevationMeters | None = None
+    max_altitude: AltitudeMeters | None = None
+    min_altitude: AltitudeMeters | None = None
 
     # totals
     total_ascent: Meters | None = None
@@ -74,7 +74,7 @@ class Split(BaseModel):
 class TrackPoint(BaseModel):
     # location
     distance: Meters | None = None
-    altitude: ElevationMeters | None = None
+    altitude: AltitudeMeters | None = None
     latitude: Latitude | None = None
     longitude: Longitude | None = None
     speed: MetersPerSecond | None = None

@@ -3,7 +3,7 @@ from garmin_fit_sdk import convert_timestamp_to_datetime as gsces_to_date
 from pydantic import ConfigDict, validate_call
 
 from ...api.wellness.monitoring import MonitoringPayload, merge_monitoring_payloads
-from ...utils.garmin import elevation_val_to_meters, reconstruct_timestamp
+from ...utils.garmin import altitude_val_to_meters, reconstruct_timestamp
 from ...utils.ops import insert_with_crash_on_conflict
 from . import FitInput, parse_garmin_fit_into_raw_dict
 
@@ -21,13 +21,13 @@ def parse_garmin_fit_into_payload_monitoring(fit_input: FitInput | list[FitInput
     fit_input = parse_garmin_fit_into_raw_dict(fit_input)
     monitoring_dict = merge_monitoring_payloads({}, {})
 
-    # elevation
-    elevation_dict = monitoring_dict["elevation"]
+    # altitude
+    altitude_dict = monitoring_dict["altitude"]
     mesgs = fit_input.get("279") or []
     for msg in mesgs:
-        elevation = elevation_val_to_meters(msg[0])
+        altitude = altitude_val_to_meters(msg[0])
         timestamp = gsces_to_date(msg[253])
-        insert_with_crash_on_conflict(elevation_dict, timestamp, elevation)
+        insert_with_crash_on_conflict(altitude_dict, timestamp, altitude)
 
     # respiration
     respiration_dict = monitoring_dict["respiration_rate"]

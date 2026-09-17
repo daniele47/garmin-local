@@ -30,7 +30,7 @@ def parse_gpx_into_gpx_payload(gpx_input: GpxInput, validate: bool = False) -> d
                     {
                         "latitude": point.latitude,
                         "longitude": point.longitude,
-                        "elevation": point.elevation,
+                        "altitude": point.elevation,
                         "timestamp": point.time,
                     }
                 )
