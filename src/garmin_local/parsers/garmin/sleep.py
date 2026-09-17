@@ -35,5 +35,5 @@ def parse_garmin_fit_into_payload_sleep(fit_input: FitInput, validate: bool = Fa
     result["levels"] = levels
 
     if validate:
-        SleepPayload.model_validate(result)
+        return SleepPayload.model_validate(result)
     return result
