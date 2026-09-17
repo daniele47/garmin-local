@@ -81,7 +81,8 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
     # parse event
     stop_time = None
     pauses = []
-    for msg in fit_input["event_mesgs"]:
+    events = fit_input.get("event_mesgs") or []
+    for msg in events:
         if msg["event"] == "timer":
             event_type = msg["event_type"]
             if stop_time is None:
@@ -103,7 +104,8 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
     result["splits"] = splits
 
     # parse time in zones
-    for msg in fit_input["time_in_zone_mesgs"]:
+    time_in_zone = fit_input.get("time_in_zone_mesgs") or []
+    for msg in time_in_zone:
         time_in_zone_heart_rate = []
         time_in_zone_power = []
 
