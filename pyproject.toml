@@ -14,7 +14,7 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest"]
-examples = ["matplotlib", "reverse_geocoder", "PyQt6", "PyQt6-WebEngine", "folium"]
+examples = ["reverse_geocoder", "PyQt6", "PyQt6-WebEngine", "folium", "PySide6"]
 
 [tool.pytest.ini_options]
 python_files = "*.py"
