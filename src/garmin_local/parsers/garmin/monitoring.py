@@ -52,11 +52,12 @@ def parse_garmin_fit_into_payload_monitoring(fit_input: FitInput | list[FitInput
     mesgs = fit_input.get("stress_level_mesgs") or []
     for msg in mesgs:
         stress = msg["stress_level_value"]
-        bodybattery = msg[3]
+        bodybattery = msg.get(3)
         timestamp = msg["stress_level_time"]
         if stress >= 0:
             insert_with_crash_on_conflict(stress_dict, timestamp, stress)
-        insert_with_crash_on_conflict(bodybattery_dict, timestamp, bodybattery)
+        if bodybattery is not None:
+            insert_with_crash_on_conflict(bodybattery_dict, timestamp, bodybattery)
 
     # resting heart rate
     curr_day_resting_hr_dict = monitoring_dict["current_day_resting_heart_rate"]
