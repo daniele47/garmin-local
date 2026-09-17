@@ -23,6 +23,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from garmin_local.api.wellness import WellnessPayload
+
 BG_COLOR = QColor("#2b2b2b")
 FG_COLOR = QColor("#e0e0e0")
 MAX_LINE_COLOR = QColor("#ff3b30")
@@ -165,8 +167,11 @@ if __name__ == "__main__":
     from pathlib import Path
 
     from garmin_local.parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
-
-    wellness = parse_garmin_fit_into_payload_wellness([Path(i) for i in sys.argv[1:]], validate=True)
+    
+    try:
+        wellness = WellnessPayload.model_validate_json(Path(sys.argv[1]).read_text())
+    except:
+        wellness = parse_garmin_fit_into_payload_wellness([Path(i) for i in sys.argv[1:]], validate=True)
     data = wellness.monitoring.calories
     data = cumulativize_by_day(data)
 
