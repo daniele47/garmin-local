@@ -14,10 +14,16 @@ class TimeInZone(BaseModel):
 
 
 class Segment(BaseModel):
-    # info
+    # time
     time_range: TimeRange
-    total_timer_time: Seconds
-    total_distance: Meters
+    total_timer_time: Seconds | None = None
+    total_moving_time: Seconds | None = None
+    # speed
+    avg_timer_speed: MetersPerSecond | None = None
+    avg_moving_speed: MetersPerSecond | None = None
+    max_speed: MetersPerSecond | None = None
+    # distance
+    total_distance: Meters | None = None
 
     # averages
     avg_cadence: CyclesPerMinute | None = None
@@ -28,10 +34,8 @@ class Segment(BaseModel):
     avg_temperature: Celsius | None = None
     avg_vertical_oscillation: MilliMeters | None = None
     avg_vertical_ratio: FractionalPercentage | None = None
-    avg_speed: MetersPerSecond | None = None
 
     # max / min
-    max_speed: MetersPerSecond | None = None
     max_cadence: CyclesPerMinute | None = None
     max_heart_rate: HeartRateValue | None = None
     max_power: Watts | None = None
@@ -69,7 +73,7 @@ class Split(BaseModel):
 
 class TrackPoint(BaseModel):
     # location
-    distance: Meters = 0.0
+    distance: Meters | None = None
     altitude: ElevationMeters | None = None
     latitude: Latitude | None = None
     longitude: Longitude | None = None

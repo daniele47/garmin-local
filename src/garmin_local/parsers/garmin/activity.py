@@ -17,7 +17,7 @@ def clean_split_dicts(split_dict: dict | list[dict]) -> dict | list[dict]:
     split_dict["time_range"] = {"start": start_time, "end": end_time}
 
     # speed
-    split_dict["avg_speed"] = split_dict.get("enhanced_avg_speed")
+    split_dict["avg_timer_speed"] = split_dict.get("enhanced_avg_speed")
     split_dict["max_speed"] = split_dict.get("enhanced_max_speed")
 
     # elevation
