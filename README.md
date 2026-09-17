@@ -31,3 +31,8 @@ NOTE: think if to split code that requires internet for privacy + utility (not a
 - IDEA: 
     - have api NOT DERIVE ANYTHING. either parsed, or doesn't store things
     - provide method to fill in all derivable info inside an alreaddy validated activity (split those that can be derived offline, form those online (such as coords -> altitude))
+    - split into GUI and CLI:
+        - GUI is mostly for displaying graphs and activities (and has access to the internet. or maybe make it a toggleable button so gui can partially work without internet)
+            - consider using QML?
+        - CLI by default is fully offline, with a `--allow-net-requests` to allow access to the internet, for operations like rendering a map, or getting elevations from coords
+        
