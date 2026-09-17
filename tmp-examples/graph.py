@@ -41,4 +41,4 @@ if __name__ == "__main__":
 
     wellness_payload = WellnessPayload.model_validate(parsed)
 
-    quick_plot(wellness_payload.monitoring.elevation)
+    quick_plot(wellness_payload.monitoring.body_battery)
