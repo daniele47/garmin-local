@@ -13,7 +13,6 @@ class FitTypes(Enum):
     SLEEP = auto()
     HRV = auto()
     COURSE = auto()
-    LOCATION = auto()
 
 
 def parse_garmin_fit_into_raw_dict(fit_input: FitInput) -> dict:
@@ -46,7 +45,5 @@ def parse_garmin_fit_into_type(fit_input: FitInput) -> FitTypes:
             return FitTypes.HRV
         case "course":  # /Courses
             return FitTypes.COURSE
-        case 8:  # /Location
-            return FitTypes.LOCATION
         case fit_type:
             raise ValueError(f"unsupported fit type: {fit_type}")
