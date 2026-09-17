@@ -20,6 +20,8 @@ This project aims to replace garmin connect for data visualization, using garmin
 - MISSING: 
     - distance parsing in `monitoring`
 
+- rename all occurencies of `elevation` into `altitude` for coherence
+
 - add methods to derive missing fields that can be derived?
     - or at least in garmin parser derive session min/max elevation from laps
 - add serializers for `activity` and `course` API

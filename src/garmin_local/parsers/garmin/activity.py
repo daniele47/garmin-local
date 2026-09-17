@@ -8,9 +8,9 @@ from ...utils.ops import insert_with_crash_on_conflict
 from . import FitInput, parse_garmin_fit_into_raw_dict
 
 
-def clean_split_dicts(split_dict: dict | list[dict]) -> dict | list[dict]:
+def _clean_split_dicts(split_dict: dict | list[dict]) -> dict | list[dict]:
     if isinstance(split_dict, list):
-        return [clean_split_dicts(i) for i in split_dict]
+        return [_clean_split_dicts(i) for i in split_dict]
     # time
     start_time = split_dict["start_time"]
     end_time = start_time + timedelta(seconds=int(split_dict["total_elapsed_time"]))
@@ -48,8 +48,8 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
     result = {}
 
     # sessions and laps stats
-    result["sessions"] = clean_split_dicts(fit_input["session_mesgs"])
-    result["laps"] = clean_split_dicts(fit_input["lap_mesgs"])
+    result["sessions"] = _clean_split_dicts(fit_input["session_mesgs"])
+    result["laps"] = _clean_split_dicts(fit_input["lap_mesgs"])
 
     # parse records
     prev_distance = 0.0

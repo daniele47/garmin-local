@@ -1,7 +1,7 @@
 from datetime import datetime
 from itertools import pairwise
 
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, Field, model_validator
 
 from ..shared.values import ElevationMeters, Latitude, Longitude
 
@@ -14,7 +14,7 @@ class GpxPoint(BaseModel):
 
 
 class GpxPayload(BaseModel):
-    points: list[GpxPoint] = []
+    points: list[GpxPoint] = Field(min_length=1)
 
     @model_validator(mode="after")
     def _check_timestamps(self):
@@ -28,6 +28,6 @@ class GpxPayload(BaseModel):
         if all(has_ts):
             for i, (prev, curr) in enumerate(pairwise(self.points)):
                 if prev.timestamp >= curr.timestamp:
-                    raise ValueError(f"Timestamps out of order: point {i} ({prev.timestamp}) is after or at the same time of point {i + 1} ({curr.timestamp})")
+                    raise ValueError(f"Point {i} ({prev.timestamp}) is after or at the same time of point {i + 1} ({curr.timestamp})")
 
         return self
