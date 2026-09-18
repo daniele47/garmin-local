@@ -17,7 +17,8 @@ dev = [
 ]
 
 [project.scripts]
-gl = "garmin_local:main"
+gl = "garmin_local.cli:main"
+gl-gui = "garmin_local.gui:main"
 
 [build-system]
 requires = ["uv_build>=0.12.16,<0.13.0"]
