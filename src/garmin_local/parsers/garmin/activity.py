@@ -2,6 +2,8 @@ from datetime import timedelta
 
 from pydantic import ConfigDict, validate_call
 
+from garmin_local.errors import EmptyPayloadError
+
 from ...api.wellness.activity import ActivityPayload
 from ...utils.convert import semicircles_to_degrees
 from ...utils.ops import insert_with_crash_on_conflict
@@ -48,13 +50,17 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
     result = {}
 
     # sessions and laps stats
-    result["sessions"] = _clean_split_dicts(fit_input["session_mesgs"])
-    result["laps"] = _clean_split_dicts(fit_input["lap_mesgs"])
+    sessions = fit_input.get("session_mesgs")
+    laps = fit_input.get("lap_mesgs")
+    if sessions:
+        result["sessions"] = _clean_split_dicts(sessions)
+    if laps:
+        result["laps"] = _clean_split_dicts(laps)
 
     # parse records
     prev_distance = 0.0
     points = {}
-    for msg in fit_input["record_mesgs"]:
+    for msg in fit_input.get("record_mesgs") or []:
         # cadence
         fractional_cadence = msg.get("fractional_cadence")
         cadence = msg.get("cadence")
@@ -81,8 +87,7 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
     # parse event
     stop_time = None
     pauses = []
-    events = fit_input.get("event_mesgs") or []
-    for msg in events:
+    for msg in fit_input.get("event_mesgs") or []:
         if msg["event"] == "timer":
             event_type = msg["event_type"]
             if stop_time is None:
@@ -97,15 +102,13 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
     # parse run/walk/idle splits
     splits = []
     kind_map = {"rwd_walk": "walk", "rwd_run": "run", "rwd_stand": "idle"}
-    mesgs = fit_input.get("split_mesgs") or []
-    for msg in mesgs:
+    for msg in fit_input.get("split_mesgs") or []:
         time_range = {"start": msg["start_time"], "end": msg["end_time"]}
         splits.append({"time_range": time_range, "kind": kind_map[msg["split_type"]]})
     result["splits"] = splits
 
     # parse time in zones
-    time_in_zone = fit_input.get("time_in_zone_mesgs") or []
-    for msg in time_in_zone:
+    for msg in fit_input.get("time_in_zone_mesgs") or []:
         time_in_zone_heart_rate = []
         time_in_zone_power = []
 
@@ -132,6 +135,9 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
             case "lap":
                 result["laps"][index]["time_in_zone_heart_rate"] = time_in_zone_heart_rate
                 result["laps"][index]["time_in_zone_power"] = time_in_zone_power
+
+    if not result.get("sessions"):
+        raise EmptyPayloadError("No sessions specified for garmin activity fit file!")
 
     if validate:
         return ActivityPayload.model_validate(result)
