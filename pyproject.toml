@@ -1,10 +1,9 @@
-[build-system]
-requires = ["setuptools>=61.0"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "garmin_local"
 version = "0.1.0"
+description = "CLI and GUI tool to manage and visualize fit files from a garmin device"
+readme = "README.md"
+authors = [ { name = "Private", email = "private@invalid.local" } ]
 requires-python = ">=3.14"
 dependencies = [
     "garmin_fit_sdk",
@@ -16,9 +15,9 @@ dependencies = [
 [project.scripts]
 garmin_local = "garmin_local:main"
 
-[dependency-groups]
-dev = ["pytest"]
-examples = ["reverse_geocoder", "PyQt6", "PyQt6-WebEngine", "folium", "PySide6"]
+[build-system]
+requires = ["uv_build>=0.12.16,<0.13.0"]
+build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 python_files = "*.py"
