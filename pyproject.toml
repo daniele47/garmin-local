@@ -12,6 +12,9 @@ dependencies = [
     "gpxpy",
 ]
 
+[dependency-groups]
+dev = ["pytest"]
+
 [project.scripts]
 garmin_local = "garmin_local:main"
 
