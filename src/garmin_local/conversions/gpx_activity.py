@@ -11,6 +11,8 @@ def convert_activity_into_gpx(activity: ActivityPayload) -> GpxPayload:
     for timestamp, point in activity.points.items():
         if point.latitude is not None and point.longitude is not None:
             points.append({"latitude": point.latitude, "longitude": point.longitude, "altitude": point.altitude, "timestamp": timestamp})
+    if not points:
+        raise EmptyPayloadError("No points specified in activity api!")
     return {"points": points}
 
 
