@@ -5,12 +5,16 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "garmin_local"
 version = "0.1.0"
+requires-python = ">=3.14"
 dependencies = [
     "garmin_fit_sdk",
     "pydantic",
     "sortedcontainers-pydantic",
     "gpxpy",
 ]
+
+[project.scripts]
+garmin_local = "garmin_local:main"
 
 [dependency-groups]
 dev = ["pytest"]

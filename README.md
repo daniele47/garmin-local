@@ -2,17 +2,9 @@
 
 This project aims to replace garmin connect for data visualization, using garmin devices `.fit` files.
 
-## how to build
-
-- use `direnv` or run `source .envrc` manually to automatically initialize venv 
-
-## how to test
-
-- execute `pip install --group dev -e` to download all development time dependencies
-- execute `pytest` to run all tests
-
 ### tools used
 
+- use `uv` to run and test
 - `pyright` and `ruff` are used as lsp and formatter respectively
 
 ### TODO

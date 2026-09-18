@@ -5,7 +5,8 @@ from garmin_local.api.wellness import WellnessPayload, merge_wellness_payloads
 from garmin_local.errors import EmptyPayloadError
 from garmin_local.parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
 
-if __name__ == "__main__":
+
+def main():
     wellness = {}
     files = len(sys.argv) - 1
     for i, f in enumerate(sys.argv[1:]):
@@ -17,3 +18,7 @@ if __name__ == "__main__":
         except EmptyPayloadError as e:
             sys.stderr.write(f"\033[K{msg}: {e}!\n")
     print(WellnessPayload.model_validate(wellness).model_dump_json(indent=2))
+
+
+if __name__ == "__main__":
+    main()
