@@ -24,7 +24,6 @@ This project aims to replace garmin connect for data visualization, using garmin
     - or at least in garmin parser derive session min/max altitude from laps
 - add serializers for `activity` and `course` API
 - add a method to compute `altitude` from `coordinates`, so gpx files without altitudes can be completed
-- add a `EmptyPayloadError` for when parsed data isn't invalid, but just lacking data (aka, file should be ignored, instead of crashing the program)
 
 NOTE: think if to split code that requires internet for privacy + utility (not always we can have an internet connection)
 
