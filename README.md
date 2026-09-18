@@ -17,21 +17,9 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ### TODO
 
-- MISSING: 
-    - distance parsing in `monitoring`
-
-- add methods to derive missing fields that can be derived?
-    - or at least in garmin parser derive session min/max altitude from laps
+- [MISSING] distance parsing in `monitoring`
+- add a `.derive()` method for the ActivityPayload api, which derives EVERYTHING it possible can with the little data it has
 - add serializers for `activity` and `course` API
 - add a method to compute `altitude` from `coordinates`, so gpx files without altitudes can be completed
 
 NOTE: think if to split code that requires internet for privacy + utility (not always we can have an internet connection)
-
-- IDEA: 
-    - have api NOT DERIVE ANYTHING. either parsed, or doesn't store things
-    - provide method to fill in all derivable info inside an alreaddy validated activity (split those that can be derived offline, form those online (such as coords -> altitude))
-    - split into GUI and CLI:
-        - GUI is mostly for displaying graphs and activities (and has access to the internet. or maybe make it a toggleable button so gui can partially work without internet)
-            - consider using QML?
-        - CLI by default is fully offline, with a `--allow-net-requests` to allow access to the internet, for operations like rendering a map, or getting elevations from coords
-        
