@@ -44,5 +44,7 @@ def _backup_update(src_dir: str, dst_dir: str, purge_src_dir: bool):
                 _LOG.error("File was removed whilst program was running")
 
     if purge_src_dir:
-        shutil.rmtree(src_dir)
-        _LOG.info("Purged Source directory (%s)!", src_dir)
+        answer = input(f"Are you sure you want to delete '{src_dir}'? [y/n] ")
+        if answer == "y":
+            shutil.rmtree(src_dir)
+            _LOG.info("Purged Source directory (%s)!", src_dir)
