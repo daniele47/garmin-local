@@ -20,7 +20,9 @@ def parse_file(args):
 
 
 def parse_wellness(args):
-    _parse_wellness(args.filenames, args.file_merge, args.file_output)
+    fm = args.file_merge or args.file_inplace
+    fo = args.file_output or args.file_inplace
+    _parse_wellness(args.filenames, fm, fo)
 
 
 def _parse_file(filetype: str, filename: str, into_file: str | None = None):
