@@ -1,13 +1,27 @@
 import argparse
+import logging
+import sys
 
 from .parse import parse_file, parse_wellness
 
 _TYPES = ["activity", "hrv", "monitoring", "sleep", "wellness", "course", "gpx"]
 
 
+def setup_logging(verbosity: int) -> None:
+    levels = [logging.WARNING, logging.INFO, logging.DEBUG]
+    logging.basicConfig(
+        level=levels[min(verbosity, len(levels) - 1)],
+        format="%(message)s",
+        stream=sys.stderr,
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description="Tool to manage and visualize garmin device data")
-    subparsers = parser.add_subparsers(required=True)
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    # verbosity
+    parser.add_argument("-v", "--verbose", action="count", default=0)
 
     # command 'parse'
     parse_parser = subparsers.add_parser("parse", help="Parse a file")
@@ -28,8 +42,11 @@ def main():
     args = parser.parse_args()
 
     # conlicting option
-    if getattr(args, "file_inplace", False) and (args.file_merge or args.file_output):
+    if args.command == "parse-wellness" and args.file_inplace and (args.file_merge or args.file_output):
         parser.error("--file-inplace cannot be combined with --file-merge or --file-output")
+
+    # enable logging
+    setup_logging(args.verbose)
 
     # execute based on parsed args
     args.func(args)

@@ -3,8 +3,8 @@ from pathlib import Path
 from gpxpy import parse as gpxparse
 from pydantic import ConfigDict, validate_call
 
-from garmin_local.api.gpx import GpxPayload
-from garmin_local.errors import EmptyPayloadError
+from ...api.gpx import GpxPayload
+from ...errors import EmptyPayloadError
 
 type GpxInput = str | Path
 

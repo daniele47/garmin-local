@@ -3,7 +3,7 @@ from pathlib import Path
 from gpxpy.gpx import GPX, GPXTrack, GPXTrackPoint, GPXTrackSegment
 from pydantic import validate_call
 
-from garmin_local.api.gpx import GpxPayload
+from ...api.gpx import GpxPayload
 
 
 @validate_call(validate_return=True)

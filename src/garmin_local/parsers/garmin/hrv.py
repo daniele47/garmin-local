@@ -1,8 +1,7 @@
 from pydantic import ConfigDict, validate_call
 
-from garmin_local.errors import EmptyPayloadError
-
 from ...api.wellness.hrv import HrvPayload
+from ...errors import EmptyPayloadError
 from . import FitInput, parse_garmin_fit_into_raw_dict
 
 

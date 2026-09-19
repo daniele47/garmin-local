@@ -3,15 +3,14 @@ from pathlib import Path
 
 from garmin_fit_sdk import Stream
 
-from garmin_local.api.wellness import WellnessPayload, merge_wellness_payloads
-from garmin_local.errors import EmptyPayloadError
-from garmin_local.parsers.garmin import bytes_into_garmin_stream
-from garmin_local.parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
-
+from ..api.wellness import WellnessPayload, merge_wellness_payloads
+from ..errors import EmptyPayloadError
+from ..parsers.garmin import bytes_into_garmin_stream
 from ..parsers.garmin.activity import parse_garmin_fit_into_payload_activity
 from ..parsers.garmin.hrv import parse_garmin_fit_into_payload_hrv
 from ..parsers.garmin.monitoring import parse_garmin_fit_into_payload_monitoring
 from ..parsers.garmin.sleep import parse_garmin_fit_into_payload_sleep
+from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
 from ..parsers.gpx import parse_gpx_into_gpx_payload
 
 
