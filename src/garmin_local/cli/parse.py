@@ -1,12 +1,11 @@
 import logging
-import sys
 from pathlib import Path
 
 from garmin_fit_sdk import Stream
 
 from ..api.wellness import WellnessPayload, merge_wellness_payloads
 from ..errors import EmptyPayloadError
-from ..parsers.garmin import FitTypes, bytes_into_garmin_stream, parse_garmin_fit_into_type
+from ..parsers.garmin import FitTypes, parse_garmin_fit_into_type
 from ..parsers.garmin.activity import parse_garmin_fit_into_payload_activity
 from ..parsers.garmin.hrv import parse_garmin_fit_into_payload_hrv
 from ..parsers.garmin.monitoring import parse_garmin_fit_into_payload_monitoring
