@@ -49,12 +49,8 @@ def parse_wellness(args):
 
 
 def _parse_file(filetype: str, filename: str, into_file: str | None = None):
-    if filename == "-":
-        _LOG.info("Parsing stdin as %s...", filetype)
-        content = sys.stdin.buffer.read()
-    else:
-        _LOG.info("Parsing file %s as %s...", filename, filetype)
-        content = Path(filename).read_bytes()
+    _LOG.info("Parsing file %s as %s...", filename, filetype)
+    content = Path(filename).read_bytes()
 
     parsed_dict = None
     match filetype:
@@ -90,17 +86,11 @@ def _parse_file(filetype: str, filename: str, into_file: str | None = None):
 
 
 def _parse_wellness(filenames: list[str], merge_file: str | None = None, into_file: str | None = None):
-    use_stdin = "-" in filenames
-    filenames = [x for x in filenames if x != "-"]
     wellness = {}
     if merge_file is not None and Path(merge_file).exists():
         _LOG.info("Parsing merge file (%s) ...", merge_file)
         model_json = WellnessPayload.model_validate_json(Path(merge_file).read_text())
         merge_wellness_payloads(wellness, model_json.model_dump())
-    if use_stdin:
-        _LOG.info("Parsing stdin...")
-        stdin_content = bytes_into_garmin_stream(sys.stdin.buffer.read())
-        merge_wellness_payloads(wellness, parse_garmin_fit_into_payload_wellness(stdin_content))
     files = len(filenames)
     _LOG.info("Parsing files...")
     from . import display_progress
