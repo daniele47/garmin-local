@@ -1,10 +1,9 @@
 import argparse
 import logging
-from pathlib import Path
 import sys
+from pathlib import Path
 
-from garmin_local.cli.backup import backup_update
-
+from .backup import backup_update
 from .parse import parse_file, parse_wellness
 
 _TYPES = ["activity", "hrv", "monitoring", "sleep", "wellness", "course", "gpx"]
@@ -14,7 +13,8 @@ def setup_logging(verbosity: int) -> None:
     levels = [logging.WARNING, logging.INFO, logging.DEBUG]
     logging.basicConfig(
         level=levels[min(verbosity, len(levels) - 1)],
-        format="%(message)s",
+        format="%(asctime)s | %(levelname)-8s | %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
         stream=sys.stderr,
     )
 
@@ -66,6 +66,8 @@ def main():
             for f in (Path(args.src), Path(args.dst)):
                 if not f.is_dir():
                     backup_update_parser.error(f"Not a directory: {f}")
+            if Path(args.src).resolve() == Path(args.dst).resolve():
+                backup_update_parser.error("Source and Destination directories cannot be the same")
 
     # enable logging
     setup_logging(args.verbose)
