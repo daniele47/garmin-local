@@ -99,7 +99,7 @@ def _parse_wellness(filenames: list[str], merge_file: str | None = None, into_fi
         try:
             f = Path(f)
             merge_wellness_payloads(wellness, parse_garmin_fit_into_payload_wellness(f))
-            display_progress(f"Parsing file {f}: OK!", i, files)
+            display_progress(f"Parsed file {f}: OK!", i, files)
         except EmptyPayloadError as e:
             display_progress()
             _LOG.warning("Failed to parse file %s: %s", f, e)

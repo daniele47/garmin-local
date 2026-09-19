@@ -1,6 +1,5 @@
 import logging
 from pathlib import Path
-import sys
 
 _DIRS = ["Activity", "Sleep", "HRVStatus", "Monitor"]
 _LOG = logging.getLogger(__name__)
@@ -25,7 +24,10 @@ def _backup_update(src_dir: str, dst_dir: str):
     dst_files = _find_files(dst_dir)
     all_files = sorted(set(src_files) | set(dst_files))
     _LOG.info("Found %s files in total (%s -> %s)", len(all_files), len(src_files), len(dst_files))
-    for f in all_files:
+    from . import display_progress
+
+    for i, f in enumerate(all_files, start=1):
         src_file = src_dir / f
         dst_file = dst_dir / f
-        print(f"{f}\t\t({f in src_files}:{f in dst_files})")
+        display_progress(f"Comparing file {f}...", i, len(all_files))
+    display_progress()
