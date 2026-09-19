@@ -6,7 +6,7 @@ from garmin_fit_sdk import Stream
 
 from ..api.wellness import WellnessPayload, merge_wellness_payloads
 from ..errors import EmptyPayloadError
-from ..parsers.garmin import bytes_into_garmin_stream
+from ..parsers.garmin import FitTypes, bytes_into_garmin_stream, parse_garmin_fit_into_type
 from ..parsers.garmin.activity import parse_garmin_fit_into_payload_activity
 from ..parsers.garmin.hrv import parse_garmin_fit_into_payload_hrv
 from ..parsers.garmin.monitoring import parse_garmin_fit_into_payload_monitoring
@@ -18,7 +18,28 @@ _LOG = logging.getLogger(__name__)
 
 
 def parse_file(args):
-    _parse_file(args.type, args.filename, args.file_output)
+    filename = args.filename
+    filetype = args.type
+    if filetype is None:
+        match Path(filename).suffix.lower():
+            case ".fit":
+                match parse_garmin_fit_into_type(Path(filename)):
+                    case FitTypes.ACTIVITY:
+                        filetype = "activity"
+                    case FitTypes.MONITORING:
+                        filetype = "monitoring"
+                    case FitTypes.SLEEP:
+                        filetype = "sleep"
+                    case FitTypes.HRV:
+                        filetype = "hrv"
+                    case FitTypes.COURSE:
+                        filetype = "course"
+            case ".gpx":
+                filetype = "gpx"
+        if filetype is None:
+            raise ValueError(f"Could not detect filetype for file {filename}")
+        _LOG.info(f"Detected filetype: {filetype}")
+    _parse_file(filetype, filename, args.file_output)
 
 
 def parse_wellness(args):

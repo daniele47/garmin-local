@@ -26,7 +26,7 @@ def main():
     # command 'parse'
     parse_parser = subparsers.add_parser("parse", help="Parse a file")
     parse_parser.add_argument("filename", help="Path to the file to parse", default=None)
-    parse_parser.add_argument("-t", "--type", help="Type of file to parse", choices=_TYPES, required=True)
+    parse_parser.add_argument("-t", "--type", help="Type of file to parse", choices=_TYPES)
     parse_parser.add_argument("-o", "--file-output", help="Output parsed json to file")
     parse_parser.set_defaults(func=parse_file)
 
