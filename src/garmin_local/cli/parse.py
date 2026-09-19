@@ -57,10 +57,11 @@ def _parse_file(filetype: str, filename: str, into_file: str | None = None):
         case "gpx":
             content = content.decode("utf-8")
             parsed_dict = parse_gpx_into_gpx_payload(content, validate=True)
-    json = parsed_dict.model_dump_json(indent=2)
     if into_file is None:
+        json = parsed_dict.model_dump_json(indent=2)
         print(json)
     else:
+        json = parsed_dict.model_dump_json()
         Path(into_file).write_text(json)
 
 
@@ -84,8 +85,9 @@ def _parse_wellness(filenames: list[str], into_file: str | None = None):
             sys.stderr.write(f"\033[K{msg}: {e}!\n")
     sys.stderr.write("\033[K")
     sys.stderr.flush()
-    json = WellnessPayload.model_validate(wellness).model_dump_json(indent=2)
     if into_file is None:
+        json = WellnessPayload.model_validate(wellness).model_dump_json(indent=2)
         print(json)
     else:
+        json = WellnessPayload.model_validate(wellness).model_dump_json()
         Path(into_file).write_text(json)
