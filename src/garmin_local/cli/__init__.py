@@ -1,5 +1,26 @@
+import argparse
+
+from .parse import parse_file, parse_wellness
+
+
 def main():
-    print("Garmin local command line interface")
+    parser = argparse.ArgumentParser(description="Tool to manage and visualize garmin device data")
+    subparsers = parser.add_subparsers(required=True)
+
+    # command 'parse'
+    parse_parser = subparsers.add_parser("parse", help="Parse a file")
+    parse_parser.add_argument("filename", help="Path to the file to parse (leave empty for stdin)", nargs="?", default=None)
+    parse_parser.add_argument("--type", choices=["activity", "hrv", "monitoring", "sleep", "course", "gpx"], required=True)
+    parse_parser.set_defaults(func=parse_file)
+
+    # command 'parse wellness'
+    wellness_parser = subparsers.add_parser("parse-wellness", help="Parse wellness data")
+    wellness_parser.add_argument("filenames", help="Path to the wellness files to parse (leave empty for stdin)", nargs="*", default=None)
+    wellness_parser.set_defaults(func=parse_wellness)
+
+    # parse args
+    args = parser.parse_args()
+    args.func(args)
 
 
 if __name__ == "__main__":

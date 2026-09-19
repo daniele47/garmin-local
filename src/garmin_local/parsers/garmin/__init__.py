@@ -1,10 +1,9 @@
 from enum import Enum, auto
 from pathlib import Path
-from typing import TypeAlias
 
 from garmin_fit_sdk import Decoder, Stream
 
-FitInput: TypeAlias = Path | Stream | dict
+type FitInput = Path | Stream | dict
 
 
 class FitTypes(Enum):
@@ -13,6 +12,10 @@ class FitTypes(Enum):
     SLEEP = auto()
     HRV = auto()
     COURSE = auto()
+
+
+def bytes_into_garmin_stream(byte_stream: bytes) -> Stream:
+    return Stream.from_byte_array(bytearray(byte_stream))
 
 
 def parse_garmin_fit_into_raw_dict(fit_input: FitInput) -> dict:

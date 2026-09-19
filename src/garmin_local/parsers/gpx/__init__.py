@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import TypeAlias
 
 from gpxpy import parse as gpxparse
 from pydantic import ConfigDict, validate_call
@@ -7,7 +6,7 @@ from pydantic import ConfigDict, validate_call
 from garmin_local.api.gpx import GpxPayload
 from garmin_local.errors import EmptyPayloadError
 
-GpxInput: TypeAlias = str | Path
+type GpxInput = str | Path
 
 
 def parse_gpx_into_content(gpx_input: GpxInput) -> str:

@@ -1,0 +1,66 @@
+import sys
+from pathlib import Path
+
+from garmin_fit_sdk import Stream
+
+from garmin_local.api.wellness import WellnessPayload, merge_wellness_payloads
+from garmin_local.errors import EmptyPayloadError
+from garmin_local.parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
+
+from ..parsers.garmin.activity import parse_garmin_fit_into_payload_activity
+from ..parsers.garmin.hrv import parse_garmin_fit_into_payload_hrv
+from ..parsers.garmin.monitoring import parse_garmin_fit_into_payload_monitoring
+from ..parsers.garmin.sleep import parse_garmin_fit_into_payload_sleep
+from ..parsers.gpx import parse_gpx_into_gpx_payload
+
+
+def parse_file(args):
+    _parse_file(args.type, args.filename)
+
+
+def parse_wellness(args):
+    _parse_wellness(args.filenames)
+
+
+def _parse_file(filetype: str, filename: str):
+    sys.stderr.write(f"Parsing file {filename} as {filetype}...\n")
+    content = Path(filename).read_bytes() if filename else sys.stdin.buffer.read()
+
+    parsed_dict = None
+    match filetype:
+        case "activity":
+            content = Stream.from_byte_array(bytearray(content))
+            parsed_dict = parse_garmin_fit_into_payload_activity(content, validate=True)
+        case "hrv":
+            content = Stream.from_byte_array(bytearray(content))
+            parsed_dict = parse_garmin_fit_into_payload_hrv(content, validate=True)
+        case "monitoring":
+            content = Stream.from_byte_array(bytearray(content))
+            parsed_dict = parse_garmin_fit_into_payload_monitoring(content, validate=True)
+        case "sleep":
+            content = Stream.from_byte_array(bytearray(content))
+            parsed_dict = parse_garmin_fit_into_payload_sleep(content, validate=True)
+        case "course":
+            content = Stream.from_byte_array(bytearray(content))
+            raise ValueError("todo: course parser")
+            # validate_api = parse_garmin_fit_into_payload_course(content)
+        case "gpx":
+            content = content.decode("utf-8")
+            parsed_dict = parse_gpx_into_gpx_payload(content, validate=True)
+    print(parsed_dict.model_dump_json(indent=2))
+
+
+def _parse_wellness(filenames: list[str]):
+    wellness = {}
+    files = len(filenames)
+    for i, f in enumerate(filenames):
+        msg = f"({i}/{files}) Parsing file {f}: "
+        try:
+            f = Path(f)
+            merge_wellness_payloads(wellness, parse_garmin_fit_into_payload_wellness(f))
+            sys.stderr.write(f"\033[K{msg} OK!\r")
+        except EmptyPayloadError as e:
+            sys.stderr.write(f"\033[K{msg}: {e}!\n")
+    sys.stderr.write("\033[K")
+    sys.stderr.flush()
+    print(WellnessPayload.model_validate(wellness).model_dump_json(indent=2))
