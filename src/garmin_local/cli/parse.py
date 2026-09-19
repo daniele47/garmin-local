@@ -20,7 +20,7 @@ def parse_file(args):
 
 
 def parse_wellness(args):
-    _parse_wellness(args.filenames, args.file_output)
+    _parse_wellness(args.filenames, args.file_merge, args.file_output)
 
 
 def _parse_file(filetype: str, filename: str, into_file: str | None = None):
@@ -65,10 +65,13 @@ def _parse_file(filetype: str, filename: str, into_file: str | None = None):
         Path(into_file).write_text(json)
 
 
-def _parse_wellness(filenames: list[str], into_file: str | None = None):
+def _parse_wellness(filenames: list[str], merge_file: str | None = None, into_file: str | None = None):
     use_stdin = "-" in filenames
     filenames = [x for x in filenames if x != "-"]
     wellness = {}
+    if merge_file is not None and Path(merge_file).exists():
+        model_json = WellnessPayload.model_validate_json(Path(merge_file).read_text())
+        merge_wellness_payloads(wellness, model_json.model_dump())
     if use_stdin:
         sys.stderr.write("Parsing stdin...\n")
         stdin_content = bytes_into_garmin_stream(sys.stdin.buffer.read())
