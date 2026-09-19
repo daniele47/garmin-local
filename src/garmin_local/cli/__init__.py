@@ -9,13 +9,15 @@ def main():
 
     # command 'parse'
     parse_parser = subparsers.add_parser("parse", help="Parse a file")
-    parse_parser.add_argument("filename", help="Path to the file to parse (leave empty for stdin)", nargs="?", default=None)
-    parse_parser.add_argument("--type", choices=["activity", "hrv", "monitoring", "sleep", "course", "gpx"], required=True)
+    parse_parser.add_argument("filename", help="Path to the file to parse", default=None)
+    parse_parser.add_argument("-t", "--type", choices=["activity", "hrv", "monitoring", "sleep", "course", "gpx"], required=True)
+    parse_parser.add_argument("-o", "--file-output", nargs="?", default=None)
     parse_parser.set_defaults(func=parse_file)
 
-    # command 'parse wellness'
+    # command 'parse-wellness'
     wellness_parser = subparsers.add_parser("parse-wellness", help="Parse wellness data")
-    wellness_parser.add_argument("filenames", help="Path to the wellness files to parse (leave empty for stdin)", nargs="*", default=None)
+    wellness_parser.add_argument("filenames", help="Path to the wellness files to parse", nargs="+", default=None)
+    wellness_parser.add_argument("-o", "--file-output", nargs="?", default=None)
     wellness_parser.set_defaults(func=parse_wellness)
 
     # parse args

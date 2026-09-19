@@ -5,6 +5,7 @@ from garmin_fit_sdk import Stream
 
 from garmin_local.api.wellness import WellnessPayload, merge_wellness_payloads
 from garmin_local.errors import EmptyPayloadError
+from garmin_local.parsers.garmin import bytes_into_garmin_stream
 from garmin_local.parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
 
 from ..parsers.garmin.activity import parse_garmin_fit_into_payload_activity
@@ -23,8 +24,14 @@ def parse_wellness(args):
 
 
 def _parse_file(filetype: str, filename: str):
-    sys.stderr.write(f"Parsing file {filename} as {filetype}...\n")
-    content = Path(filename).read_bytes() if filename else sys.stdin.buffer.read()
+    if filename == "-":
+        sys.stderr.write(f"Parsing stdin as {filetype}...\n")
+        sys.stderr.flush()
+        content = sys.stdin.buffer.read()
+    else:
+        sys.stderr.write(f"Parsing file {filename} as {filetype}...\n")
+        sys.stderr.flush()
+        content = Path(filename).read_bytes()
 
     parsed_dict = None
     match filetype:
@@ -51,8 +58,15 @@ def _parse_file(filetype: str, filename: str):
 
 
 def _parse_wellness(filenames: list[str]):
+    use_stdin = "-" in filenames
+    filenames = [x for x in filenames if x != "-"]
     wellness = {}
+    if use_stdin:
+        sys.stderr.write("Parsing stdin...\n")
+        stdin_content = bytes_into_garmin_stream(sys.stdin.buffer.read())
+        merge_wellness_payloads(wellness, parse_garmin_fit_into_payload_wellness(stdin_content))
     files = len(filenames)
+    sys.stderr.write("Parsing files...\n")
     for i, f in enumerate(filenames):
         msg = f"({i}/{files}) Parsing file {f}: "
         try:
