@@ -19,6 +19,15 @@ def setup_logging(verbosity: int) -> None:
     )
 
 
+def display_progress(msg: str | None = None, curr: int | None = None, tot: int | None = None):
+    if msg is None:
+        msg = ""
+    if curr and tot:
+        msg = f"({curr}/{tot}) {msg}"
+    sys.stderr.write(f"\r\033[K{msg}")
+    sys.stderr.flush()
+
+
 def main():
     parser = argparse.ArgumentParser(description="Tool to manage and visualize garmin device data")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -51,7 +60,6 @@ def main():
     args = parser.parse_args()
 
     # checks on parsed parameters
-    print(args)
     match args.command:
         case "parse":
             if not Path(args.filename).is_file():

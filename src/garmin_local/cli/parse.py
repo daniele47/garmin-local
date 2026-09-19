@@ -51,11 +51,9 @@ def parse_wellness(args):
 def _parse_file(filetype: str, filename: str, into_file: str | None = None):
     if filename == "-":
         _LOG.info("Parsing stdin as %s...", filetype)
-        sys.stderr.flush()
         content = sys.stdin.buffer.read()
     else:
         _LOG.info("Parsing file %s as %s...", filename, filetype)
-        sys.stderr.flush()
         content = Path(filename).read_bytes()
 
     parsed_dict = None
@@ -105,19 +103,17 @@ def _parse_wellness(filenames: list[str], merge_file: str | None = None, into_fi
         merge_wellness_payloads(wellness, parse_garmin_fit_into_payload_wellness(stdin_content))
     files = len(filenames)
     _LOG.info("Parsing files...")
+    from . import display_progress
+
     for i, f in enumerate(filenames, start=1):
-        msg = f"({i}/{files}) Parsing file {f}: "
         try:
             f = Path(f)
             merge_wellness_payloads(wellness, parse_garmin_fit_into_payload_wellness(f))
-            sys.stderr.write(f"\033[K{msg} OK!\r")
-            sys.stderr.flush()
+            display_progress(f"Parsing file {f}: OK!", i, files)
         except EmptyPayloadError as e:
-            sys.stderr.write("\033[K")
-            sys.stderr.flush()
-            _LOG.warning("%s: %s!", msg, e)
-    sys.stderr.write("\033[K")
-    sys.stderr.flush()
+            display_progress()
+            _LOG.warning("Failed to parse file %s: %s", f, e)
+    display_progress()
     if into_file is None:
         json = WellnessPayload.model_validate(wellness).model_dump_json(indent=2)
         print(json)
