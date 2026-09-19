@@ -1,3 +1,4 @@
+import logging
 import sys
 from pathlib import Path
 
@@ -13,6 +14,8 @@ from ..parsers.garmin.sleep import parse_garmin_fit_into_payload_sleep
 from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
 from ..parsers.gpx import parse_gpx_into_gpx_payload
 
+_LOG = logging.getLogger(__name__)
+
 
 def parse_file(args):
     _parse_file(args.type, args.filename, args.file_output)
@@ -26,11 +29,11 @@ def parse_wellness(args):
 
 def _parse_file(filetype: str, filename: str, into_file: str | None = None):
     if filename == "-":
-        sys.stderr.write(f"Parsing stdin as {filetype}...\n")
+        _LOG.info("Parsing stdin as %s...", filetype)
         sys.stderr.flush()
         content = sys.stdin.buffer.read()
     else:
-        sys.stderr.write(f"Parsing file {filename} as {filetype}...\n")
+        _LOG.info("Parsing file %s as %s...", filename, filetype)
         sys.stderr.flush()
         content = Path(filename).read_bytes()
 
@@ -62,7 +65,7 @@ def _parse_file(filetype: str, filename: str, into_file: str | None = None):
         json = parsed_dict.model_dump_json(indent=2)
         print(json)
     else:
-        sys.stderr.write(f"Writing to output file ({into_file}) ...\n")
+        _LOG.info("Writing to output file (%s) ...", into_file)
         json = parsed_dict.model_dump_json()
         Path(into_file).write_text(json)
 
@@ -72,29 +75,32 @@ def _parse_wellness(filenames: list[str], merge_file: str | None = None, into_fi
     filenames = [x for x in filenames if x != "-"]
     wellness = {}
     if merge_file is not None and Path(merge_file).exists():
-        sys.stderr.write(f"Parsing merge file ({merge_file}) ...\n")
+        _LOG.info("Parsing merge file (%s) ...", merge_file)
         model_json = WellnessPayload.model_validate_json(Path(merge_file).read_text())
         merge_wellness_payloads(wellness, model_json.model_dump())
     if use_stdin:
-        sys.stderr.write("Parsing stdin...\n")
+        _LOG.info("Parsing stdin...")
         stdin_content = bytes_into_garmin_stream(sys.stdin.buffer.read())
         merge_wellness_payloads(wellness, parse_garmin_fit_into_payload_wellness(stdin_content))
     files = len(filenames)
-    sys.stderr.write("Parsing files...\n")
-    for i, f in enumerate(filenames):
+    _LOG.info("Parsing files...")
+    for i, f in enumerate(filenames, start=1):
         msg = f"({i}/{files}) Parsing file {f}: "
         try:
             f = Path(f)
             merge_wellness_payloads(wellness, parse_garmin_fit_into_payload_wellness(f))
             sys.stderr.write(f"\033[K{msg} OK!\r")
+            sys.stderr.flush()
         except EmptyPayloadError as e:
-            sys.stderr.write(f"\033[K{msg}: {e}!\n")
+            sys.stderr.write("\033[K")
+            sys.stderr.flush()
+            _LOG.warning("%s: %s!", msg, e)
     sys.stderr.write("\033[K")
     sys.stderr.flush()
     if into_file is None:
         json = WellnessPayload.model_validate(wellness).model_dump_json(indent=2)
         print(json)
     else:
-        sys.stderr.write(f"Writing to output file ({into_file}) ...\n")
+        _LOG.info("Writing to output file (%s) ...", into_file)
         json = WellnessPayload.model_validate(wellness).model_dump_json()
         Path(into_file).write_text(json)
