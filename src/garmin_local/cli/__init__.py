@@ -52,8 +52,9 @@ def main():
 
     # command 'backup-update'
     backup_update_parser = subparsers.add_parser("backup-update", help="Parse a file", aliases=["bu"])
-    backup_update_parser.add_argument("src", help="Path to the source directory", default=None)
-    backup_update_parser.add_argument("dst", help="Path to the destination directory", default=None)
+    backup_update_parser.add_argument("src", help="Path to the source directory")
+    backup_update_parser.add_argument("dst", help="Path to the destination directory")
+    backup_update_parser.add_argument("-p", "--purge-src", help="Purge source directory", action="store_true")
     backup_update_parser.set_defaults(func=backup_update, command="backup_update")
 
     # parse args
