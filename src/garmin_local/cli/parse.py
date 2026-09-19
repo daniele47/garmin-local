@@ -63,6 +63,7 @@ def _parse_file(filetype: str, filename: str, into_file: str | None = None):
         json = parsed_dict.model_dump_json(indent=2)
         print(json)
     else:
+        sys.stderr.write(f"Writing to output file ({into_file}) ...\n")
         json = parsed_dict.model_dump_json()
         Path(into_file).write_text(json)
 
@@ -72,6 +73,7 @@ def _parse_wellness(filenames: list[str], merge_file: str | None = None, into_fi
     filenames = [x for x in filenames if x != "-"]
     wellness = {}
     if merge_file is not None and Path(merge_file).exists():
+        sys.stderr.write(f"Parsing merge file ({merge_file}) ...\n")
         model_json = WellnessPayload.model_validate_json(Path(merge_file).read_text())
         merge_wellness_payloads(wellness, model_json.model_dump())
     if use_stdin:
@@ -94,5 +96,6 @@ def _parse_wellness(filenames: list[str], merge_file: str | None = None, into_fi
         json = WellnessPayload.model_validate(wellness).model_dump_json(indent=2)
         print(json)
     else:
+        sys.stderr.write(f"Writing to output file ({into_file}) ...\n")
         json = WellnessPayload.model_validate(wellness).model_dump_json()
         Path(into_file).write_text(json)
