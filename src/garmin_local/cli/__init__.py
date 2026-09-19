@@ -3,7 +3,7 @@ import logging
 import sys
 from pathlib import Path
 
-from .backup import backup_update
+from .backup import backup_parse, backup_update
 from .parse import parse_file, parse_wellness
 
 _TYPES = ["activity", "hrv", "monitoring", "sleep", "wellness", "course", "gpx"]
@@ -33,29 +33,35 @@ def main():
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     # verbosity
-    parser.add_argument("-v", "--verbose", action="count", default=0)
+    parser.add_argument("-v", "--verbose", action="count", default=0, help="show verbose output")
 
     # command 'parse'
-    parse_parser = subparsers.add_parser("parse", help="Parse a file", aliases=["p"])
-    parse_parser.add_argument("filename", help="Path to the file to parse", default=None)
-    parse_parser.add_argument("-t", "--type", help="Type of file to parse", choices=_TYPES)
-    parse_parser.add_argument("-o", "--file-output", help="Output parsed json to file")
+    parse_parser = subparsers.add_parser("parse", help="parse a file", aliases=["p"])
+    parse_parser.add_argument("filename", help="path to the file to parse", default=None)
+    parse_parser.add_argument("-t", "--type", help="type of file to parse", choices=_TYPES)
+    parse_parser.add_argument("-o", "--file-output", help="output parsed json to file")
     parse_parser.set_defaults(func=parse_file, command="parse")
 
     # command 'parse-wellness'
-    parse_wellness_parser = subparsers.add_parser("parse-wellness", help="Parse wellness data", aliases=["pw"])
-    parse_wellness_parser.add_argument("filenames", help="Path to the wellness files to parse", nargs="+", default=None)
-    parse_wellness_parser.add_argument("-m", "--file-merge", help="Merge json file with loaded files")
-    parse_wellness_parser.add_argument("-o", "--file-output", help="Output parse json to file")
+    parse_wellness_parser = subparsers.add_parser("parse-wellness", help="parse wellness data", aliases=["pw"])
+    parse_wellness_parser.add_argument("filenames", help="path to the wellness files to parse", nargs="+", default=None)
+    parse_wellness_parser.add_argument("-m", "--file-merge", help="merge json file with loaded files")
+    parse_wellness_parser.add_argument("-o", "--file-output", help="output parse json to file")
     parse_wellness_parser.add_argument("-i", "--file-inplace", help="shortcut for -m FILE -o FILE")
     parse_wellness_parser.set_defaults(func=parse_wellness, command="parse_wellness")
 
     # command 'backup-update'
-    backup_update_parser = subparsers.add_parser("backup-update", help="Parse a file", aliases=["bu"])
-    backup_update_parser.add_argument("src", help="Path to the source directory")
-    backup_update_parser.add_argument("dst", help="Path to the destination directory")
-    backup_update_parser.add_argument("-p", "--purge-src", help="Purge source directory", action="store_true")
+    backup_update_parser = subparsers.add_parser("backup-update", help="parse a file", aliases=["bu"])
+    backup_update_parser.add_argument("src", help="path to the source directory")
+    backup_update_parser.add_argument("dst", help="path to the destination directory")
+    backup_update_parser.add_argument("-d", "--delete-src", help="delete source directory", action="store_true")
+    backup_update_parser.add_argument("-p", "--parse", help="parse files in destination directory", action="store_true")
     backup_update_parser.set_defaults(func=backup_update, command="backup_update")
+
+    # command 'backup-parse'
+    backup_parse_parser = subparsers.add_parser("backup-parse", help="parse a file", aliases=["bp"])
+    backup_parse_parser.add_argument("dir", help="path to the backup directory")
+    backup_parse_parser.set_defaults(func=backup_parse, command="backup_parse")
 
     # parse args
     args = parser.parse_args()
@@ -77,6 +83,9 @@ def main():
                     backup_update_parser.error(f"Not a directory: {f}")
             if Path(args.src).resolve() == Path(args.dst).resolve():
                 backup_update_parser.error("Source and Destination directories cannot be the same")
+        case "backup_parse":
+            if not Path(args.dir).is_dir():
+                parse_parser.error(f"Not a dir: {args.dir}")
 
     # enable logging
     setup_logging(args.verbose)
