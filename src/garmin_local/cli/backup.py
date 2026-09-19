@@ -1,4 +1,6 @@
 import logging
+import shutil
+from filecmp import cmp
 from pathlib import Path
 
 _DIRS = ["Activity", "Sleep", "HRVStatus", "Monitor"]
@@ -24,10 +26,19 @@ def _backup_update(src_dir: str, dst_dir: str):
     dst_files = _find_files(dst_dir)
     all_files = sorted(set(src_files) | set(dst_files))
     _LOG.info("Found %s files in total (%s -> %s)", len(all_files), len(src_files), len(dst_files))
-    from . import display_progress
 
     for i, f in enumerate(all_files, start=1):
         src_file = src_dir / f
         dst_file = dst_dir / f
-        display_progress(f"Comparing file {f}...", i, len(all_files))
-    display_progress()
+        match (f in src_files, f in dst_files):
+            case True, True:
+                if not cmp(src_file, dst_file, shallow=False):
+                    _LOG.warning("File is present in both source and destination directory, but differs: %s", f)
+            case True, False:
+                dst_file.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src_file, dst_file)
+                _LOG.debug("Copied file %s into %s", f, dst_dir)
+            case False, True:
+                ...
+            case False, False:
+                _LOG.error("File was removed whilst program was running")
