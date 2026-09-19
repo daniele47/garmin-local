@@ -16,14 +16,14 @@ from ..parsers.gpx import parse_gpx_into_gpx_payload
 
 
 def parse_file(args):
-    _parse_file(args.type, args.filename)
+    _parse_file(args.type, args.filename, args.file_output)
 
 
 def parse_wellness(args):
-    _parse_wellness(args.filenames)
+    _parse_wellness(args.filenames, args.file_output)
 
 
-def _parse_file(filetype: str, filename: str):
+def _parse_file(filetype: str, filename: str, into_file: str | None = None):
     if filename == "-":
         sys.stderr.write(f"Parsing stdin as {filetype}...\n")
         sys.stderr.flush()
@@ -57,10 +57,14 @@ def _parse_file(filetype: str, filename: str):
         case "gpx":
             content = content.decode("utf-8")
             parsed_dict = parse_gpx_into_gpx_payload(content, validate=True)
-    print(parsed_dict.model_dump_json(indent=2))
+    json = parsed_dict.model_dump_json(indent=2)
+    if into_file is None:
+        print(json)
+    else:
+        Path(into_file).write_text(json)
 
 
-def _parse_wellness(filenames: list[str]):
+def _parse_wellness(filenames: list[str], into_file: str | None = None):
     use_stdin = "-" in filenames
     filenames = [x for x in filenames if x != "-"]
     wellness = {}
@@ -80,4 +84,8 @@ def _parse_wellness(filenames: list[str]):
             sys.stderr.write(f"\033[K{msg}: {e}!\n")
     sys.stderr.write("\033[K")
     sys.stderr.flush()
-    print(WellnessPayload.model_validate(wellness).model_dump_json(indent=2))
+    json = WellnessPayload.model_validate(wellness).model_dump_json(indent=2)
+    if into_file is None:
+        print(json)
+    else:
+        Path(into_file).write_text(json)
