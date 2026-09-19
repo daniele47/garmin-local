@@ -14,6 +14,7 @@ This project aims to replace garmin connect for data visualization, using garmin
 - add a `.derive()` method for the ActivityPayload api, which derives EVERYTHING it possible can with the little data it has
 - add serializers for `activity` and `course` API
 - add a method to compute `altitude` from `coordinates`, so gpx files without altitudes can be completed
-- use `argparse` to write the cli parser
 
 NOTE: think if to split code that requires internet for privacy + utility (not always we can have an internet connection)
+
+NOTE: make GUI only visualize data! all else do it via cli and yolo!
