@@ -10,7 +10,7 @@ def main():
     # command 'parse'
     parse_parser = subparsers.add_parser("parse", help="Parse a file")
     parse_parser.add_argument("filename", help="Path to the file to parse", default=None)
-    parse_parser.add_argument("-t", "--type", choices=["activity", "hrv", "monitoring", "sleep", "course", "gpx"], required=True)
+    parse_parser.add_argument("-t", "--type", choices=["activity", "hrv", "monitoring", "sleep", "wellness", "course", "gpx"], required=True)
     parse_parser.add_argument("-o", "--file-output", nargs="?", default=None)
     parse_parser.set_defaults(func=parse_file)
 

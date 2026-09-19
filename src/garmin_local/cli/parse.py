@@ -47,6 +47,9 @@ def _parse_file(filetype: str, filename: str):
         case "sleep":
             content = Stream.from_byte_array(bytearray(content))
             parsed_dict = parse_garmin_fit_into_payload_sleep(content, validate=True)
+        case "wellness":
+            content = Stream.from_byte_array(bytearray(content))
+            parsed_dict = parse_garmin_fit_into_payload_wellness(content, validate=True)
         case "course":
             content = Stream.from_byte_array(bytearray(content))
             raise ValueError("todo: course parser")
