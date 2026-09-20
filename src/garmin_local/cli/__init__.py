@@ -51,7 +51,7 @@ def main():
     parse_wellness_parser.set_defaults(func=parse_wellness, command="parse_wellness")
 
     # command 'backup-update'
-    backup_update_parser = subparsers.add_parser("backup-update", help="parse a file", aliases=["bu"])
+    backup_update_parser = subparsers.add_parser("backup-update", help="update backup directory with new data", aliases=["bu"])
     backup_update_parser.add_argument("src", help="path to the source directory")
     backup_update_parser.add_argument("dst", help="path to the destination directory")
     backup_update_parser.add_argument("-d", "--delete-src", help="delete source directory", action="store_true")
@@ -59,7 +59,7 @@ def main():
     backup_update_parser.set_defaults(func=backup_update, command="backup_update")
 
     # command 'backup-parse'
-    backup_parse_parser = subparsers.add_parser("backup-parse", help="parse a file", aliases=["bp"])
+    backup_parse_parser = subparsers.add_parser("backup-parse", help="parse wellness files inside a directory", aliases=["bp"])
     backup_parse_parser.add_argument("dir", help="path to the backup directory")
     backup_parse_parser.set_defaults(func=backup_parse, command="backup_parse")
 
