@@ -4,7 +4,8 @@ set -euo pipefail
 
 # environment variables
 TARGET_DIR="$(realpath -- "$1")"
-ARCHIVE_NAME="wellness.zip"
+DIRNAME="wellness"
+ARCHIVE_NAME="$DIRNAME.zip"
 TMP_DIR="$(mktemp -d)"
 TMP_FILE="$TMP_DIR/$ARCHIVE_NAME"
 REMOTE_DIR="/my-files"
@@ -32,16 +33,20 @@ fi
 
 # create archive
 (
-    cd -- "$(dirname -- "$TARGET_DIR")" || exit 1
+    echo "- copying directory to standardize the internal structure of the archive..."
+    mkdir -p -- "$TMP_DIR/$DIRNAME"
+    cp -a -- "$TARGET_DIR"/. "$TMP_DIR/$DIRNAME/"
+
+    cd -- "$TMP_DIR"
     echo "- compressing directory..."
-    zip -qr "$TMP_DIR/$ARCHIVE_NAME" "$(basename -- "$TARGET_DIR")"
+    zip -qr "$TMP_FILE" wellness
 )
 
 # handle proton-drive trash
 echo "- listing proton drive trash:"
 proton-drive filesystem list /trash
 echo -n "Do you really want to cleanup trash? [y/n] "
-if read -r answer && [[ "$answer" == "y" ]] ; then
+if read -r answer && [[ "$answer" == "y" ]]; then
     echo "- clearing up proton drive trash to avoid accumulation..."
     proton-drive filesystem empty-trash
 fi
