@@ -10,7 +10,7 @@ _TYPES = ["activity", "hrv", "monitoring", "sleep", "wellness", "course", "gpx"]
 
 
 def setup_logging(verbosity: int) -> None:
-    levels = [logging.WARNING, logging.INFO, logging.DEBUG]
+    levels = [logging.INFO, logging.DEBUG]
     logging.basicConfig(
         level=levels[min(verbosity, len(levels) - 1)],
         format="%(asctime)s | %(levelname)-8s | %(message)s",
