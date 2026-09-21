@@ -37,6 +37,9 @@ fi
     mkdir -p -- "$TMP_DIR/$DIRNAME"
     cp -a -- "$TARGET_DIR"/. "$TMP_DIR/$DIRNAME/"
 
+    echo "- removing .git directory from directory..."
+    rm -rf "$TMP_DIR/$DIRNAME/.git"
+
     cd -- "$TMP_DIR"
     echo "- compressing directory..."
     zip -qr "$TMP_FILE" wellness
