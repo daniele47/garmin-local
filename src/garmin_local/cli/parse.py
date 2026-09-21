@@ -31,8 +31,6 @@ def parse_file(args):
                         filetype = "sleep"
                     case FitTypes.HRV:
                         filetype = "hrv"
-                    case FitTypes.COURSE:
-                        filetype = "course"
             case ".gpx":
                 filetype = "gpx"
         if filetype is None:

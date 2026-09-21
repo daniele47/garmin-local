@@ -10,10 +10,10 @@ This project aims to replace garmin connect for data visualization, using garmin
 ### TODO
 
 - [MISSING] distance parsing in `monitoring`
-- [FIX] step parsing might be kinda wrong
+- [FIX] monitoring parsing maybe should parse also the last activity messages?
 - add a `.derive()` method for the ActivityPayload api, which derives EVERYTHING it possible can with the little data it has
-- add serializers for `activity` and `course` API
-- add a method to compute `altitude` from `coordinates`, so gpx files without altitudes can be completed
+    - call the `.derive()` method in the activity or wellness validator itself? (so activity are always full of data?) idk
+- add serializers for `activity` API
 - cleanup `cli` methods, as they are currently kinda meh
 
 NOTE: think if to split code that requires internet for privacy + utility (not always we can have an internet connection)

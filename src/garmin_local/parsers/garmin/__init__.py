@@ -11,7 +11,6 @@ class FitTypes(Enum):
     MONITORING = auto()
     SLEEP = auto()
     HRV = auto()
-    COURSE = auto()
 
 
 def bytes_into_garmin_stream(byte_stream: bytes) -> Stream:
@@ -44,7 +43,5 @@ def parse_garmin_fit_into_type(fit_input: FitInput) -> FitTypes:
             return FitTypes.SLEEP
         case 68:  # /HRVStatus
             return FitTypes.HRV
-        case "course":  # /Courses
-            return FitTypes.COURSE
         case fit_type:
             raise ValueError(f"unsupported fit type: {fit_type}")
