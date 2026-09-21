@@ -13,43 +13,18 @@ _METADATA_FILE = "metadata.json"
 
 
 def backup_update(args):
-    _backup_update(args.src, args.dst, args.delete_src)
+    _backup_update(Path(args.src), Path(args.dst), args.delete_src)
     if args.parse:
         _backup_parse(args.dst)
 
 
 def backup_parse(args):
-    _backup_parse(args.dir)
+    _backup_parse(Path(args.dir))
 
 
-def _backup_parse(src_dir: str):
-    src_dir_path = Path(src_dir)
-    metadata_file = src_dir_path / _METADATA_FILE
-    wellness_file = src_dir_path / _WELLNESS_FILE
-    parsed_files = []
-
-    # load metadata file
-    if metadata_file.exists():
-        try:
-            parsed_files = json.loads(metadata_file.read_text())["parsed_files"]
-            _LOG.info(f"Loading already parsed files from {metadata_file}")
-        except Exception:
-            _LOG.warning(f"Skipping invalid metadata file: {metadata_file}")
-
-    # load into wellness json file
-    found_files = [str(i) for i in _find_files(src_dir)]
-    files = [str(src_dir_path / Path(i)) for i in sorted(set(found_files) - set(parsed_files))]
-    _parse_wellness(files, merge_file=str(wellness_file), into_file=str(wellness_file))
-
-    # overwrite metadata file
-    parsed_files = [str(i) for i in sorted(found_files)]
-    metadata_file.write_text(json.dumps({"parsed_files": parsed_files}))
-    _LOG.info(f"Overwriting metadata file ({metadata_file}) with {len(parsed_files)} parsed files ({len(files)} are new)")
-
-
-def _find_files(base_dir: str, dirs=_DIRS):
+def _find_files(base_dir: Path) -> list[Path]:
     files = []
-    for directory in dirs:
+    for directory in _DIRS:
         path = Path(base_dir) / directory
         if not path.is_dir():
             continue
@@ -57,7 +32,31 @@ def _find_files(base_dir: str, dirs=_DIRS):
     return files
 
 
-def _backup_update(src_dir: str, dst_dir: str, delete_src_dir: bool):
+def _backup_parse(src_dir: Path):
+    metadata_file = src_dir / _METADATA_FILE
+    wellness_file = src_dir / _WELLNESS_FILE
+    parsed_files = []
+
+    # load metadata file
+    if metadata_file.exists():
+        try:
+            parsed_files = [Path(i) for i in json.loads(metadata_file.read_text())["parsed_files"]]
+            _LOG.info(f"Loading already parsed files from {metadata_file}")
+        except Exception:  # noqa
+            _LOG.warning(f"Skipping invalid metadata file: {metadata_file}")
+
+    # load into wellness json file
+    found_files = [i for i in _find_files(src_dir)]
+    files = [src_dir / i for i in sorted(set(found_files) - set(parsed_files))]
+    _parse_wellness(files, merge_file=wellness_file, into_file=wellness_file)
+
+    # overwrite metadata file
+    parsed_files = [str(i) for i in sorted(found_files)]
+    metadata_file.write_text(json.dumps({"parsed_files": parsed_files}))
+    _LOG.info(f"Overwriting metadata file ({metadata_file}) with {len(parsed_files)} parsed files ({len(files)} are new)")
+
+
+def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool):
     src_files = _find_files(src_dir)
     dst_files = _find_files(dst_dir)
     all_files = sorted(set(src_files) | set(dst_files))

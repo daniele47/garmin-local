@@ -36,18 +36,25 @@ def parse_file(args):
         if filetype is None:
             raise ValueError(f"Could not detect filetype for file {filename}")
         _LOG.info(f"Detected filetype: {filetype}")
-    _parse_file(filetype, filename, args.file_output)
+    fo = args.file_output
+    if fo is not None:
+        fo = Path(fo)
+    _parse_file(filetype, Path(filename), fo)
 
 
 def parse_wellness(args):
     fm = args.file_merge or args.file_inplace
     fo = args.file_output or args.file_inplace
-    _parse_wellness(args.filenames, fm, fo)
+    if fm is not None:
+        fm = Path(fm)
+    if fo is not None:
+        fo = Path(fo)
+    _parse_wellness([Path(i) for i in args.filenames], fm, fo)
 
 
-def _parse_file(filetype: str, filename: str, into_file: str | None = None):
+def _parse_file(filetype: str, filename: Path, into_file: Path | None = None):
     _LOG.info("Parsing file %s as %s...", filename, filetype)
-    content = Path(filename).read_bytes()
+    content = filename.read_bytes()
 
     parsed_dict = None
     match filetype:
@@ -79,14 +86,14 @@ def _parse_file(filetype: str, filename: str, into_file: str | None = None):
     else:
         _LOG.info("Writing to output file (%s) ...", into_file)
         json = parsed_dict.model_dump_json()
-        Path(into_file).write_text(json)
+        into_file.write_text(json)
 
 
-def _parse_wellness(filenames: list[str], merge_file: str | None = None, into_file: str | None = None):
+def _parse_wellness(filenames: list[Path], merge_file: Path | None = None, into_file: Path | None = None):
     wellness = {}
-    if merge_file is not None and Path(merge_file).exists():
+    if merge_file is not None and merge_file.exists():
         _LOG.info("Parsing merge file (%s) ...", merge_file)
-        model_json = WellnessPayload.model_validate_json(Path(merge_file).read_text())
+        model_json = WellnessPayload.model_validate_json(merge_file.read_text())
         merge_wellness_payloads(wellness, model_json.model_dump())
     files = len(filenames)
     _LOG.info("Parsing files...")
@@ -107,4 +114,4 @@ def _parse_wellness(filenames: list[str], merge_file: str | None = None, into_fi
     else:
         _LOG.info("Writing to output file (%s) ...", into_file)
         json = WellnessPayload.model_validate(wellness).model_dump_json()
-        Path(into_file).write_text(json)
+        into_file.write_text(json)
