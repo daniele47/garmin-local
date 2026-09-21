@@ -33,8 +33,8 @@ def _find_files(base_dir: Path) -> list[Path]:
 
 
 def _backup_parse(src_dir: Path):
-    metadata_file = src_dir / _METADATA_FILE
-    wellness_file = src_dir / _WELLNESS_FILE
+    metadata_file = src_dir / Path(_METADATA_FILE)
+    wellness_file = src_dir / Path(_WELLNESS_FILE)
     parsed_files = []
 
     # load metadata file
