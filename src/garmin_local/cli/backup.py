@@ -14,7 +14,7 @@ _METADATA_FILE = "metadata.json"
 
 def backup_update(args):
     _backup_update(Path(args.src), Path(args.dst), args.delete_src)
-    if args.parse:
+    if args.parse or input(f"Do you want to parse '{args.dst}' into wellness json file? [y/n] ") == "y":
         _backup_parse(args.dst)
 
 
@@ -78,8 +78,6 @@ def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool):
             case False, False:
                 _LOG.error("File was removed whilst program was running")
 
-    if delete_src_dir:
-        answer = input(f"Are you sure you want to delete '{src_dir}'? [y/n] ")
-        if answer == "y":
-            shutil.rmtree(src_dir)
-            _LOG.info("Purged Source directory (%s)!", src_dir)
+    if delete_src_dir or input(f"Do you want to delete '{src_dir}'? [y/n] ") == "y":
+        shutil.rmtree(src_dir)
+        _LOG.info("Purged Source directory (%s)!", src_dir)
