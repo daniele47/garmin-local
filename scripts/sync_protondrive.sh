@@ -29,6 +29,11 @@ required_deps proton-drive
 if [[ ! -d "$TARGET_DIR" ]]; then
     echo "Not a directory: $1"
     exit 1
+else
+    echo -n "Do you really want to compress and sync directory '$TARGET_DIR'? [y/n] "
+    if ! read -r answer || [[ "$answer" != "y" ]]; then
+        exit
+    fi
 fi
 
 # create archive
