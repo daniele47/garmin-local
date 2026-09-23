@@ -58,7 +58,7 @@ class Segment(BaseModel):
 
 
 class Session(Segment):
-    sport: Sport | None = None
+    sport: Sport
     total_anaerobic_training_effect: TrainingScore | None = None
     total_aerobic_training_effect: TrainingScore | None = None
 

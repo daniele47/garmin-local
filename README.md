@@ -12,6 +12,7 @@ This project aims to replace garmin connect for data visualization, using garmin
 - [MISSING] distance parsing in `monitoring`
 - [FIX] monitoring parsing maybe should parse also the last activity messages?
 - add a `.derive()` method for the ActivityPayload api, which derives EVERYTHING it possible can with the little data it has
+- [FIX] fix tests, and remove `gpx -> activity` conversion (or make it require to specify a sport for it)
 
 CLI vs GUI:
 - make GUI only visualize data, and only GUI has access to internet
