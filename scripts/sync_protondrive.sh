@@ -24,7 +24,7 @@ function required_deps() {
 }
 
 # assert required dependencies
-required_deps proton-drive zip unzip
+required_deps proton-drive zip unzip git
 
 if [[ ! -d "$TARGET_DIR" ]]; then
     echo -n "Directory missing. Do you want to download into '$TARGET_DIR'? [y/n] "
@@ -40,6 +40,12 @@ if [[ ! -d "$TARGET_DIR" ]]; then
 
         echo "- moving unpacked directory into '$TARGET_DIR'..."
         mv "$TMP_DIR/$DIRNAME" "$TARGET_DIR"
+
+        echo "- creating and initializing git repository in '$TARGET_DIR'..."
+        cd "$TARGET_DIR"
+        git init
+        git add .
+        git commit -q -m init
     )
     exit
 else
