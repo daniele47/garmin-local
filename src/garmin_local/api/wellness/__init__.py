@@ -26,7 +26,17 @@ class WellnessPayload(BaseModel):
                 return ("hrv", tuple(item.values.items()))
             return item
 
-        dedup = [list(group)[-1] for _, group in groupby(ordered, key=_dedup_key)]
+        def _pick(group):
+            items = list(group)
+            if not isinstance(items[0], HrvPayload):
+                return items[-1]
+            statuses = {item.status for item in items if item.status is not None and item.status != "none"}
+            if len(statuses) > 1:
+                raise ValueError(f"conflicting hrv statuses: {statuses}")
+            status = next(iter(statuses), "none")
+            return items[-1].model_copy(update={"status": status})
+
+        dedup = [_pick(group) for _, group in groupby(ordered, key=_dedup_key)]
 
         # check no overlaps
         for prev, curr in pairwise(dedup):
