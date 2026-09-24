@@ -10,7 +10,7 @@ OxygenSaturationValue = Annotated[int, Field(gt=0, le=100)]
 RespirationRate = Annotated[float, Field(gt=0, le=100)]
 
 # Literals
-HrvStatus = Literal["none"]
+HrvStatus = Literal["none", "balanced"]
 SleepLevel = Literal["deep", "light", "rem", "awake"]
 Sport = Literal["walking", "running", "cycling", "floor_climbing"]
 SplitKind = Literal["run", "walk", "idle"]
