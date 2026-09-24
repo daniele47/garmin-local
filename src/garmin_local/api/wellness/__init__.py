@@ -20,8 +20,13 @@ class WellnessPayload(BaseModel):
         # sort elements
         ordered = sorted(v, key=lambda item: item.time_range().start)
 
-        # remove consecutive duplicates
-        dedup = [next(group) for _, group in groupby(ordered)]
+        # remove consecutive duplicates (leave only last of equal elements)
+        def _dedup_key(item):
+            if isinstance(item, HrvPayload):
+                return ("hrv", tuple(item.values.items()))
+            return item
+
+        dedup = [list(group)[-1] for _, group in groupby(ordered, key=_dedup_key)]
 
         # check no overlaps
         for prev, curr in pairwise(dedup):
