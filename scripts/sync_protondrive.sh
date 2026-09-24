@@ -24,11 +24,24 @@ function required_deps() {
 }
 
 # assert required dependencies
-required_deps proton-drive
+required_deps proton-drive zip unzip
 
 if [[ ! -d "$TARGET_DIR" ]]; then
-    echo "Not a directory: $1"
-    exit 1
+    echo -n "Directory missing. Do you want to download into '$TARGET_DIR'? [y/n] "
+    if ! read -r answer || [[ "$answer" != "y" ]]; then
+        exit
+    fi
+    echo "- downloading archive..."
+    proton-drive filesystem download "$REMOTE_PATH" "$TMP_DIR"
+    (
+        echo "- uncompressing downloaded archive..."
+        cd -- "$TMP_DIR"
+        unzip -q "$ARCHIVE_NAME"
+
+        echo "- moving unpacked directory into '$TARGET_DIR'..."
+        mv "$TMP_DIR/$DIRNAME" "$TARGET_DIR"
+    )
+    exit
 else
     echo -n "Do you really want to compress and sync directory '$TARGET_DIR'? [y/n] "
     if ! read -r answer || [[ "$answer" != "y" ]]; then
