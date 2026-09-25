@@ -42,9 +42,10 @@ def parse_garmin_fit_into_payload_monitoring(fit_input: FitInput | list[FitInput
     spo2_dict = monitoring_dict["oxygen_saturation"]
     mesgs = fit_input.get("spo2_data_mesgs") or []
     for msg in mesgs:
-        spo2 = msg["reading_spo2"]
+        spo2 = msg.get("reading_spo2")
         timestamp = msg["timestamp"]
-        insert_with_crash_on_conflict(spo2_dict, timestamp, spo2)
+        if spo2 is not None:
+            insert_with_crash_on_conflict(spo2_dict, timestamp, spo2)
 
     # stress level and body battery
     stress_dict = monitoring_dict["stress_level"]
