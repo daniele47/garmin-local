@@ -4,7 +4,8 @@
             "time_range": {
                 "start": "2026-09-16T10:00:00Z",
                 "end": "2026-09-16t10:00:20z"
-            }
+            },
+            "sport": "running"
         }
     ],
     "points": {

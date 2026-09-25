@@ -22,5 +22,5 @@ def test_conversion_activity_into_gpx():
 
 def test_conversion_gpx_into_activity():
     gpx, activity = load_api()
-    activity_from_gpx = convert_gpx_into_activity(gpx)
+    activity_from_gpx = convert_gpx_into_activity(gpx, "running")
     assert activity == activity_from_gpx
