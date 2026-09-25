@@ -86,7 +86,10 @@ def parse_garmin_fit_into_payload_monitoring(fit_input: FitInput | list[FitInput
     cum_calories = {}
     prev_steps = 0
     prev_calories = 0
+    in_daily_cum_msg = True
     for msg in mesgs:
+        if in_daily_cum_msg and "duration_min" not in msg:
+            in_daily_cum_msg = False
         time_buffer = msg.get("timestamp")
         time_16 = msg.get("timestamp_16")
         assert time_buffer is None or time_16 is None
@@ -142,7 +145,13 @@ def parse_garmin_fit_into_payload_monitoring(fit_input: FitInput | list[FitInput
             delta_calories = tot_calories - prev_calories
             prev_steps = tot_steps
             prev_calories = tot_calories
-            if "duration_min" not in msg:
+            if "duration_min" in msg:
+                if not in_daily_cum_msg:
+                    if delta_steps:
+                        steps_dict[time] = steps_dict.get(time, 0) + delta_steps
+                    if delta_calories:
+                        calories_dict[time] = calories_dict.get(time, 0) + delta_calories
+            else:
                 if delta_steps:
                     insert_with_crash_on_conflict(steps_dict, time, delta_steps)
                 if delta_calories:
