@@ -253,6 +253,15 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
         if lap_index < len(result["laps"]):
             result["laps"][lap_index]["total_moving_time"] += moving_seconds
         previous_timestamp = timestamp
+    # moving speeds
+    for session in result["sessions"]:
+        distance = session.get("total_distance")
+        if distance:
+            session["avg_moving_speed"] = distance / session["total_moving_time"] 
+    for lap in result["laps"]:
+        distance = lap.get("total_distance")
+        if distance:
+            lap["avg_moving_speed"] = distance / lap["total_moving_time"]
 
     if validate:
         return ActivityPayload.model_validate(result)
