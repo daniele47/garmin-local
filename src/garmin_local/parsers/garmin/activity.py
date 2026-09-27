@@ -112,6 +112,11 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
         splits.append({"time_range": time_range, "kind": kind_map[msg["split_type"]]})
     result["splits"] = splits
 
+    split_stats = {}
+    for msg in fit_input.get("split_summary_mesgs") or []:
+        split_stats[kind_map[msg["split_type"]]] = msg["total_timer_time"]
+    result["splits_stats"] = split_stats
+
     # parse time in zones
     for msg in fit_input.get("time_in_zone_mesgs") or []:
         time_in_zone_heart_rate = []

@@ -98,6 +98,7 @@ class ActivityPayload(BaseModel):
     sessions: list[Session] = Field(min_length=1)
     laps: list[Lap] = []
     splits: list[Split] = []
+    splits_stats: dict[SplitKind, Seconds] = {}
     pauses: list[Pause] = []
     points: SortedDict[datetime, TrackPoint] = SortedDict()
 
