@@ -56,11 +56,13 @@ def main():
     backup_update_parser.add_argument("dst", help="path to the destination directory")
     backup_update_parser.add_argument("-d", "--delete-src", help="delete source directory", action="store_true")
     backup_update_parser.add_argument("-p", "--parse", help="parse files in destination directory", action="store_true")
+    backup_update_parser.add_argument("-a", "--all", help="parse all files, ignoring metadata and wellness json", action="store_true")
     backup_update_parser.set_defaults(func=backup_update, command="backup_update")
 
     # command 'backup-parse'
     backup_parse_parser = subparsers.add_parser("backup-parse", help="parse wellness files inside a directory", aliases=["bp"])
     backup_parse_parser.add_argument("dir", help="path to the backup directory")
+    backup_parse_parser.add_argument("-a", "--all", help="parse all files, ignoring metadata and wellness json", action="store_true")
     backup_parse_parser.set_defaults(func=backup_parse, command="backup_parse")
 
     # parse args

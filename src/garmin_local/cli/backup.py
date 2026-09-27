@@ -15,11 +15,11 @@ _METADATA_FILE = "metadata.json"
 def backup_update(args):
     _backup_update(Path(args.src), Path(args.dst), args.delete_src)
     if args.parse or input(f"Do you want to parse '{args.dst}' into wellness json file? [y/n] ") == "y":
-        _backup_parse(args.dst)
+        _backup_parse(Path(args.dst), args.all)
 
 
 def backup_parse(args):
-    _backup_parse(Path(args.dir))
+    _backup_parse(Path(args.dir), args.all)
 
 
 def _find_files(base_dir: Path) -> list[Path]:
@@ -32,13 +32,13 @@ def _find_files(base_dir: Path) -> list[Path]:
     return files
 
 
-def _backup_parse(src_dir: Path):
+def _backup_parse(src_dir: Path, parse_all: bool):
     metadata_file = src_dir / Path(_METADATA_FILE)
     wellness_file = src_dir / Path(_WELLNESS_FILE)
     parsed_files = []
 
     # load metadata file
-    if metadata_file.exists():
+    if not parse_all and metadata_file.exists():
         try:
             parsed_files = [Path(i) for i in json.loads(metadata_file.read_text())["parsed_files"]]
             _LOG.info(f"Loading already parsed files from {metadata_file}")
@@ -48,7 +48,10 @@ def _backup_parse(src_dir: Path):
     # load into wellness json file
     found_files = [i for i in _find_files(src_dir)]
     files = [src_dir / i for i in sorted(set(found_files) - set(parsed_files))]
-    _parse_wellness(files, merge_file=wellness_file, into_file=wellness_file)
+    if parse_all:
+        _parse_wellness(files, into_file=wellness_file)
+    else:
+        _parse_wellness(files, merge_file=wellness_file, into_file=wellness_file)
 
     # overwrite metadata file
     parsed_files = [str(i) for i in sorted(found_files)]
