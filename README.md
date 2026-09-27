@@ -9,8 +9,8 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ### TODO
 
-- add a `.derive()` method for the ActivityPayload api, which derives EVERYTHING it possible can with the little data it has
 - add `Course` and `Location` parsers, and eventually try to write a serializer bypassing garmin fit sdk, and directly writing the binary for the `Location` fit file
+- derive more stats and info in `gpx` -> `activity` converter
 
 CLI vs GUI:
 - make GUI only visualize data, and only GUI has access to internet
