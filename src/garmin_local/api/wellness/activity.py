@@ -144,20 +144,23 @@ class ActivityPayload(BaseModel):
 
 @validate_call(validate_return=True)
 def derive_missing(activity: ActivityPayload) -> ActivityPayload:
+    
+    # derive on points
     points = activity.points
-
     for (prev_timestamp, prev), (timestamp, curr) in pairwise(points.items()):
-        # Distance
+        # distance
         if curr.distance is None:
             if None in (prev.latitude, prev.longitude, curr.latitude, curr.longitude):
                 continue
             curr.distance = compute_coords_distance(prev.latitude, prev.longitude, curr.latitude, curr.longitude)
-
-        # Speed
+        # speed
         if curr.speed is None and curr.distance is not None:
             elapsed = (timestamp - prev_timestamp).total_seconds()
             assert elapsed >= 0
             if elapsed > 0:
                 curr.speed = curr.distance / elapsed
+
+    # derive on segments
+    # TODO
 
     return activity
