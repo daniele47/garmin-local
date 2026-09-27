@@ -1,69 +1,73 @@
 {
-  "sessions": [
-    {
-      "time_range": {
-        "start": "2026-09-08T01:15:52Z",
-        "end": "2026-09-08T01:25:52Z"
-      },
-      "total_timer_time": 600.0,
-      "total_distance": 2000.0,
-      "avg_heart_rate": 140,
-      "max_heart_rate": 160,
-      "total_calories": 150,
-      "time_in_zone_heart_rate": [],
-      "time_in_zone_power": [],
-      "min_altitude": 100,
-      "max_altitude": 104,
-      "sport": "running"
+    "sessions": [
+        {
+            "time_range": {
+                "start": "2026-09-08T01:15:52Z",
+                "end": "2026-09-08T01:25:52Z"
+            },
+            "total_timer_time": 600.0,
+            "total_distance": 2000.0,
+            "total_moving_time": 40.0,
+            "avg_moving_speed": 50.0,
+            "avg_heart_rate": 140,
+            "max_heart_rate": 160,
+            "total_calories": 150,
+            "time_in_zone_heart_rate": [],
+            "time_in_zone_power": [],
+            "min_altitude": 100,
+            "max_altitude": 104,
+            "sport": "running"
+        }
+    ],
+    "laps": [
+        {
+            "time_range": {
+                "start": "2026-09-08T01:15:52Z",
+                "end": "2026-09-08T01:25:52Z"
+            },
+            "total_timer_time": 600.0,
+            "total_distance": 2000.0,
+            "total_moving_time": 40.0,
+            "avg_moving_speed": 50.0,
+            "avg_heart_rate": 140,
+            "max_heart_rate": 160,
+            "total_calories": 150,
+            "time_in_zone_heart_rate": [],
+            "time_in_zone_power": []
+        }
+    ],
+    "splits": [],
+    "pauses": [],
+    "points": {
+        "2026-09-08T01:15:52Z": {
+            "distance": 0.0,
+            "altitude": 100.0,
+            "speed": 2.0,
+            "heart_rate": 140
+        },
+        "2026-09-08T01:16:02Z": {
+            "distance": 200.0,
+            "altitude": 101.0,
+            "speed": 2.1,
+            "heart_rate": 141
+        },
+        "2026-09-08T01:16:12Z": {
+            "distance": 200.0,
+            "altitude": 102.0,
+            "speed": 2.2,
+            "heart_rate": 142
+        },
+        "2026-09-08T01:16:22Z": {
+            "distance": 200.0,
+            "altitude": 103.0,
+            "speed": 2.3,
+            "heart_rate": 143
+        },
+        "2026-09-08T01:16:32Z": {
+            "distance": 200.0,
+            "altitude": 104.0,
+            "speed": 2.4,
+            "heart_rate": 144
+        }
     }
-  ],
-  "laps": [
-    {
-      "time_range": {
-        "start": "2026-09-08T01:15:52Z",
-        "end": "2026-09-08T01:25:52Z"
-      },
-      "total_timer_time": 600.0,
-      "total_distance": 2000.0,
-      "avg_heart_rate": 140,
-      "max_heart_rate": 160,
-      "total_calories": 150,
-      "time_in_zone_heart_rate": [],
-      "time_in_zone_power": []
-    }
-  ],
-  "splits": [],
-  "pauses": [],
-  "points": {
-    "2026-09-08T01:15:52Z": {
-      "distance": 0.0,
-      "altitude": 100.0,
-      "speed": 2.0,
-      "heart_rate": 140
-    },
-    "2026-09-08T01:16:02Z": {
-      "distance": 200.0,
-      "altitude": 101.0,
-      "speed": 2.1,
-      "heart_rate": 141
-    },
-    "2026-09-08T01:16:12Z": {
-      "distance": 200.0,
-      "altitude": 102.0,
-      "speed": 2.2,
-      "heart_rate": 142
-    },
-    "2026-09-08T01:16:22Z": {
-      "distance": 200.0,
-      "altitude": 103.0,
-      "speed": 2.3,
-      "heart_rate": 143
-    },
-    "2026-09-08T01:16:32Z": {
-      "distance": 200.0,
-      "altitude": 104.0,
-      "speed": 2.4,
-      "heart_rate": 144
-    }
-  }
 }
