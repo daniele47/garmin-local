@@ -1,5 +1,6 @@
 from datetime import timedelta
 from math import ceil
+import logging
 
 from pydantic import ConfigDict, validate_call
 
@@ -8,6 +9,8 @@ from ...errors import EmptyPayloadError
 from ...utils.convert import semicircles_to_degrees
 from ...utils.ops import insert_with_crash_on_conflict
 from . import FitInput, parse_garmin_fit_into_raw_dict
+
+_LOG = logging.getLogger(__name__)
 
 
 def _clean_split_dicts(split_dict: dict | list[dict], is_session: bool) -> dict | list[dict]:
@@ -140,6 +143,13 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
 
     if not result.get("sessions"):
         raise EmptyPayloadError("No sessions specified for garmin activity fit file!")
+
+    # COMPUTATIONS AND CLEANUPS #
+    end_sessions = result["sessions"][-1]["time_range"]["end"]
+    end_laps = result["laps"][-1]["time_range"]["end"]
+    if end_laps > end_sessions and end_laps - end_sessions <= timedelta(seconds=1):
+        _LOG.warning("Last session (%s) alligned to last lap (%s)", end_sessions, end_laps)
+        result["sessions"][-1]["time_range"]["end"] = end_laps
 
     if validate:
         return ActivityPayload.model_validate(result)
