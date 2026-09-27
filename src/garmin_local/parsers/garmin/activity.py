@@ -158,34 +158,6 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
         _LOG.warning("Last session (%s) alligned to last lap (%s)", end_sessions, end_laps)
         result["sessions"][-1]["time_range"]["end"] = end_laps
 
-    # DERIVE MISSING FIELDS #
-
-    # min/max altitude for sessions
-    sessions = result["sessions"]
-    session_index = 0
-
-    for point in result["points"].values():
-        altitude = point.get("altitude")
-        timestamp = point["timestamp"]
-        # get nth session
-        if altitude is None:
-            continue
-        while session_index < len(sessions) and timestamp > sessions[session_index]["time_range"]["end"]:
-            session_index += 1
-        if session_index >= len(sessions):
-            break
-        session = sessions[session_index]
-        time_range = session["time_range"]
-
-        # compute min/max altitude for current point
-        assert time_range["start"] <= timestamp <= time_range["end"]
-        current_min = session.get("min_altitude")
-        current_max = session.get("max_altitude")
-        if current_min is None or altitude < current_min:
-            session["min_altitude"] = altitude
-        if current_max is None or altitude > current_max:
-            session["max_altitude"] = altitude
-
     # moving time for sessions and laps
     for session in result["sessions"]:
         session["total_moving_time"] = 0.0
