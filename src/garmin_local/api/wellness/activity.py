@@ -142,9 +142,14 @@ class ActivityPayload(BaseModel):
         )
 
 
+def derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], pauses: list[Pause]):
+    # TODO
+    pass
+
+
 @validate_call(validate_return=True)
 def derive_missing(activity: ActivityPayload) -> ActivityPayload:
-    
+
     # derive on points
     points = activity.points
     for (prev_timestamp, prev), (timestamp, curr) in pairwise(points.items()):
@@ -161,6 +166,9 @@ def derive_missing(activity: ActivityPayload) -> ActivityPayload:
                 curr.speed = curr.distance / elapsed
 
     # derive on segments
-    # TODO
+    for session in activity.sessions:
+        derive_segment(session, activity.points, activity.pauses)
+    for lap in activity.laps:
+        derive_segment(lap, activity.points, activity.pauses)
 
     return activity
