@@ -1,7 +1,7 @@
 from datetime import datetime
 from itertools import pairwise
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from sortedcontainers_pydantic import SortedDict
 
 from ..shared.time_range import TimeRange
@@ -109,6 +109,29 @@ class ActivityPayload(BaseModel):
                 raise ValueError(f"Overlap between item {i}({prev.time_range.end}) and {i + 1}({curr.time_range.start})")
 
         return v
+
+    @model_validator(mode="after")
+    def _check_items_fit_activity_time_range(self):
+        activity_range = self.time_range()
+
+        for name, items in (
+            ("split", self.splits),
+            ("pause", self.pauses),
+            ("laps", self.laps),
+        ):
+            for i, item in enumerate(items):
+                if item.time_range.start < activity_range.start or item.time_range.end > activity_range.end:
+                    raise ValueError(
+                        f"{name} {i} ({item.time_range.start} - {item.time_range.end}) "
+                        f"does not fit within activity time range "
+                        f"({activity_range.start} - {activity_range.end})"
+                    )
+
+        for timestamp in self.points:
+            if timestamp < activity_range.start or timestamp > activity_range.end:
+                raise ValueError(f"Point at {timestamp} does not fit within activity time range ({activity_range.start} - {activity_range.end})")
+
+        return self
 
     def time_range(self) -> TimeRange:
         return TimeRange(

@@ -1,4 +1,5 @@
 from datetime import timedelta
+from math import ceil
 
 from pydantic import ConfigDict, validate_call
 
@@ -9,12 +10,14 @@ from ...utils.ops import insert_with_crash_on_conflict
 from . import FitInput, parse_garmin_fit_into_raw_dict
 
 
-def _clean_split_dicts(split_dict: dict | list[dict]) -> dict | list[dict]:
+def _clean_split_dicts(split_dict: dict | list[dict], is_session: bool) -> dict | list[dict]:
     if isinstance(split_dict, list):
-        return [_clean_split_dicts(i) for i in split_dict]
+        return [_clean_split_dicts(i, is_session) for i in split_dict]
     # time
     start_time = split_dict["start_time"]
     end_time = start_time + timedelta(seconds=int(split_dict["total_elapsed_time"]))
+    if is_session:
+        end_time = start_time + timedelta(seconds=ceil(split_dict["total_elapsed_time"]))
     split_dict["time_range"] = {"start": start_time, "end": end_time}
 
     # speed
@@ -52,9 +55,9 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
     sessions = fit_input.get("session_mesgs")
     laps = fit_input.get("lap_mesgs")
     if sessions:
-        result["sessions"] = _clean_split_dicts(sessions)
+        result["sessions"] = _clean_split_dicts(sessions, True)
     if laps:
-        result["laps"] = _clean_split_dicts(laps)
+        result["laps"] = _clean_split_dicts(laps, False)
 
     # parse records
     prev_distance = 0.0
