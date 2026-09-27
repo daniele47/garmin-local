@@ -199,6 +199,7 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
 
         interval_start = previous_timestamp
         interval_end = timestamp
+
         # Advance to the session and lap containing this interval.
         while session_index < len(result["sessions"]) and interval_start >= result["sessions"][session_index]["time_range"]["end"]:
             session_index += 1
@@ -211,56 +212,57 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
         if point.get("speed") is None or point["speed"] <= 0:
             previous_timestamp = timestamp
             continue
+        # Advance pause index independently of session/lap.
+        while pause_index < len(result["pauses"]) and result["pauses"][pause_index]["time_range"]["end"] <= interval_start:
+            pause_index += 1
 
-        # Restrict the interval to the current session/lap.
+        # Compute session moving time independently.
         if session_index < len(result["sessions"]):
             session_range = result["sessions"][session_index]["time_range"]
+
             session_start = max(interval_start, session_range["start"])
             session_end = min(interval_end, session_range["end"])
-        else:
-            session_start = session_end = interval_start
+
+            if session_start < session_end:
+                moving_duration = session_end - session_start
+                check_pause_index = pause_index
+                while check_pause_index < len(result["pauses"]) and result["pauses"][check_pause_index]["time_range"]["start"] < session_end:
+                    pause_range = result["pauses"][check_pause_index]["time_range"]
+                    overlap_start = max(session_start, pause_range["start"])
+                    overlap_end = min(session_end, pause_range["end"])
+                    if overlap_start < overlap_end:
+                        moving_duration -= overlap_end - overlap_start
+                    check_pause_index += 1
+                result["sessions"][session_index]["total_moving_time"] += max(0.0, moving_duration.total_seconds())
+
+        # Compute lap moving time independently.
         if lap_index < len(result["laps"]):
             lap_range = result["laps"][lap_index]["time_range"]
             lap_start = max(interval_start, lap_range["start"])
             lap_end = min(interval_end, lap_range["end"])
-        else:
-            lap_start = lap_end = interval_start
+            if lap_start < lap_end:
+                moving_duration = lap_end - lap_start
+                check_pause_index = pause_index
+                while check_pause_index < len(result["pauses"]) and result["pauses"][check_pause_index]["time_range"]["start"] < lap_end:
+                    pause_range = result["pauses"][check_pause_index]["time_range"]
+                    overlap_start = max(lap_start, pause_range["start"])
+                    overlap_end = min(lap_end, pause_range["end"])
+                    if overlap_start < overlap_end:
+                        moving_duration -= overlap_end - overlap_start
+                    check_pause_index += 1
+                result["laps"][lap_index]["total_moving_time"] += max(0.0, moving_duration.total_seconds())
 
-        # The interval that is relevant to both the session and lap.
-        # Usually these are identical, but doing this explicitly handles
-        # boundaries safely.
-        interval_start = max(session_start, lap_start)
-        interval_end = min(session_end, lap_end)
-        if interval_start >= interval_end:
-            previous_timestamp = timestamp
-            continue
-        moving_duration = interval_end - interval_start
-
-        # Remove portions covered by explicit pauses.
-        while pause_index < len(result["pauses"]) and result["pauses"][pause_index]["time_range"]["end"] <= interval_start:
-            pause_index += 1
-        check_pause_index = pause_index
-        while check_pause_index < len(result["pauses"]) and result["pauses"][check_pause_index]["time_range"]["start"] < interval_end:
-            pause_range = result["pauses"][check_pause_index]["time_range"]
-            overlap_start = max(interval_start, pause_range["start"])
-            overlap_end = min(interval_end, pause_range["end"])
-            if overlap_start < overlap_end:
-                moving_duration -= overlap_end - overlap_start
-            check_pause_index += 1
-        moving_seconds = max(0.0, moving_duration.total_seconds())
-        if session_index < len(result["sessions"]):
-            result["sessions"][session_index]["total_moving_time"] += moving_seconds
-        if lap_index < len(result["laps"]):
-            result["laps"][lap_index]["total_moving_time"] += moving_seconds
         previous_timestamp = timestamp
+
     # moving speeds
     for session in result["sessions"]:
         distance = session.get("total_distance")
-        if distance:
-            session["avg_moving_speed"] = distance / session["total_moving_time"] 
+        if distance and session["total_moving_time"] > 0:
+            session["avg_moving_speed"] = distance / session["total_moving_time"]
+
     for lap in result["laps"]:
         distance = lap.get("total_distance")
-        if distance:
+        if distance and lap["total_moving_time"] > 0:
             lap["avg_moving_speed"] = distance / lap["total_moving_time"]
 
     if validate:
