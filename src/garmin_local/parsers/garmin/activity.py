@@ -1,6 +1,6 @@
+import logging
 from datetime import timedelta
 from math import ceil
-import logging
 
 from pydantic import ConfigDict, validate_call
 
@@ -145,11 +145,39 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
         raise EmptyPayloadError("No sessions specified for garmin activity fit file!")
 
     # COMPUTATIONS AND CLEANUPS #
+
+    # make all times fit within activity
     end_sessions = result["sessions"][-1]["time_range"]["end"]
     end_laps = result["laps"][-1]["time_range"]["end"]
     if end_laps > end_sessions and end_laps - end_sessions <= timedelta(seconds=1):
         _LOG.warning("Last session (%s) alligned to last lap (%s)", end_sessions, end_laps)
         result["sessions"][-1]["time_range"]["end"] = end_laps
+
+    # min/max altitude for sessions
+    sessions = result["sessions"]
+    session_index = 0
+
+    for point in result["points"].values():
+        altitude = point.get("altitude")
+        timestamp = point["timestamp"]
+        # get nth session
+        if altitude is None:
+            continue
+        while session_index < len(sessions) and timestamp > sessions[session_index]["time_range"]["end"]:
+            session_index += 1
+        if session_index >= len(sessions):
+            break
+        session = sessions[session_index]
+        time_range = session["time_range"]
+
+        # compute min/max altitude for current point
+        assert time_range["start"] <= timestamp <= time_range["end"]
+        current_min = session.get("min_altitude")
+        current_max = session.get("max_altitude")
+        if current_min is None or altitude < current_min:
+            session["min_altitude"] = altitude
+        if current_max is None or altitude > current_max:
+            session["max_altitude"] = altitude
 
     if validate:
         return ActivityPayload.model_validate(result)
