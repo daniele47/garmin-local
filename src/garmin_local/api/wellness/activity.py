@@ -143,8 +143,27 @@ class ActivityPayload(BaseModel):
 
 
 def derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], pauses: list[Pause]):
-    # TODO
-    pass
+    total_distance = None
+    max_speed = None
+
+    # iterate all points in segment
+    for timestamp in points.irange(
+        minimum=segment.time_range.start,
+        maximum=segment.time_range.end,
+        inclusive=(True, True),
+    ):
+        point = points[timestamp]
+
+        if point.distance is not None:
+            total_distance = (total_distance or 0.0) + point.distance
+        if point.speed is not None:
+            max_speed = max(max_speed or 0.0, point.speed)
+
+    # assign missing values
+    if segment.total_distance is None:
+        segment.total_distance = total_distance
+    if segment.max_speed is None:
+        segment.max_speed = max_speed
 
 
 @validate_call(validate_return=True)
