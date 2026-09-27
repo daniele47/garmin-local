@@ -1,9 +1,10 @@
 from datetime import datetime
 from itertools import pairwise
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator, validate_call
 from sortedcontainers_pydantic import SortedDict
 
+from ...utils.compute import compute_coords_distance
 from ..shared.time_range import TimeRange
 from ..shared.values import *
 
@@ -139,3 +140,24 @@ class ActivityPayload(BaseModel):
             start=self.sessions[0].time_range.start,
             end=self.sessions[-1].time_range.end,
         )
+
+
+@validate_call(validate_return=True)
+def derive_missing(activity: ActivityPayload) -> ActivityPayload:
+    points = activity.points
+
+    for (prev_timestamp, prev), (timestamp, curr) in pairwise(points.items()):
+        # Distance
+        if curr.distance is None:
+            if None in (prev.latitude, prev.longitude, curr.latitude, curr.longitude):
+                continue
+            curr.distance = compute_coords_distance(prev.latitude, prev.longitude, curr.latitude, curr.longitude)
+
+        # Speed
+        if curr.speed is None and curr.distance is not None:
+            elapsed = (timestamp - prev_timestamp).total_seconds()
+            assert elapsed >= 0
+            if elapsed > 0:
+                curr.speed = curr.distance / elapsed
+
+    return activity
