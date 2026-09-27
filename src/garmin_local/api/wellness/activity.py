@@ -143,8 +143,38 @@ class ActivityPayload(BaseModel):
 
 
 def derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], pauses: list[Pause]):
-    total_distance = None
+    # distance/speed
+    tot_distance = None
     max_speed = None
+
+    # totals
+    tot_cadence = None
+    tot_heart_rate = None
+    tot_power = None
+    tot_stance_time = None
+    tot_step_length = None
+    tot_temperature = None
+    tot_vertical_oscillation = None
+    tot_vertical_ratio = None
+
+    # counts for avg
+    count_cadence = 0
+    count_heart_rate = 0
+    count_power = 0
+    count_stance_time = 0
+    count_step_length = 0
+    count_temperature = 0
+    count_vertical_oscillation = 0
+    count_vertical_ratio = 0
+
+    # max / min
+    max_cadence = None
+    max_heart_rate = None
+    max_power = None
+    max_temperature = None
+    min_temperature = None
+    max_altitude = None
+    min_altitude = None
 
     # iterate all points in segment
     for timestamp in points.irange(
@@ -155,15 +185,87 @@ def derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], p
         point = points[timestamp]
 
         if point.distance is not None:
-            total_distance = (total_distance or 0.0) + point.distance
+            tot_distance = (tot_distance or 0.0) + point.distance
         if point.speed is not None:
-            max_speed = max(max_speed or 0.0, point.speed)
+            max_speed = max(max_speed, point.speed) if max_speed is not None else point.speed
+        if point.cadence is not None:
+            count_cadence += 1
+            tot_cadence = (tot_cadence or 0.0) + point.cadence
+            max_cadence = max(max_cadence, point.cadence) if max_cadence is not None else point.cadence
+        if point.heart_rate is not None:
+            count_heart_rate += 1
+            tot_heart_rate = (tot_heart_rate or 0.0) + point.heart_rate
+            max_heart_rate = max(max_heart_rate, point.heart_rate) if max_heart_rate is not None else point.heart_rate
+        if point.power is not None:
+            count_power += 1
+            tot_power = (tot_power or 0.0) + point.power
+            max_power = max(max_power, point.power) if max_power is not None else point.power
+        if point.stance_time is not None:
+            count_stance_time += 1
+            tot_stance_time = (tot_stance_time or 0.0) + point.stance_time
+        if point.step_length is not None:
+            count_step_length += 1
+            tot_step_length = (tot_step_length or 0.0) + point.step_length
+        if point.temperature is not None:
+            count_temperature += 1
+            tot_temperature = (tot_temperature or 0.0) + point.temperature
+            max_temperature = max(max_temperature, point.temperature) if max_temperature is not None else point.temperature
+            min_temperature = min(min_temperature, point.temperature) if min_temperature is not None else point.temperature
+        if point.vertical_oscillation is not None:
+            count_vertical_oscillation += 1
+            tot_vertical_oscillation = (tot_vertical_oscillation or 0.0) + point.vertical_oscillation
+        if point.vertical_ratio is not None:
+            count_vertical_ratio += 1
+            tot_vertical_ratio = (tot_vertical_ratio or 0.0) + point.vertical_ratio
+        if point.altitude is not None:
+            max_altitude = max(max_altitude, point.altitude) if max_altitude is not None else point.altitude
+            min_altitude = min(min_altitude, point.altitude) if min_altitude is not None else point.altitude
 
     # assign missing values
     if segment.total_distance is None:
-        segment.total_distance = total_distance
+        segment.total_distance = tot_distance
     if segment.max_speed is None:
         segment.max_speed = max_speed
+
+    # averages
+    if segment.avg_cadence is None and tot_cadence is not None and count_cadence > 0:
+        segment.avg_cadence = tot_cadence / float(count_cadence)
+    if segment.avg_heart_rate is None and tot_heart_rate is not None and count_heart_rate > 0:
+        segment.avg_heart_rate = tot_heart_rate / float(count_heart_rate)
+    if segment.avg_power is None and tot_power is not None and count_power > 0:
+        segment.avg_power = tot_power / float(count_power)
+    if segment.avg_stance_time is None and tot_stance_time is not None and count_stance_time > 0:
+        segment.avg_stance_time = tot_stance_time / float(count_stance_time)
+    if segment.avg_step_length is None and tot_step_length is not None and count_step_length > 0:
+        segment.avg_step_length = tot_step_length / float(count_step_length)
+    if segment.avg_temperature is None and tot_temperature is not None and count_temperature > 0:
+        segment.avg_temperature = tot_temperature / float(count_temperature)
+    if segment.avg_vertical_oscillation is None and tot_vertical_oscillation is not None and count_vertical_oscillation > 0:
+        segment.avg_vertical_oscillation = tot_vertical_oscillation / float(count_vertical_oscillation)
+    if segment.avg_vertical_ratio is None and tot_vertical_ratio is not None and count_vertical_ratio > 0:
+        segment.avg_vertical_ratio = tot_vertical_ratio / float(count_vertical_ratio)
+
+    # max / min
+    if segment.max_cadence is None:
+        segment.max_cadence = max_cadence
+    if segment.max_heart_rate is None:
+        segment.max_heart_rate = max_heart_rate
+    if segment.max_power is None:
+        segment.max_power = max_power
+    if segment.max_temperature is None:
+        segment.max_temperature = max_temperature
+    if segment.min_temperature is None:
+        segment.min_temperature = min_temperature
+    if segment.max_altitude is None:
+        segment.max_altitude = max_altitude
+    if segment.min_altitude is None:
+        segment.min_altitude = min_altitude
+
+    # totals
+    if segment.total_work is None:
+        segment.total_work = tot_power
+
+    # TODO: moving time/speed + tot_ascent/descent?
 
 
 @validate_call(validate_return=True)
