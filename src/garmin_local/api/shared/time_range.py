@@ -13,8 +13,15 @@ class TimeRange(BaseModel):
             raise ValueError(f"start ({self.start}) must be before end ({self.end})")
         return self
 
+    def intersection(self, other: "TimeRange") -> "TimeRange | None":
+        start = max(self.start, other.start)
+        end = min(self.end, other.end)
+        if start >= end:
+            return None
+        return TimeRange(start=start, end=end)
+
     def overlaps(self, other: "TimeRange") -> bool:
-        return self.start < other.end and other.start < self.end
+        return max(self.start, other.start) < min(self.end, other.end)
 
     def duration(self) -> timedelta:
         return self.end - self.start
