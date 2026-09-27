@@ -24,7 +24,7 @@ def display_progress(msg: str | None = None, curr: int | None = None, tot: int |
         msg = ""
     if curr and tot:
         msg = f"({curr}/{tot}) {msg}"
-    sys.stderr.write(f"\r\033[K{msg}")
+    sys.stderr.write(f"\r\033[K{msg}\r")
     sys.stderr.flush()
 
 
