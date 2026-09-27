@@ -12,6 +12,8 @@
       "total_calories": 150,
       "time_in_zone_heart_rate": [],
       "time_in_zone_power": [],
+      "min_altitude": 100,
+      "max_altitude": 104,
       "sport": "running"
     }
   ],
