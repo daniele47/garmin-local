@@ -89,7 +89,7 @@ def _parse_file(filetype: str, filename: Path, into_file: Path | None = None):
         into_file.write_text(json)
 
 
-def _parse_wellness(filenames: list[Path], merge_file: Path | None = None, into_file: Path | None = None):
+def _parse_wellness(filenames: list[Path], merge_file: Path | None = None, into_file: Path | None = None, derive_missing: bool = False):
     wellness = {}
     if merge_file is not None and merge_file.exists():
         _LOG.info("Parsing merge file (%s) ...", merge_file)
@@ -108,10 +108,17 @@ def _parse_wellness(filenames: list[Path], merge_file: Path | None = None, into_
             display_progress()
             _LOG.warning("Failed to parse file %s: %s", f, e)
     display_progress()
+
+    # validate wellness
+    wellness = WellnessPayload.model_validate(wellness)
+    if derive_missing:
+        for activity in wellness.activity:
+            activity.derive_missing() 
+
     if into_file is None:
-        json = WellnessPayload.model_validate(wellness).model_dump_json(indent=2)
+        json = wellness.model_dump_json(indent=2)
         print(json)
     else:
         _LOG.info("Writing to output file (%s) ...", into_file)
-        json = WellnessPayload.model_validate(wellness).model_dump_json()
+        json = wellness.model_dump_json()
         into_file.write_text(json)

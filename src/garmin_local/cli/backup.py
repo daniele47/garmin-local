@@ -49,9 +49,9 @@ def _backup_parse(src_dir: Path, parse_all: bool):
     found_files = [i for i in _find_files(src_dir)]
     files = [src_dir / i for i in sorted(set(found_files) - set(parsed_files))]
     if parse_all:
-        _parse_wellness(files, into_file=wellness_file)
+        _parse_wellness(files, into_file=wellness_file, derive_missing=True)
     else:
-        _parse_wellness(files, merge_file=wellness_file, into_file=wellness_file)
+        _parse_wellness(files, merge_file=wellness_file, into_file=wellness_file, derive_missing=True)
 
     # overwrite metadata file
     parsed_files = [str(i) for i in sorted(found_files)]
