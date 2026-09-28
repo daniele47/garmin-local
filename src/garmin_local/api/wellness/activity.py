@@ -151,10 +151,11 @@ class ActivityPayload(BaseModel):
                     continue
                 curr.distance = compute_coords_distance(prev.latitude, prev.longitude, curr.latitude, curr.longitude)
             # speed
+            min_allowed_timedelta = 0.5
             if curr.speed is None and curr.distance is not None:
                 elapsed = (timestamp - prev_timestamp).total_seconds()
-                assert elapsed >= 0
-                if elapsed > 0:
+                assert elapsed > 0
+                if elapsed >= min_allowed_timedelta:
                     curr.speed = curr.distance / elapsed
 
         # derive on segments
