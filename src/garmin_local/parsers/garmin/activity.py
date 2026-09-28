@@ -177,7 +177,7 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
         if alignment > max_alignment:
             max_alignment = alignment
             aligned_to = "point"
-    if max_alignment > timedelta() and max_alignment <= timedelta(seconds=1):
+    if max_alignment > timedelta() and max_alignment <= timedelta(seconds=3):
         _LOG.warning("Last session (%s) alligned to last %s (%s)", end_sessions, aligned_to, end_sessions + max_alignment)
         result["sessions"][-1]["time_range"]["end"] += max_alignment
 
