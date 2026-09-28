@@ -204,7 +204,7 @@ def _derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], 
     max_altitude = None
     min_altitude = None
 
-    # iterate all points in segment
+    # (1st pass) iterate all points in segment
     for timestamp in points.irange(
         minimum=segment.time_range.start,
         maximum=segment.time_range.end,
@@ -293,7 +293,7 @@ def _derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], 
     if segment.total_work is None:
         segment.total_work = tot_power
 
-    # timer time and speed
+    # (2nd pass) timer time and speed
     if segment.total_timer_time is None:
         overlapping_pauses = (overlap.duration() for pause in pauses if (overlap := segment.time_range.intersection(pause.time_range)) is not None)
         paused_time = sum(overlapping_pauses, timedelta())
@@ -301,9 +301,10 @@ def _derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], 
     if segment.avg_timer_speed is None and segment.total_distance is not None and segment.total_timer_time > 0:
         segment.avg_timer_speed = segment.total_distance / segment.total_timer_time
 
-    # iterate all consecutive pairs
+    # (3rd pass) iterate all consecutive pairs
     total_ascent = None
     total_descent = None
+    total_still_time = 0.0
 
     for prev_time, timestamp in pairwise(
         points.irange(
@@ -327,9 +328,18 @@ def _derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], 
             elif delta_alt < 0:
                 total_descent -= delta_alt
 
+        # total still time
+        if not curr_point.speed:
+            total_still_time += (timestamp - prev_time).total_seconds()
+
+    # add computations to segment
     if segment.total_ascent is None:
         segment.total_ascent = total_ascent
     if segment.total_descent is None:
         segment.total_descent = total_descent
+    if segment.total_moving_time is None:
+        segment.total_moving_time = segment.total_timer_time - total_still_time
+    if segment.avg_moving_speed is None and segment.total_distance is not None and segment.total_moving_time > 0:
+        segment.avg_moving_speed = segment.total_distance / segment.total_moving_time
 
     return segment
