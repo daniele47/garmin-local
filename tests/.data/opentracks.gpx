@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx
+    version="1.1"
+    creator="OpenTracks"
+    xmlns="http://www.topografix.com/GPX/1/1"
+    xmlns:topografix="http://www.topografix.com/GPX/Private/TopoGrafix/0/1"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:opentracks="http://opentracksapp.com/xmlschemas/v1"
+    xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v2"
+    xmlns:gpxtrkx="http://www.garmin.com/xmlschemas/TrackStatsExtension/v1"
+    xmlns:cluetrust="http://www.cluetrust.com/Schemas/"
+    xmlns:pwr="http://www.garmin.com/xmlschemas/PowerExtension/v1"
+    xsi:schemaLocation="
+        http://www.topografix.com/GPX/1/1
+        http://www.topografix.com/GPX/1/1/gpx.xsd
+        http://www.topografix.com/GPX/Private/TopoGrafix/0/1
+        http://www.topografix.com/GPX/Private/TopoGrafix/0/1/topografix.xsd
+        http://www.garmin.com/xmlschemas/TrackPointExtension/v2
+        https://www8.garmin.com/xmlschemas/TrackPointExtensionv2.xsd
+        http://www.garmin.com/xmlschemas/PowerExtension/v1
+        https://www8.garmin.com/xmlschemas/PowerExtensionv1.xsd
+        http://www.garmin.com/xmlschemas/TrackStatsExtension/v1
+        https://www8.garmin.com/xmlschemas/TrackStatsExtension.xsd
+        http://www.cluetrust.com/Schemas
+        https://www.cluetrust.com/Schemas/gpxdata10.xsd
+        http://opentracksapp.com/xmlschemas/v1
+        http://opentracksapp.com/xmlschemas/OpenTracks_v1.xsd">
+
+    <trk>
+        <name><![CDATA[2026-09-28T12:45+02]]></name>
+        <desc><![CDATA[Test walking track]]></desc>
+        <type><![CDATA[walking]]></type>
+
+        <extensions>
+            <topografix:color>c0c0c0</topografix:color>
+            <opentracks:trackid>7f3b9d42-6c21-4e87-a2f5-91d4b8e63017</opentracks:trackid>
+            <opentracks:typeTranslated><![CDATA[walking]]></opentracks:typeTranslated>
+
+            <gpxtrkx:TrackStatsExtension>
+                <gpxtrkx:Distance>64.8</gpxtrkx:Distance>
+                <gpxtrkx:TotalElapsedTime>60</gpxtrkx:TotalElapsedTime>
+                <gpxtrkx:MovingTime>60</gpxtrkx:MovingTime>
+                <gpxtrkx:StoppedTime>0</gpxtrkx:StoppedTime>
+                <gpxtrkx:MaxSpeed>1.35</gpxtrkx:MaxSpeed>
+                <gpxtrkx:MovingSpeed>1.08</gpxtrkx:MovingSpeed>
+            </gpxtrkx:TrackStatsExtension>
+        </extensions>
+
+        <trkseg>
+
+            <trkpt lat="52.000000" lon="4.250000">
+                <ele>8.2</ele>
+                <time>2026-09-28T12:45:00.000+02:00</time>
+                <extensions>
+                    <gpxtpx:TrackPointExtension>
+                        <gpxtpx:speed>1.02</gpxtpx:speed>
+                    </gpxtpx:TrackPointExtension>
+                    <opentracks:accuracy_horizontal>5.2</opentracks:accuracy_horizontal>
+                </extensions>
+            </trkpt>
+
+            <trkpt lat="52.000120" lon="4.250100">
+                <ele>8.3</ele>
+                <time>2026-09-28T12:45:15.000+02:00</time>
+                <extensions>
+                    <gpxtpx:TrackPointExtension>
+                        <gpxtpx:speed>1.08</gpxtpx:speed>
+                    </gpxtpx:TrackPointExtension>
+                    <opentracks:accuracy_horizontal>4.8</opentracks:accuracy_horizontal>
+                </extensions>
+            </trkpt>
+
+            <trkpt lat="52.000245" lon="4.250205">
+                <ele>8.4</ele>
+                <time>2026-09-28T12:45:30.000+02:00</time>
+                <extensions>
+                    <gpxtpx:TrackPointExtension>
+                        <gpxtpx:speed>1.15</gpxtpx:speed>
+                    </gpxtpx:TrackPointExtension>
+                    <opentracks:accuracy_horizontal>4.6</opentracks:accuracy_horizontal>
+                </extensions>
+            </trkpt>
+
+            <trkpt lat="52.000375" lon="4.250315">
+                <ele>8.5</ele>
+                <time>2026-09-28T12:45:45.000+02:00</time>
+                <extensions>
+                    <gpxtpx:TrackPointExtension>
+                        <gpxtpx:speed>1.35</gpxtpx:speed>
+                    </gpxtpx:TrackPointExtension>
+                    <opentracks:accuracy_horizontal>5.0</opentracks:accuracy_horizontal>
+                </extensions>
+            </trkpt>
+
+            <trkpt lat="52.000495" lon="4.250420">
+                <ele>8.6</ele>
+                <time>2026-09-28T12:46:00.000+02:00</time>
+                <extensions>
+                    <gpxtpx:TrackPointExtension>
+                        <gpxtpx:speed>1.20</gpxtpx:speed>
+                    </gpxtpx:TrackPointExtension>
+                    <opentracks:accuracy_horizontal>5.4</opentracks:accuracy_horizontal>
+                </extensions>
+            </trkpt>
+
+        </trkseg>
+    </trk>
+</gpx>
+
