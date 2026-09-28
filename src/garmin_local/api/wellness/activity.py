@@ -301,4 +301,35 @@ def _derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], 
     if segment.avg_timer_speed is None and segment.total_distance is not None and segment.total_timer_time > 0:
         segment.avg_timer_speed = segment.total_distance / segment.total_timer_time
 
+    # iterate all consecutive pairs
+    total_ascent = None
+    total_descent = None
+
+    for prev_time, timestamp in pairwise(
+        points.irange(
+            minimum=segment.time_range.start,
+            maximum=segment.time_range.end,
+            inclusive=(True, True),
+        )
+    ):
+        prev_point = points[prev_time]
+        curr_point = points[timestamp]
+
+        # total ascent/descent
+        if None not in (prev_point.altitude, curr_point.altitude):
+            if total_ascent is None:
+                total_ascent = 0.0
+            if total_descent is None:
+                total_descent = 0.0
+            delta_alt = curr_point.altitude - prev_point.altitude
+            if delta_alt > 0:
+                total_ascent += delta_alt
+            elif delta_alt < 0:
+                total_descent -= delta_alt
+
+    if segment.total_ascent is None:
+        segment.total_ascent = total_ascent
+    if segment.total_descent is None:
+        segment.total_descent = total_descent
+
     return segment
