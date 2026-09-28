@@ -10,4 +10,5 @@ This project aims to replace garmin connect for data visualization, using garmin
 ### TODO
 
 - add `Course` and `Location` parsers, and eventually try to write a serializer bypassing garmin fit sdk, and directly writing the binary for the `Location` fit file
-- finish opentracks parser and add tests for it
+- add tests for opentracks parser
+- add opentracks serializer and test for it

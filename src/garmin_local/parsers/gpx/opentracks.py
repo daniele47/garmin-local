@@ -1,4 +1,5 @@
 import xml.etree.ElementTree as ET
+from datetime import datetime
 
 from pydantic import ConfigDict, validate_call
 
@@ -20,35 +21,42 @@ def parse_opentracks_gpx_into_activity_payload(gpx_input: GpxInput, validate: bo
     track = root.find("trk")
     stats = track.find("extensions/TrackStatsExtension")
 
+    # parse session
     sport_map = {"biking": "cycling", "running": "running", "walking": "walking"}
     session = {
         "sport": sport_map[track.find("type").text],
         "total_distance": float(stats.find("Distance").text),
-        "total_timer_time": float(stats.find("TimerTime").text),
         "total_moving_time": float(stats.find("MovingTime").text),
         "max_speed": float(stats.find("MaxSpeed").text),
     }
-    points = []
+    timer_time = stats.find("TimerTime")
+    if timer_time is not None:
+        session["total_timer_time"] = float(timer_time.text)
 
+    # parse points
+    points = {}
+    min_date = None
+    max_date = None
     for point in track.findall("trkseg/trkpt"):
         extensions = point.find("extensions")
-
-        points.append(
-            {
-                "latitude": float(point.attrib["lat"]),
-                "longitude": float(point.attrib["lon"]),
-                "altitude": float(point.find("ele").text),
-                "timestamp": datetime.fromisoformat(point.find("time").text),
-                "speed": float(extensions.find("TrackPointExtension/speed").text),
-            }
-        )
+        timestamp = datetime.fromisoformat(point.find("time").text)
+        if min_date is None or timestamp < min_date:
+            min_date = timestamp
+        if max_date is None or timestamp > max_date:
+            max_date = timestamp
+        points[timestamp] = {
+            "latitude": float(point.attrib["lat"]),
+            "longitude": float(point.attrib["lon"]),
+            "altitude": float(point.find("ele").text),
+            "speed": float(extensions.find("TrackPointExtension/speed").text),
+        }
 
     if len(points) == 0:
         raise EmptyPayloadError("No points specified for opentracks gpx file!")
 
+    session["time_range"] = {"start": min_date, "end": max_date}
     result["sessions"] = [session]
     result["points"] = points
-    result["sessions"]["time_range"] = {"start": points[0]["timestamp"], "end": points[-1]["timestamp"]}
 
     if validate:
         return ActivityPayload.model_validate(result)
