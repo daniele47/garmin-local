@@ -116,6 +116,24 @@ class ActivityPayload(BaseModel):
     def _check_items_fit_activity_time_range(self):
         activity_range = self.time_range()
 
+        # assert elapsed_time >= timer_timer >= moving time
+        for session in self.sessions:
+            elapsed_time = session.time_range.duration().total_seconds()
+            timer_time = session.total_timer_time
+            moving_time = session.total_moving_time
+            if timer_time is not None:
+                if timer_time < 0:
+                    raise ValueError(f"timer time ({timer_time}) cannot be negative")
+                if elapsed_time < timer_time:
+                    raise ValueError(f"elapsed time ({elapsed_time}) smaller then timer time ({timer_time})")
+            if moving_time is not None:
+                if moving_time < 0:
+                    raise ValueError(f"moving time ({moving_time}) cannot be negative")
+                if elapsed_time < moving_time:
+                    raise ValueError(f"elapsed time ({elapsed_time}) smaller then moving time ({moving_time})")
+            if None not in (timer_time, moving_time) and timer_time < moving_time:
+                raise ValueError(f"timer time ({timer_time}) smaller then moving time ({moving_time})")
+
         for name, items in (
             ("split", self.splits),
             ("pause", self.pauses),
