@@ -6,9 +6,9 @@
                 "end": "2026-09-08T01:25:52Z"
             },
             "total_timer_time": 495.0,
-            "total_moving_time": 495.0,
+            "total_moving_time": 30.0,
             "avg_timer_speed": 0.26094538744785983,
-            "avg_moving_speed": 0.26094538744785983,
+            "avg_moving_speed": 4.305598892889687,
             "max_speed": 3.2292081903314362,
             "total_distance": 129.1679667866906,
             "avg_cadence": 85.4,
@@ -46,9 +46,9 @@
                 "end": "2026-09-08T01:19:12Z"
             },
             "total_timer_time": 140.0,
-            "total_moving_time": 140.0,
+            "total_moving_time": 30.0,
             "avg_timer_speed": 0.9226283341906473,
-            "avg_moving_speed": 0.9226283341906473,
+            "avg_moving_speed": 4.305598892889687,
             "max_speed": 3.2292081903314362,
             "total_distance": 129.1679667866906,
             "avg_cadence": 85.4,
@@ -81,7 +81,7 @@
                 "end": "2026-09-08T01:22:32Z"
             },
             "total_timer_time": 155.0,
-            "total_moving_time": 155.0,
+            "total_moving_time": 0.0,
             "avg_timer_speed": null,
             "avg_moving_speed": null,
             "max_speed": null,
@@ -116,7 +116,7 @@
                 "end": "2026-09-08T01:25:52Z"
             },
             "total_timer_time": 200.0,
-            "total_moving_time": 200.0,
+            "total_moving_time": 0.0,
             "avg_timer_speed": null,
             "avg_moving_speed": null,
             "max_speed": null,
