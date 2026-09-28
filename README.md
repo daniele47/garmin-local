@@ -13,3 +13,4 @@ This project aims to replace garmin connect for data visualization, using garmin
 - decide if to add `Activity` and `Course` serializers
 - add opentracks serializer and test for it
 - [FIX] opentrack parser does not properly convert units (km into meters and so on)
+- [FIX] split parser returns bad data that causes validation to fail
