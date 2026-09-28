@@ -166,8 +166,11 @@ class ActivityPayload(BaseModel):
         # validate for excess of caution
         return ActivityPayload.model_validate(self)
 
+    def compute_segment_stats(self, time_range: TimeRange) -> Segment:
+        return _derive_segment(Segment(time_range=time_range), self.points, self.pauses)
 
-def _derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], pauses: list[Pause]):
+
+def _derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], pauses: list[Pause]) -> Segment:
     # distance/speed
     tot_distance = None
     max_speed = None
@@ -290,4 +293,4 @@ def _derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], 
     if segment.total_work is None:
         segment.total_work = tot_power
 
-    # TODO: moving time/speed + tot_ascent/descent?
+    return segment
