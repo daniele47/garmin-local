@@ -153,10 +153,23 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
 
     # make all times fit within activity
     end_sessions = result["sessions"][-1]["time_range"]["end"]
-    end_laps = result["laps"][-1]["time_range"]["end"]
-    if end_laps > end_sessions and end_laps - end_sessions <= timedelta(seconds=1):
-        _LOG.warning("Last session (%s) alligned to last lap (%s)", end_sessions, end_laps)
-        result["sessions"][-1]["time_range"]["end"] = end_laps
+    max_alignment = timedelta()
+    aligned_to = ""
+    if len(result["laps"]) > 0:
+        end_laps = result["laps"][-1]["time_range"]["end"]
+        if end_laps > end_sessions:
+            max_alignment = end_laps - end_sessions
+            aligned_to = "laps"
+    if len(result["splits"]) > 0:
+        end_splits = result["splits"][-1]["time_range"]["end"]
+        if end_splits > end_sessions:
+            alignment = end_splits - end_sessions
+            if alignment > max_alignment:
+                max_alignment = alignment
+                aligned_to = "split"
+    if max_alignment > timedelta() and max_alignment <= timedelta(seconds=1):
+        _LOG.warning("Last session (%s) alligned to last %s (%s)", end_sessions, aligned_to, end_sessions + max_alignment)
+        result["sessions"][-1]["time_range"]["end"] += max_alignment
 
     if validate:
         return ActivityPayload.model_validate(result)
