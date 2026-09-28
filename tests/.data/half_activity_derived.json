@@ -5,9 +5,9 @@
         "start": "2026-09-08T01:15:52Z",
         "end": "2026-09-08T01:25:52Z"
       },
-      "total_timer_time": null,
+      "total_timer_time": 495.0,
       "total_moving_time": null,
-      "avg_timer_speed": null,
+      "avg_timer_speed": 0.26094538744785983,
       "avg_moving_speed": null,
       "max_speed": 3.2292081903314362,
       "total_distance": 129.1679667866906,
@@ -43,11 +43,11 @@
     {
       "time_range": {
         "start": "2026-09-08T01:15:52Z",
-        "end": "2026-09-08T01:25:52Z"
+        "end": "2026-09-08T01:19:12Z"
       },
-      "total_timer_time": null,
+      "total_timer_time": 140.0,
       "total_moving_time": null,
-      "avg_timer_speed": null,
+      "avg_timer_speed": 0.9226283341906473,
       "avg_moving_speed": null,
       "max_speed": 3.2292081903314362,
       "total_distance": 129.1679667866906,
@@ -74,11 +74,100 @@
       "normalized_power": null,
       "time_in_zone_heart_rate": [],
       "time_in_zone_power": []
+    },
+    {
+      "time_range": {
+        "start": "2026-09-08T01:19:12Z",
+        "end": "2026-09-08T01:22:32Z"
+      },
+      "total_timer_time": 155.0,
+      "total_moving_time": null,
+      "avg_timer_speed": null,
+      "avg_moving_speed": null,
+      "max_speed": null,
+      "total_distance": null,
+      "avg_cadence": null,
+      "avg_heart_rate": null,
+      "avg_power": null,
+      "avg_stance_time": null,
+      "avg_step_length": null,
+      "avg_temperature": null,
+      "avg_vertical_oscillation": null,
+      "avg_vertical_ratio": null,
+      "max_cadence": null,
+      "max_heart_rate": null,
+      "max_power": null,
+      "max_temperature": null,
+      "min_temperature": null,
+      "max_altitude": null,
+      "min_altitude": null,
+      "total_ascent": null,
+      "total_calories": null,
+      "total_cycles": null,
+      "total_descent": null,
+      "total_work": null,
+      "normalized_power": null,
+      "time_in_zone_heart_rate": [],
+      "time_in_zone_power": []
+    },
+    {
+      "time_range": {
+        "start": "2026-09-08T01:22:32Z",
+        "end": "2026-09-08T01:25:52Z"
+      },
+      "total_timer_time": 200.0,
+      "total_moving_time": null,
+      "avg_timer_speed": null,
+      "avg_moving_speed": null,
+      "max_speed": null,
+      "total_distance": null,
+      "avg_cadence": null,
+      "avg_heart_rate": null,
+      "avg_power": null,
+      "avg_stance_time": null,
+      "avg_step_length": null,
+      "avg_temperature": null,
+      "avg_vertical_oscillation": null,
+      "avg_vertical_ratio": null,
+      "max_cadence": null,
+      "max_heart_rate": null,
+      "max_power": null,
+      "max_temperature": null,
+      "min_temperature": null,
+      "max_altitude": null,
+      "min_altitude": null,
+      "total_ascent": null,
+      "total_calories": null,
+      "total_cycles": null,
+      "total_descent": null,
+      "total_work": null,
+      "normalized_power": null,
+      "time_in_zone_heart_rate": [],
+      "time_in_zone_power": []
     }
   ],
   "splits": [],
   "splits_stats": {},
-  "pauses": [],
+  "pauses": [
+    {
+      "time_range": {
+        "start": "2026-09-08T01:16:42Z",
+        "end": "2026-09-08T01:17:12Z"
+      }
+    },
+    {
+      "time_range": {
+        "start": "2026-09-08T01:18:02Z",
+        "end": "2026-09-08T01:18:32Z"
+      }
+    },
+    {
+      "time_range": {
+        "start": "2026-09-08T01:20:42Z",
+        "end": "2026-09-08T01:21:27Z"
+      }
+    }
+  ],
   "points": {
     "2026-09-08T01:15:52Z": {
       "distance": null,

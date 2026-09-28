@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from itertools import pairwise
 
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -292,5 +292,13 @@ def _derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], 
     # totals
     if segment.total_work is None:
         segment.total_work = tot_power
+
+    # timer time and speed
+    if segment.total_timer_time is None:
+        overlapping_pauses = (overlap.duration() for pause in pauses if (overlap := segment.time_range.intersection(pause.time_range)) is not None)
+        paused_time = sum(overlapping_pauses, timedelta())
+        segment.total_timer_time = (segment.time_range.duration() - paused_time).seconds
+    if segment.avg_timer_speed is None and segment.total_distance is not None and segment.total_timer_time > 0:
+        segment.avg_timer_speed = segment.total_distance / segment.total_timer_time
 
     return segment
