@@ -1,6 +1,5 @@
 import logging
 from datetime import timedelta
-from math import ceil
 
 from pydantic import ConfigDict, validate_call
 
@@ -13,15 +12,14 @@ from . import FitInput, parse_garmin_fit_into_raw_dict
 _LOG = logging.getLogger(__name__)
 
 
-def _clean_split_dicts(split_dict: dict | list[dict], is_session: bool) -> dict | list[dict]:
+def _clean_split_dicts(split_dict: dict | list[dict]) -> dict | list[dict]:
     if isinstance(split_dict, list):
-        return [_clean_split_dicts(i, is_session) for i in split_dict]
+        return [_clean_split_dicts(i) for i in split_dict]
     # time
     start_time = split_dict["start_time"]
     end_time = start_time + timedelta(seconds=int(split_dict["total_elapsed_time"]))
-    if is_session:
-        end_time = start_time + timedelta(seconds=ceil(split_dict["total_elapsed_time"]))
     split_dict["time_range"] = {"start": start_time, "end": end_time}
+    split_dict["total_timer_time"] = int(split_dict["total_timer_time"])
 
     # speed
     split_dict["avg_timer_speed"] = split_dict.get("enhanced_avg_speed")
@@ -58,13 +56,14 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
     sessions = fit_input.get("session_mesgs")
     laps = fit_input.get("lap_mesgs")
     if sessions:
-        result["sessions"] = _clean_split_dicts(sessions, True)
+        result["sessions"] = _clean_split_dicts(sessions)
     if laps:
-        result["laps"] = _clean_split_dicts(laps, False)
+        result["laps"] = _clean_split_dicts(laps)
 
     # parse records
     prev_distance = 0.0
     points = {}
+    end_points = None
     for msg in fit_input.get("record_mesgs") or []:
         # cadence
         fractional_cadence = msg.get("fractional_cadence")
@@ -87,6 +86,7 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
 
         # insert dictionary into track_points
         insert_with_crash_on_conflict(points, msg["timestamp"], msg)
+        end_points = msg["timestamp"]
     result["points"] = points
 
     # parse event
@@ -160,13 +160,11 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
         if end_laps > end_sessions:
             max_alignment = end_laps - end_sessions
             aligned_to = "laps"
-    if len(result["splits"]) > 0:
-        end_splits = result["splits"][-1]["time_range"]["end"]
-        if end_splits > end_sessions:
-            alignment = end_splits - end_sessions
-            if alignment > max_alignment:
-                max_alignment = alignment
-                aligned_to = "split"
+    if end_points is not None and end_points > end_sessions:
+        alignment = end_points - end_sessions
+        if alignment > max_alignment:
+            max_alignment = alignment
+            aligned_to = "point"
     if max_alignment > timedelta() and max_alignment <= timedelta(seconds=1):
         _LOG.warning("Last session (%s) alligned to last %s (%s)", end_sessions, aligned_to, end_sessions + max_alignment)
         result["sessions"][-1]["time_range"]["end"] += max_alignment
