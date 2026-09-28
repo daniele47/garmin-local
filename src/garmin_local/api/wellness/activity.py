@@ -304,7 +304,8 @@ def _derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], 
     # (3rd pass) iterate all consecutive pairs
     total_ascent = None
     total_descent = None
-    total_still_time = 0.0
+    total_moving_time = 0.0
+    max_gap = timedelta(seconds=10)
 
     for prev_time, timestamp in pairwise(
         points.irange(
@@ -329,8 +330,10 @@ def _derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], 
                 total_descent -= delta_alt
 
         # total still time
-        if not curr_point.speed:
-            total_still_time += (timestamp - prev_time).total_seconds()
+        tr = TimeRange(start=prev_time, end=timestamp)
+        if prev_point.speed and curr_point.speed and tr.duration() <= max_gap:
+            overlapping_pauses = (overlap.duration() for pause in pauses if (overlap := tr.intersection(pause.time_range)) is not None)
+            total_moving_time += (timestamp - prev_time).total_seconds() - sum(overlapping_pauses, timedelta()).total_seconds()
 
     # add computations to segment
     if segment.total_ascent is None:
@@ -338,7 +341,7 @@ def _derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], 
     if segment.total_descent is None:
         segment.total_descent = total_descent
     if segment.total_moving_time is None:
-        segment.total_moving_time = segment.total_timer_time - total_still_time
+        segment.total_moving_time = total_moving_time
     if segment.avg_moving_speed is None and segment.total_distance is not None and segment.total_moving_time > 0:
         segment.avg_moving_speed = segment.total_distance / segment.total_moving_time
 
