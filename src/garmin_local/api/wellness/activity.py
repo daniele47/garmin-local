@@ -1,7 +1,7 @@
 from datetime import datetime
 from itertools import pairwise
 
-from pydantic import BaseModel, Field, field_validator, model_validator, validate_call
+from pydantic import BaseModel, Field, field_validator, model_validator
 from sortedcontainers_pydantic import SortedDict
 
 from ...utils.compute import compute_coords_distance
