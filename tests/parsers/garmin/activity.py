@@ -4,7 +4,7 @@ from garmin_local.parsers.garmin.activity import parse_garmin_fit_into_payload_a
 from ... import DATA_DIR
 
 
-def test_parser_gpx():
+def test_parser_activity():
     expected_file = DATA_DIR / "activity.json"
     test_file = DATA_DIR / "activity.fit"
     expected_api = ActivityPayload.model_validate_json(expected_file.read_text())

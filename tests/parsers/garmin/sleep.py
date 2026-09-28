@@ -4,7 +4,7 @@ from garmin_local.parsers.garmin.sleep import parse_garmin_fit_into_payload_slee
 from ... import DATA_DIR
 
 
-def test_parser_gpx():
+def test_parser_sleep():
     expected_file = DATA_DIR / "sleep.json"
     test_file = DATA_DIR / "sleep.fit"
     expected_api = SleepPayload.model_validate_json(expected_file.read_text())

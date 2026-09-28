@@ -141,8 +141,33 @@ class ActivityPayload(BaseModel):
             end=self.sessions[-1].time_range.end,
         )
 
+    def derive_missing(self) -> ActivityPayload:
+        # derive on points
+        points = self.points
+        for (prev_timestamp, prev), (timestamp, curr) in pairwise(points.items()):
+            # distance
+            if curr.distance is None:
+                if None in (prev.latitude, prev.longitude, curr.latitude, curr.longitude):
+                    continue
+                curr.distance = compute_coords_distance(prev.latitude, prev.longitude, curr.latitude, curr.longitude)
+            # speed
+            if curr.speed is None and curr.distance is not None:
+                elapsed = (timestamp - prev_timestamp).total_seconds()
+                assert elapsed >= 0
+                if elapsed > 0:
+                    curr.speed = curr.distance / elapsed
 
-def derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], pauses: list[Pause]):
+        # derive on segments
+        for session in self.sessions:
+            _derive_segment(session, self.points, self.pauses)
+        for lap in self.laps:
+            _derive_segment(lap, self.points, self.pauses)
+
+        # validate for excess of caution
+        return ActivityPayload.model_validate(self)
+
+
+def _derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], pauses: list[Pause]):
     # distance/speed
     tot_distance = None
     max_speed = None
@@ -266,30 +291,3 @@ def derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], p
         segment.total_work = tot_power
 
     # TODO: moving time/speed + tot_ascent/descent?
-
-
-@validate_call(validate_return=True)
-def derive_missing(activity: ActivityPayload) -> ActivityPayload:
-
-    # derive on points
-    points = activity.points
-    for (prev_timestamp, prev), (timestamp, curr) in pairwise(points.items()):
-        # distance
-        if curr.distance is None:
-            if None in (prev.latitude, prev.longitude, curr.latitude, curr.longitude):
-                continue
-            curr.distance = compute_coords_distance(prev.latitude, prev.longitude, curr.latitude, curr.longitude)
-        # speed
-        if curr.speed is None and curr.distance is not None:
-            elapsed = (timestamp - prev_timestamp).total_seconds()
-            assert elapsed >= 0
-            if elapsed > 0:
-                curr.speed = curr.distance / elapsed
-
-    # derive on segments
-    for session in activity.sessions:
-        derive_segment(session, activity.points, activity.pauses)
-    for lap in activity.laps:
-        derive_segment(lap, activity.points, activity.pauses)
-
-    return activity
