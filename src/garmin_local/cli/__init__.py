@@ -48,6 +48,7 @@ def main():
     parse_wellness_parser.add_argument("-m", "--file-merge", help="merge json file with loaded files")
     parse_wellness_parser.add_argument("-o", "--file-output", help="output parse json to file")
     parse_wellness_parser.add_argument("-i", "--file-inplace", help="shortcut for -m FILE -o FILE")
+    parse_wellness_parser.add_argument("-d", "--derive-missing", help="compute derivable missing fields", action="store_true")
     parse_wellness_parser.set_defaults(func=parse_wellness, command="parse_wellness")
 
     # command 'backup-update'

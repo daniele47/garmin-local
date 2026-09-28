@@ -49,7 +49,7 @@ def parse_wellness(args):
         fm = Path(fm)
     if fo is not None:
         fo = Path(fo)
-    _parse_wellness([Path(i) for i in args.filenames], fm, fo)
+    _parse_wellness([Path(i) for i in args.filenames], fm, fo, derive_missing=args.derive_missing)
 
 
 def _parse_file(filetype: str, filename: Path, into_file: Path | None = None):
