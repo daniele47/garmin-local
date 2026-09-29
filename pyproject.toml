@@ -15,6 +15,11 @@ dependencies = [
 dev = [
     "pytest>=9.1.1",
 ]
+graph = [
+    "pyqtgraph>=0.13",
+    "pyqt6>=6.7",
+    "numpy>=2.5.3",
+]
 
 [project.scripts]
 gl = "garmin_local.cli:main"
