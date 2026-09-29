@@ -43,7 +43,9 @@ fi
 
 # sync in download direction
 if [[ "$SYNC_DIRECTION" == "download" ]]; then
-    echo -n "Directory missing. Do you want to download into '$TARGET_DIR'? [y/n] "
+    extra_msg=""
+    if [[ -d "$TARGET_DIR" ]]; then extra_msg=" (NOTE: current target directory will be purged) "; fi
+    echo -n "Do you want to download into '$TARGET_DIR'$extra_msg? [y/n] "
     if ! read -r answer || [[ "$answer" != "y" ]]; then
         exit
     fi
@@ -57,6 +59,7 @@ if [[ "$SYNC_DIRECTION" == "download" ]]; then
         unzip -q "$ARCHIVE_NAME"
 
         echo "- moving unpacked directory into '$TARGET_DIR'..."
+        rm -rf "$TARGET_DIR"
         mv "$TMP_DIR/$DIRNAME" "$TARGET_DIR"
 
         echo "- creating and initializing git repository in '$TARGET_DIR'..."
@@ -68,7 +71,8 @@ if [[ "$SYNC_DIRECTION" == "download" ]]; then
 
 # sync in upload direction
 elif [[ "$SYNC_DIRECTION" == "upload" ]]; then
-    echo -n "Do you really want to compress and sync directory '$TARGET_DIR'? [y/n] "
+    echo -e "\e[1;33mWARNING: IT'S REALLY EASY TO LOSE DATA IF YOUR CURRENT UPLOADED DATA ISN'T UP TO DATE WITH CURRENT REMOTE DATA!\e[m"
+    echo -n "Do you really want to upload directory '$TARGET_DIR'? [y/n] "
     if ! read -r answer || [[ "$answer" != "y" ]]; then
         exit
     fi
