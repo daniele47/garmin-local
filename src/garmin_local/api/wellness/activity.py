@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta
-from itertools import pairwise
+from itertools import chain, pairwise
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sortedcontainers_pydantic import SortedDict
@@ -17,9 +17,11 @@ class TimeInZone(BaseModel):
 class Segment(BaseModel):
     # time
     time_range: TimeRange
+    total_time: Seconds | None = None
     total_timer_time: Seconds | None = None
     total_moving_time: Seconds | None = None
     # speed
+    avg_speed: MetersPerSecond | None = None
     avg_timer_speed: MetersPerSecond | None = None
     avg_moving_speed: MetersPerSecond | None = None
     max_speed: MetersPerSecond | None = None
@@ -117,10 +119,12 @@ class ActivityPayload(BaseModel):
         activity_range = self.time_range()
 
         # assert elapsed_time >= timer_timer >= moving time
-        for session in self.sessions:
-            elapsed_time = session.time_range.duration().total_seconds()
-            timer_time = session.total_timer_time
-            moving_time = session.total_moving_time
+        for segment in chain(self.sessions, self.laps):
+            elapsed_time = segment.time_range.duration().total_seconds()
+            timer_time = segment.total_timer_time
+            moving_time = segment.total_moving_time
+            if segment.total_time is not None and segment.total_time != segment.time_range.duration().total_seconds():
+                raise ValueError(f"total time ({segment.total_time}) doesn't match time range ({segment.time_range})!")
             if timer_time is not None:
                 if timer_time < 0:
                     raise ValueError(f"timer time ({timer_time}) cannot be negative")
@@ -313,6 +317,10 @@ def _derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], 
         segment.total_work = tot_power
 
     # (2nd pass) timer time and speed
+    if segment.total_time is None:
+        segment.total_time = segment.time_range.duration().total_seconds()
+    if segment.avg_speed is None and segment.total_distance is not None and segment.total_time > 0:
+        segment.avg_speed = segment.total_distance / segment.total_time
     if segment.total_timer_time is None:
         overlapping_pauses = (overlap.duration() for pause in pauses if (overlap := segment.time_range.intersection(pause.time_range)) is not None)
         paused_time = sum(overlapping_pauses, timedelta())
