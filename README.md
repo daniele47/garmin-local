@@ -11,5 +11,5 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ```python
 export APP=
-uv run pyinstaller --onefile --name gl --clean ./build/$APP.py
+uv run pyinstaller --onefile --name gl --clean ./build_scripts/$APP.py
 ```
