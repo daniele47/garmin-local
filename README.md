@@ -13,3 +13,8 @@ This project aims to replace garmin connect for data visualization, using garmin
 export APP=
 uv run pyinstaller --onefile --name gl --clean ./build_scripts/$APP.py
 ```
+
+## IDEAS
+
+- Use a very simple html static server as GUI visualizer
+    - use `Map Libre JS` to render activity maps
