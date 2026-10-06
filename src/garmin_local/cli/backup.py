@@ -14,7 +14,7 @@ _PARSED_DIR = ".parsed"
 
 def backup_update(args):
     _backup_update(Path(args.src), Path(args.dst), args.delete_src)
-    if args.parse or input(f"Do you want to parse '{args.dst}' into wellness json file? [y/n] ") == "y":
+    if args.parse or input(f"Do you want to parse '{args.dst}' files? [y/n] ") == "y":
         _backup_parse(Path(args.dst), args.clear)
 
 
