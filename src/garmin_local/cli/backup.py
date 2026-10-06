@@ -52,27 +52,24 @@ def _backup_parse(src_dir: Path, clear_parsed: bool):
             subdir.mkdir(parents=True, exist_ok=True)
 
     # parse file by file, if parsed file is missing
-    counter = 0
-    for file in files:
-        parsed_file = parsed_dir / file.with_name(file.name + ".json")
-        source_file = src_dir / file
-        if not parsed_file.exists():
-            counter += 1
-            parsed = None
-            try:
-                parsed = parse_garmin_fit_into_payload_wellness(source_file, validate=True)
-                _LOG.debug("(%d) Parsed file %s: OK!", counter, source_file)
-            except EmptyPayloadError as e:
-                _LOG.warning("(%d) Failed to parse file %s: %s", counter, source_file, e)
-            if parsed is None:
-                parsed_file.write_text("{}")
-            else:
-                for activity in parsed.activity:
-                    activity.derive_missing()
-                parsed_file.write_text(parsed.model_dump_json(indent=2))
-
-    if counter == 0:
+    files_to_parse = ((src_dir / f, src_dir / _PARSED_DIR / Path(str(f) + ".json")) for f in _find_files(src_dir))
+    files_to_parse = [(i, f) for (i, f) in files_to_parse if not f.exists()]
+    nfiles_to_parse = len(files_to_parse)
+    if len(files_to_parse) == 0:
         _LOG.info("All files are already parsed!")
+    for i, (source_file, parsed_file) in enumerate(files_to_parse, start=1):
+        parsed = None
+        try:
+            parsed = parse_garmin_fit_into_payload_wellness(source_file, validate=True)
+            _LOG.debug("(%d/%d) Parsed file %s: OK!", i, nfiles_to_parse, source_file)
+        except EmptyPayloadError as e:
+            _LOG.warning("(%d/%d) Failed to parse file %s: %s", i, nfiles_to_parse, source_file, e)
+        if parsed is None:
+            parsed_file.write_text("{}")
+        else:
+            for activity in parsed.activity:
+                activity.derive_missing()
+            parsed_file.write_text(parsed.model_dump_json(indent=2))
 
 
 def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool):
