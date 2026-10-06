@@ -3,6 +3,7 @@ from pathlib import Path
 
 from garmin_fit_sdk import Stream
 
+from ..errors import EmptyPayloadError
 from ..parsers.garmin import FitTypes, parse_garmin_fit_into_type
 from ..parsers.garmin.activity import parse_garmin_fit_into_payload_activity
 from ..parsers.garmin.hrv import parse_garmin_fit_into_payload_hrv
@@ -45,25 +46,34 @@ def _parse_file(filetype: str, filename: Path, into_file: Path | None = None):
     content = filename.read_bytes()
 
     parsed_dict = None
-    match filetype:
-        case "activity":
-            content = Stream.from_byte_array(bytearray(content))
-            parsed_dict = parse_garmin_fit_into_payload_activity(content, validate=True)
-        case "hrv":
-            content = Stream.from_byte_array(bytearray(content))
-            parsed_dict = parse_garmin_fit_into_payload_hrv(content, validate=True)
-        case "monitoring":
-            content = Stream.from_byte_array(bytearray(content))
-            parsed_dict = parse_garmin_fit_into_payload_monitoring(content, validate=True)
-        case "sleep":
-            content = Stream.from_byte_array(bytearray(content))
-            parsed_dict = parse_garmin_fit_into_payload_sleep(content, validate=True)
-        case "wellness":
-            content = Stream.from_byte_array(bytearray(content))
-            parsed_dict = parse_garmin_fit_into_payload_wellness(content, validate=True)
-        case "gpx":
-            content = content.decode("utf-8")
-            parsed_dict = parse_gpx_into_gpx_payload(content, validate=True)
+    try:
+        match filetype:
+            case "activity":
+                content = Stream.from_byte_array(bytearray(content))
+                parsed_dict = parse_garmin_fit_into_payload_activity(content, validate=True)
+            case "hrv":
+                content = Stream.from_byte_array(bytearray(content))
+                parsed_dict = parse_garmin_fit_into_payload_hrv(content, validate=True)
+            case "monitoring":
+                content = Stream.from_byte_array(bytearray(content))
+                parsed_dict = parse_garmin_fit_into_payload_monitoring(content, validate=True)
+            case "sleep":
+                content = Stream.from_byte_array(bytearray(content))
+                parsed_dict = parse_garmin_fit_into_payload_sleep(content, validate=True)
+            case "wellness":
+                content = Stream.from_byte_array(bytearray(content))
+                parsed_dict = parse_garmin_fit_into_payload_wellness(content, validate=True)
+            case "gpx":
+                content = content.decode("utf-8")
+                parsed_dict = parse_gpx_into_gpx_payload(content, validate=True)
+    except EmptyPayloadError:
+        _LOG.warning("Parsed file is empty!")
+        if into_file is None:
+            print("{}")
+        else:
+            _LOG.info("Writing to output file (%s) ...", into_file)
+            into_file.write_text("{}")
+        return
     if into_file is None:
         json = parsed_dict.model_dump_json(indent=2)
         print(json)
