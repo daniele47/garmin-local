@@ -73,10 +73,6 @@ def _parse_file(filetype: str, filename: Path, into_file: Path | None = None):
         case "wellness":
             content = Stream.from_byte_array(bytearray(content))
             parsed_dict = parse_garmin_fit_into_payload_wellness(content, validate=True)
-        case "course":
-            content = Stream.from_byte_array(bytearray(content))
-            raise ValueError("todo: course parser")
-            # validate_api = parse_garmin_fit_into_payload_course(content)
         case "gpx":
             content = content.decode("utf-8")
             parsed_dict = parse_gpx_into_gpx_payload(content, validate=True)
@@ -86,39 +82,4 @@ def _parse_file(filetype: str, filename: Path, into_file: Path | None = None):
     else:
         _LOG.info("Writing to output file (%s) ...", into_file)
         json = parsed_dict.model_dump_json()
-        into_file.write_text(json)
-
-
-def _parse_wellness(filenames: list[Path], merge_file: Path | None = None, into_file: Path | None = None, derive_missing: bool = False):
-    wellness = {}
-    if merge_file is not None and merge_file.exists():
-        _LOG.info("Parsing merge file (%s) ...", merge_file)
-        model_json = WellnessPayload.model_validate_json(merge_file.read_text())
-        merge_wellness_payloads(wellness, model_json.model_dump())
-    files = len(filenames)
-    _LOG.info("Parsing files...")
-    from . import display_progress
-
-    for i, f in enumerate(filenames, start=1):
-        try:
-            f = Path(f)
-            merge_wellness_payloads(wellness, parse_garmin_fit_into_payload_wellness(f))
-            display_progress(f"Parsed file {f}: OK!", i, files)
-        except EmptyPayloadError as e:
-            display_progress()
-            _LOG.warning("Failed to parse file %s: %s", f, e)
-    display_progress()
-
-    # validate wellness
-    wellness = WellnessPayload.model_validate(wellness)
-    if derive_missing:
-        for activity in wellness.activity:
-            activity.derive_missing() 
-
-    if into_file is None:
-        json = wellness.model_dump_json(indent=2)
-        print(json)
-    else:
-        _LOG.info("Writing to output file (%s) ...", into_file)
-        json = wellness.model_dump_json()
         into_file.write_text(json)

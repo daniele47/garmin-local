@@ -1,25 +1,24 @@
-import json
 import logging
 import shutil
 from filecmp import cmp
 from pathlib import Path
 
-from .parse import _parse_wellness
+from ..errors import EmptyPayloadError
+from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
 
-_DIRS = ["Activity", "Sleep", "HRVStatus", "Monitor"]
 _LOG = logging.getLogger(__name__)
-_WELLNESS_FILE = "wellness.json"
-_METADATA_FILE = "metadata.json"
+_DIRS = ["Activity", "Sleep", "HRVStatus", "Monitor"]
+_PARSED_DIR = ".parsed"
 
 
 def backup_update(args):
     _backup_update(Path(args.src), Path(args.dst), args.delete_src)
     if args.parse or input(f"Do you want to parse '{args.dst}' into wellness json file? [y/n] ") == "y":
-        _backup_parse(Path(args.dst), args.all)
+        _backup_parse(Path(args.dst), args.clear)
 
 
 def backup_parse(args):
-    _backup_parse(Path(args.dir), args.all)
+    _backup_parse(Path(args.dir), args.clear)
 
 
 def _find_files(base_dir: Path) -> list[Path]:
@@ -32,31 +31,44 @@ def _find_files(base_dir: Path) -> list[Path]:
     return files
 
 
-def _backup_parse(src_dir: Path, parse_all: bool):
-    metadata_file = src_dir / Path(_METADATA_FILE)
-    wellness_file = src_dir / Path(_WELLNESS_FILE)
-    parsed_files = []
+def _backup_parse(src_dir: Path, clear_parsed: bool):
+    parsed_dir = src_dir / Path(_PARSED_DIR)
 
-    # load metadata file
-    if not parse_all and metadata_file.exists():
-        try:
-            parsed_files = [Path(i) for i in json.loads(metadata_file.read_text())["parsed_files"]]
-            _LOG.info(f"Loading already parsed files from {metadata_file}")
-        except Exception:  # noqa
-            _LOG.warning(f"Skipping invalid metadata file: {metadata_file}")
+    # find files to parse
+    files = [i for i in _find_files(src_dir)]
 
-    # load into wellness json file
-    found_files = [i for i in _find_files(src_dir)]
-    files = [src_dir / i for i in sorted(set(found_files) - set(parsed_files))]
-    if parse_all:
-        _parse_wellness(files, into_file=wellness_file, derive_missing=True)
-    else:
-        _parse_wellness(files, merge_file=wellness_file, into_file=wellness_file, derive_missing=True)
+    # cleanup parsed if requested and create dir structure
+    if clear_parsed:
+        _LOG.info("Cleaning up parsed directory: %s", parsed_dir)
+        shutil.rmtree(parsed_dir)
+    for directory in _DIRS:
+        subdir = parsed_dir / directory
+        if not subdir.exists():
+            _LOG.info("Creating missing parser directory: %s", subdir)
+            subdir.mkdir(parents=True, exist_ok=True)
 
-    # overwrite metadata file
-    parsed_files = [str(i) for i in sorted(found_files)]
-    metadata_file.write_text(json.dumps({"parsed_files": parsed_files}))
-    _LOG.info(f"Overwriting metadata file ({metadata_file}) with {len(parsed_files)} parsed files ({len(files)} are new)")
+    # parse file by file, if parsed file is missing
+    counter = 0
+    for file in files:
+        parsed_file = parsed_dir / file.with_name(file.name + ".json")
+        source_file = src_dir / file
+        if not parsed_file.exists():
+            counter += 1
+            parsed = None
+            try:
+                parsed = parse_garmin_fit_into_payload_wellness(source_file, validate=True)
+                _LOG.debug("(%d) Parsed file %s: OK!", counter, source_file)
+            except EmptyPayloadError as e:
+                _LOG.warning("(%d) Failed to parse file %s: %s", counter, source_file, e)
+            if parsed is None:
+                parsed_file.write_text("{}")
+            else:
+                for activity in parsed.activity:
+                    activity.derive_missing()
+                parsed_file.write_text(parsed.model_dump_json(indent=2))
+
+    if counter == 0:
+        _LOG.info("All files are already parsed!")
 
 
 def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool):

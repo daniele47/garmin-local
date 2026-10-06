@@ -4,9 +4,9 @@ import sys
 from pathlib import Path
 
 from .backup import backup_parse, backup_update
-from .parse import parse_file, parse_wellness
+from .parse import parse_file
 
-_TYPES = ["activity", "hrv", "monitoring", "sleep", "wellness", "course", "gpx"]
+_TYPES = ["activity", "hrv", "monitoring", "sleep", "wellness", "gpx"]
 
 
 def setup_logging(verbosity: int) -> None:
@@ -17,15 +17,6 @@ def setup_logging(verbosity: int) -> None:
         datefmt="%Y-%m-%d %H:%M:%S",
         stream=sys.stderr,
     )
-
-
-def display_progress(msg: str | None = None, curr: int | None = None, tot: int | None = None):
-    if msg is None:
-        msg = ""
-    if curr and tot:
-        msg = f"({curr}/{tot}) {msg}"
-    sys.stderr.write(f"\r\033[K{msg}\r")
-    sys.stderr.flush()
 
 
 def main():
@@ -42,28 +33,19 @@ def main():
     parse_parser.add_argument("-o", "--file-output", help="output parsed json to file")
     parse_parser.set_defaults(func=parse_file, command="parse")
 
-    # command 'parse-wellness'
-    parse_wellness_parser = subparsers.add_parser("parse-wellness", help="parse wellness data", aliases=["pw"])
-    parse_wellness_parser.add_argument("filenames", help="path to the wellness files to parse", nargs="+", default=None)
-    parse_wellness_parser.add_argument("-m", "--file-merge", help="merge json file with loaded files")
-    parse_wellness_parser.add_argument("-o", "--file-output", help="output parse json to file")
-    parse_wellness_parser.add_argument("-i", "--file-inplace", help="shortcut for -m FILE -o FILE")
-    parse_wellness_parser.add_argument("-d", "--derive-missing", help="compute derivable missing fields", action="store_true")
-    parse_wellness_parser.set_defaults(func=parse_wellness, command="parse_wellness")
-
     # command 'backup-update'
     backup_update_parser = subparsers.add_parser("backup-update", help="update backup directory with new data", aliases=["bu"])
     backup_update_parser.add_argument("src", help="path to the source directory")
     backup_update_parser.add_argument("dst", help="path to the destination directory")
     backup_update_parser.add_argument("-d", "--delete-src", help="delete source directory", action="store_true")
     backup_update_parser.add_argument("-p", "--parse", help="parse files in destination directory", action="store_true")
-    backup_update_parser.add_argument("-a", "--all", help="parse all files, ignoring metadata and wellness json", action="store_true")
+    backup_update_parser.add_argument("-c", "--clear", help="clear parsed files", action="store_true")
     backup_update_parser.set_defaults(func=backup_update, command="backup_update")
 
     # command 'backup-parse'
     backup_parse_parser = subparsers.add_parser("backup-parse", help="parse wellness files inside a directory", aliases=["bp"])
     backup_parse_parser.add_argument("dir", help="path to the backup directory")
-    backup_parse_parser.add_argument("-a", "--all", help="parse all files, ignoring metadata and wellness json", action="store_true")
+    backup_parse_parser.add_argument("-c", "--clear", help="clear parsed files", action="store_true")
     backup_parse_parser.set_defaults(func=backup_parse, command="backup_parse")
 
     # parse args
@@ -74,12 +56,6 @@ def main():
         case "parse":
             if not Path(args.filename).is_file():
                 parse_parser.error(f"Not a file: {args.filename}")
-        case "parse_wellness":
-            for f in args.filenames:
-                if not Path(f).is_file():
-                    parse_wellness_parser.error(f"Not a file: {f}")
-            if args.file_inplace and (args.file_merge or args.file_output):
-                parse_wellness_parser.error("--file-inplace cannot be combined with --file-merge or --file-output")
         case "backup_update":
             for f in (Path(args.src), Path(args.dst)):
                 if not f.is_dir():
