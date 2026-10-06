@@ -49,17 +49,18 @@ def parse_file(args):
 
 
 def parse_wellness(args):
-    into_file = Path(args.file_output)
+    into_file = None if args.file_output is None else Path(args.file_output)
 
     # accumulate into wellness dict
     parsed_wellness = {}
+    nfiles = len(args.filename)
     for i, file in enumerate(args.filename, start=1):
         content = Path(file).read_text()
         try:
             merge_wellness_payloads(parsed_wellness, WellnessPayload.model_validate_json(content).model_dump())
-            _LOG.debug("(%d) Parsed json file '%s': OK!", i, file)
+            _LOG.debug("(%d/%d) Parsed json file '%s': OK!", i, nfiles, file)
         except EmptyPayloadError as e:
-            _LOG.warning("(%d) Failed to parse file %s: %s", i, file, e)
+            _LOG.warning("(%d/%d) Failed to parse file %s: %s", i, nfiles, file, e)
 
     # validate final result
     parsed_wellness = WellnessPayload.model_validate(parsed_wellness)
