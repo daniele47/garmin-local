@@ -45,10 +45,10 @@ def parse_file(args):
     fo = args.file_output
     if fo is not None:
         fo = Path(fo)
-    _parse_file(filetype, Path(filename), fo)
+    _parse_file(filetype, Path(filename), fo, args.derive_missing)
 
 
-def _parse_file(filetype: str, filename: Path, into_file: Path | None = None):
+def _parse_file(filetype: str, filename: Path, into_file: Path | None = None, derive_missing: bool = False):
     _LOG.info("Parsing file %s as %s...", filename, filetype)
     content = filename.read_bytes()
 
@@ -69,6 +69,9 @@ def _parse_file(filetype: str, filename: Path, into_file: Path | None = None):
             case "activity":
                 content = Stream.from_byte_array(bytearray(content))
                 parsed_dict = parse_garmin_fit_into_payload_activity(content, validate=True)
+                if derive_missing:
+                    _LOG.info("deriving missing for activity payload")
+                    parsed_dict.derive_missing()
             case "hrv":
                 content = Stream.from_byte_array(bytearray(content))
                 parsed_dict = parse_garmin_fit_into_payload_hrv(content, validate=True)
@@ -86,6 +89,9 @@ def _parse_file(filetype: str, filename: Path, into_file: Path | None = None):
                 parsed_dict = parse_gpx_into_gpx_payload(content, validate=True)
             case "json-activity":
                 parsed_dict = ActivityPayload.model_validate_json(content.decode("utf-8"))
+                if derive_missing:
+                    _LOG.info("deriving missing for activity payload")
+                    parsed_dict.derive_missing()
             case "json-hrv":
                 parsed_dict = HrvPayload.model_validate_json(content.decode("utf-8"))
             case "json-monitoring":
@@ -94,6 +100,10 @@ def _parse_file(filetype: str, filename: Path, into_file: Path | None = None):
                 parsed_dict = SleepPayload.model_validate_json(content.decode("utf-8"))
             case "json-wellness":
                 parsed_dict = WellnessPayload.model_validate_json(content.decode("utf-8"))
+                if derive_missing:
+                    _LOG.info("deriving missing for activities in wellness payload")
+                    for activity in parsed_dict:
+                        activity.derive_missing()
             case "json":
                 # ordered based on how relevant each type i think is
                 for p, t in (
@@ -106,6 +116,15 @@ def _parse_file(filetype: str, filename: Path, into_file: Path | None = None):
                     try:
                         parsed_dict = p.model_validate_json(content.decode("utf-8"))
                         _LOG.info("Detected type %s", t)
+                        match t:
+                            case "json-activity":
+                                if derive_missing:
+                                    _LOG.info("deriving missing for activity payload")
+                                    parsed_dict.derive_missing()
+                            case "json-wellness":
+                                _LOG.info("deriving missing for activities in wellness payload")
+                                for activity in parsed_dict:
+                                    activity.derive_missing()
                         break
                     except Exception:
                         _LOG.debug("Failed to parse file as %s", t)
