@@ -44,7 +44,7 @@ def main():
     parse_parser.add_argument("filename", help="path to the file to parse", default=None)
     parse_parser.add_argument("-t", "--type", help="type of file to parse", choices=_TYPES)
     parse_parser.add_argument("-o", "--file-output", help="output parsed json to file")
-    parse_parser.add_argument("-d", "--derive-missing", help="derive missing data where possible")
+    parse_parser.add_argument("-d", "--derive-missing", help="derive missing data where possible", action="store_true")
     parse_parser.set_defaults(func=parse_file, command="parse")
 
     # command 'backup-update'
