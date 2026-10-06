@@ -1,5 +1,6 @@
 import logging
 import shutil
+import sys
 from filecmp import cmp
 from pathlib import Path
 
@@ -36,6 +37,9 @@ def _backup_parse(src_dir: Path, clear_parsed: bool):
 
     # find files to parse
     files = [i for i in _find_files(src_dir)]
+    if len(files) == 0:
+        _LOG.error("No file was found! Quitting...")
+        sys.exit(1)
 
     # cleanup parsed if requested and create dir structure
     if clear_parsed:
