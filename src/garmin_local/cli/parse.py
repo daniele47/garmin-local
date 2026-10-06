@@ -3,7 +3,7 @@ from pathlib import Path
 
 from garmin_fit_sdk import Stream
 
-from ..api.wellness import WellnessPayload
+from ..api.wellness import WellnessPayload, merge_wellness_payloads
 from ..api.wellness.activity import ActivityPayload
 from ..api.wellness.hrv import HrvPayload
 from ..api.wellness.monitoring import MonitoringPayload
@@ -46,6 +46,37 @@ def parse_file(args):
     if fo is not None:
         fo = Path(fo)
     _parse_file(filetype, Path(filename), fo, args.derive_missing)
+
+
+def parse_wellness(args):
+    into_file = Path(args.file_output)
+
+    # accumulate into wellness dict
+    parsed_wellness = {}
+    for i, file in enumerate(args.filename, start=1):
+        content = Path(file).read_text()
+        try:
+            merge_wellness_payloads(parsed_wellness, WellnessPayload.model_validate_json(content).model_dump())
+            _LOG.debug("(%d) Parsed json file '%s': OK!", i, file)
+        except EmptyPayloadError as e:
+            _LOG.warning("(%d) Failed to parse file %s: %s", i, file, e)
+
+    # validate final result
+    parsed_wellness = WellnessPayload.model_validate(parsed_wellness)
+
+    # derive missing if requested
+    if args.derive_missing:
+        for activity in parsed_wellness.activity:
+            activity.derive_missing()
+
+    # output parsed result to stdout or file
+    if into_file is None:
+        json = parsed_wellness.model_dump_json(indent=2)
+        print(json)
+    else:
+        _LOG.info("Writing to output file (%s) ...", into_file)
+        json = parsed_wellness.model_dump_json()
+        into_file.write_text(json)
 
 
 def _parse_file(filetype: str, filename: Path, into_file: Path | None = None, derive_missing: bool = False):
