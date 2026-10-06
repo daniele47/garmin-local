@@ -3,8 +3,6 @@ from pathlib import Path
 
 from garmin_fit_sdk import Stream
 
-from ..api.wellness import WellnessPayload, merge_wellness_payloads
-from ..errors import EmptyPayloadError
 from ..parsers.garmin import FitTypes, parse_garmin_fit_into_type
 from ..parsers.garmin.activity import parse_garmin_fit_into_payload_activity
 from ..parsers.garmin.hrv import parse_garmin_fit_into_payload_hrv
@@ -40,16 +38,6 @@ def parse_file(args):
     if fo is not None:
         fo = Path(fo)
     _parse_file(filetype, Path(filename), fo)
-
-
-def parse_wellness(args):
-    fm = args.file_merge or args.file_inplace
-    fo = args.file_output or args.file_inplace
-    if fm is not None:
-        fm = Path(fm)
-    if fo is not None:
-        fo = Path(fo)
-    _parse_wellness([Path(i) for i in args.filenames], fm, fo, derive_missing=args.derive_missing)
 
 
 def _parse_file(filetype: str, filename: Path, into_file: Path | None = None):
