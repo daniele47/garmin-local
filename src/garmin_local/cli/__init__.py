@@ -6,7 +6,20 @@ from pathlib import Path
 from .backup import backup_parse, backup_update
 from .parse import parse_file
 
-_TYPES = ["activity", "hrv", "monitoring", "sleep", "wellness", "gpx"]
+_TYPES = [
+    "activity",
+    "hrv",
+    "monitoring",
+    "sleep",
+    "wellness",
+    "gpx",
+    "json",
+    "json-activity",
+    "json-hrv",
+    "json-monitoring",
+    "json-sleep",
+    "json-wellness",
+]
 
 
 def setup_logging(verbosity: int) -> None:

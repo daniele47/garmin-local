@@ -3,9 +3,8 @@ from datetime import datetime
 
 from pydantic import ConfigDict, validate_call
 
-from garmin_local.errors import EmptyPayloadError
-
 from ...api.wellness.activity import ActivityPayload
+from ...errors import EmptyPayloadError
 from ..gpx import GpxInput, parse_gpx_into_content
 
 

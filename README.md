@@ -18,7 +18,8 @@ uv run pyinstaller --onefile --name gl --clean ./build_scripts/$APP.py
 
 - Use a very simple html static server as GUI visualizer
     - use `Map Libre JS` to render activity maps
-- rewrite parse wellness to accept ALL formats (activity, hrv, sleep, monitoring AND ALSO the respective invididual json files OR the complessive wellness json file)
+- [x] rewrite parse wellness to accept ALL formats (activity, hrv, sleep, monitoring AND ALSO the respective invididual json files OR the complessive wellness json file)
+    - add an option to `derive_missing` (currently this applies only to activity files. just warn if the flag is used on an invalid file, but don't error)
 - add a `parse wellness` command that accepts multiple files OF ALL KIND and accumulates them into a single json stream (and send it to stdout, or to a --output-file)
 - add a `backup query` command that cumulates all parsed json files into one json stream, and can apply basic filtering:
     - `--from`, `--to` to specify time range to filter for

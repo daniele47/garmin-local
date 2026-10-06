@@ -1,6 +1,6 @@
 from math import atan2, cos, radians, sin, sqrt
 
-from garmin_local.api.shared.values import Latitude, Longitude, Meters
+from ..api.shared.values import Latitude, Longitude, Meters
 
 
 # LOCATION COMPUTATIONS #

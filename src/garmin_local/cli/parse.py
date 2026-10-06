@@ -3,6 +3,11 @@ from pathlib import Path
 
 from garmin_fit_sdk import Stream
 
+from ..api.wellness import WellnessPayload
+from ..api.wellness.activity import ActivityPayload
+from ..api.wellness.hrv import HrvPayload
+from ..api.wellness.monitoring import MonitoringPayload
+from ..api.wellness.sleep import SleepPayload
 from ..errors import EmptyPayloadError
 from ..parsers.garmin import FitTypes, parse_garmin_fit_into_type
 from ..parsers.garmin.activity import parse_garmin_fit_into_payload_activity
@@ -32,6 +37,8 @@ def parse_file(args):
                         filetype = "hrv"
             case ".gpx":
                 filetype = "gpx"
+            case ".json":
+                filetype = "json"
         if filetype is None:
             raise ValueError(f"Could not detect filetype for file {filename}")
         _LOG.info(f"Detected filetype: {filetype}")
@@ -44,6 +51,17 @@ def parse_file(args):
 def _parse_file(filetype: str, filename: Path, into_file: Path | None = None):
     _LOG.info("Parsing file %s as %s...", filename, filetype)
     content = filename.read_bytes()
+
+    # check for empty json file (aka with only {})
+    # NOTE: checks only small files, since this isn't free
+    if filetype.startswith("json") and len(content) <= 10 and content.decode("utf-8").strip() == "{}":
+        _LOG.warning("Parsed json file is empty!")
+        if into_file is None:
+            print("{}")
+        else:
+            _LOG.info("Writing to output file (%s) ...", into_file)
+            into_file.write_text("{}")
+        return
 
     parsed_dict = None
     try:
@@ -66,6 +84,31 @@ def _parse_file(filetype: str, filename: Path, into_file: Path | None = None):
             case "gpx":
                 content = content.decode("utf-8")
                 parsed_dict = parse_gpx_into_gpx_payload(content, validate=True)
+            case "json-activity":
+                parsed_dict = ActivityPayload.model_validate_json(content.decode("utf-8"))
+            case "json-hrv":
+                parsed_dict = HrvPayload.model_validate_json(content.decode("utf-8"))
+            case "json-monitoring":
+                parsed_dict = MonitoringPayload.model_validate_json(content.decode("utf-8"))
+            case "json-sleep":
+                parsed_dict = SleepPayload.model_validate_json(content.decode("utf-8"))
+            case "json-wellness":
+                parsed_dict = WellnessPayload.model_validate_json(content.decode("utf-8"))
+            case "json":
+                # ordered based on how relevant each type i think is
+                for p, t in (
+                    (WellnessPayload, "json-wellness"),
+                    (ActivityPayload, "json-activity"),
+                    (MonitoringPayload, "json-monitoring"),
+                    (SleepPayload, "json-sleep"),
+                    (HrvPayload, "json-hrv"),
+                ):
+                    try:
+                        parsed_dict = p.model_validate_json(content.decode("utf-8"))
+                        _LOG.info("Detected type %s", t)
+                        break
+                    except Exception:
+                        _LOG.debug("Failed to parse file as %s", t)
     except EmptyPayloadError:
         _LOG.warning("Parsed file is empty!")
         if into_file is None:
