@@ -59,15 +59,11 @@ def _backup_parse(src_dir: Path, clear_parsed: bool):
     if len(files_to_parse) == 0:
         _LOG.info("All files are already parsed!")
     for i, (source_file, parsed_file) in enumerate(files_to_parse, start=1):
-        parsed = None
         parsed = parse_garmin_fit_into_payload_wellness(source_file, validate=True)
         _LOG.debug("(%d/%d) Parsed file: %s", i, nfiles_to_parse, source_file)
-        if parsed is None:
-            parsed_file.write_text("{}")
-        else:
-            for activity in parsed.activity:
-                activity.derive_missing()
-            parsed_file.write_text(parsed.model_dump_json(indent=2))
+        for activity in parsed.activity:
+            activity.derive_missing()
+        parsed_file.write_text(parsed.model_dump_json(indent=2))
 
 
 def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool):

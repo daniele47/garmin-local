@@ -80,17 +80,6 @@ def _parse_file(filetype: str, filename: Path, into_file: Path | None = None, de
     _LOG.info("Parsing file %s as %s...", filename, filetype)
     content = filename.read_bytes()
 
-    # check for empty json file (aka with only {})
-    # NOTE: checks only small files, since this isn't free
-    if filetype.startswith("json") and len(content) <= 10 and content.decode("utf-8").strip() == "{}":
-        _LOG.warning("Parsed json file is empty!")
-        if into_file is None:
-            print("{}")
-        else:
-            _LOG.info("Writing to output file (%s) ...", into_file)
-            into_file.write_text("{}")
-        return
-
     parsed_dict = None
     match filetype:
         case "activity":
