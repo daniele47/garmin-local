@@ -16,6 +16,7 @@ uv run pyinstaller --onefile --name gl --clean ./build_scripts/$APP.py
 
 ## IDEAS
 
+- Make parsers able to handle `.gz` compression transparently
 - Add a command to get `time_range` of a wellness json file (it parses it and find earliest and latest datetime, and write timerange as json to stdout)
     - [x] add method to get time range for all payloads
 - Add a way to cumulatively add parsed wellness json into monthly wellness json 
