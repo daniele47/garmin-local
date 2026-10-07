@@ -34,12 +34,11 @@ def parse_wellness(args):
             activity.derive_missing()
 
     # output parsed result to stdout or file
+    json = parsed_wellness.model_dump_json(indent=JSON_INDENT)
     if into_file is None:
-        json = parsed_wellness.model_dump_json(indent=JSON_INDENT)
         print(json)
     else:
         _LOG.info("Writing to output file (%s) ...", into_file)
-        json = parsed_wellness.model_dump_json()
         into_file.write_text(json)
 
 
