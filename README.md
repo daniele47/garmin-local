@@ -16,9 +16,11 @@ uv run pyinstaller --onefile --name gl --clean ./build_scripts/$APP.py
 
 ## IDEAS
 
+- Add y/n flags to auto answer all prompts
+- Add a command to get time_range of a wellness json file (it parses it and find earliest and latest datetime, and write timerange as json to stdout)
+- Add a way to cumulatively add parsed wellness json into monthly wellness json 
+    - Note: give months an extra early and late day so timezones all work + avoid hard cutting aka split based on original files ONLY
+    - This means FILES CAN BE DUPLICATED INTO 2 consecutive months!
+
 - Use a very simple html static server as GUI visualizer
     - use `Map Libre JS` to render activity maps
-- add a `backup query` command that cumulates all parsed json files into one json stream, and can apply basic filtering:
-    - `--from`, `--to` to specify time range to filter for
-    - `--type` to specify `activity`, `monitoring`, ... (or multiple of them. DEFAULT=all of them)
-    - allow input from stdin or allow specifying a directory or files (decide how)
