@@ -2,7 +2,9 @@ import sys
 
 
 class Prompt:
-    def __init__(self, answer_yes: bool, answer_no: bool):
+    _PROMPT = None
+
+    def __init__(self, answer_yes: bool = False, answer_no: bool = False):
         assert not answer_yes or not answer_no
         self.answer_yes = answer_yes
         self.answer_no = answer_no

@@ -4,6 +4,8 @@ import sys
 from filecmp import cmp
 from pathlib import Path
 
+from garmin_local.cli.prompt import Prompt
+
 from ..errors import EmptyPayloadError
 from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
 
@@ -14,7 +16,7 @@ _PARSED_DIR = ".parsed"
 
 def backup_update(args):
     _backup_update(Path(args.src), Path(args.dst), args.delete_src)
-    if args.parse or input(f"Do you want to parse '{args.dst}' files? [y/n] ") == "y":
+    if args.parse or Prompt._PROMPT.question(f"Do you want to parse '{args.dst}' files"):
         _backup_parse(Path(args.dst), args.clear)
 
 
@@ -94,6 +96,6 @@ def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool):
             case False, False:
                 _LOG.error("File was removed whilst program was running")
 
-    if delete_src_dir or input(f"Do you want to delete '{src_dir}'? [y/n] ") == "y":
+    if delete_src_dir or Prompt._PROMPT.question(f"Do you want to delete '{src_dir}'"):
         shutil.rmtree(src_dir)
         _LOG.info("Purged Source directory (%s)!", src_dir)

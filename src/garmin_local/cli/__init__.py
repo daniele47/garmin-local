@@ -3,6 +3,8 @@ import logging
 import sys
 from pathlib import Path
 
+from garmin_local.cli.prompt import Prompt
+
 from .backup import backup_parse, backup_update
 from .parse import parse_file, parse_wellness
 
@@ -38,6 +40,8 @@ def main():
 
     # verbosity
     parser.add_argument("-v", "--verbose", action="count", default=0, help="show verbose output")
+    parser.add_argument("-y", "--assume-yes", action="store_true", help="auto answer yes to prompts")
+    parser.add_argument("-n", "--assume-no", action="store_true", help="auto answer no to prompts")
 
     # command 'parse'
     parse_parser = subparsers.add_parser("parse-file", help="parse a file", aliases=["pf"])
@@ -73,6 +77,8 @@ def main():
     args = parser.parse_args()
 
     # checks on parsed parameters
+    if args.assume_yes and args.assume_no:
+        parser.error("assume-yes and assume-no flags cannot be present togheter")
     match args.command:
         case "parse":
             if not Path(args.filename).is_file():
@@ -91,6 +97,9 @@ def main():
         case "backup_parse":
             if not Path(args.dir).is_dir():
                 parse_parser.error(f"Not a dir: {args.dir}")
+
+    # initialize prompt
+    Prompt._PROMPT = Prompt(args.assume_yes, args.assume_no)
 
     # enable logging
     setup_logging(args.verbose)
