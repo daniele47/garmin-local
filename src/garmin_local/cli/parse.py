@@ -2,50 +2,10 @@ import gzip
 import logging
 from pathlib import Path
 
-from garmin_fit_sdk import Stream
-
 from ..api.wellness import WellnessPayload, merge_wellness_payloads
-from ..api.wellness.activity import ActivityPayload
-from ..api.wellness.hrv import HrvPayload
-from ..api.wellness.monitoring import MonitoringPayload
-from ..api.wellness.sleep import SleepPayload
-from ..parsers.garmin import FitTypes, parse_garmin_fit_into_type
-from ..parsers.garmin.activity import parse_garmin_fit_into_payload_activity
-from ..parsers.garmin.hrv import parse_garmin_fit_into_payload_hrv
-from ..parsers.garmin.monitoring import parse_garmin_fit_into_payload_monitoring
-from ..parsers.garmin.sleep import parse_garmin_fit_into_payload_sleep
-from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
-from ..parsers.gpx import parse_gpx_into_gpx_payload
+from .globals import JSON_INDENT
 
 _LOG = logging.getLogger(__name__)
-
-
-def parse_file(args):
-    filename = args.filename
-    filetype = args.type
-    if filetype is None:
-        match Path(filename).suffix.lower():
-            case ".fit":
-                match parse_garmin_fit_into_type(Path(filename)):
-                    case FitTypes.ACTIVITY:
-                        filetype = "activity"
-                    case FitTypes.MONITORING:
-                        filetype = "monitoring"
-                    case FitTypes.SLEEP:
-                        filetype = "sleep"
-                    case FitTypes.HRV:
-                        filetype = "hrv"
-            case ".gpx":
-                filetype = "gpx"
-            case ".json":
-                filetype = "json"
-        if filetype is None:
-            raise ValueError(f"Could not detect filetype for file {filename}")
-        _LOG.info(f"Detected filetype: {filetype}")
-    fo = args.file_output
-    if fo is not None:
-        fo = Path(fo)
-    _parse_file(filetype, Path(filename), fo, args.derive_missing)
 
 
 def parse_wellness(args):
@@ -75,7 +35,7 @@ def parse_wellness(args):
 
     # output parsed result to stdout or file
     if into_file is None:
-        json = parsed_wellness.model_dump_json(indent=4)
+        json = parsed_wellness.model_dump_json(indent=JSON_INDENT)
         print(json)
     else:
         _LOG.info("Writing to output file (%s) ...", into_file)
@@ -86,80 +46,3 @@ def parse_wellness(args):
 def _is_gzip_file(path: Path) -> bool:
     with open(path, "rb") as f:
         return f.read(2) == b"\x1f\x8b"
-
-
-def _parse_file(filetype: str, filename: Path, into_file: Path | None = None, derive_missing: bool = False):
-    _LOG.info("Parsing file %s as %s...", filename, filetype)
-    content = filename.read_bytes()
-
-    parsed_dict = None
-    match filetype:
-        case "activity":
-            content = Stream.from_byte_array(bytearray(content))
-            parsed_dict = parse_garmin_fit_into_payload_activity(content, validate=True)
-            if derive_missing:
-                _LOG.info("deriving missing for activity payload")
-                parsed_dict.derive_missing()
-        case "hrv":
-            content = Stream.from_byte_array(bytearray(content))
-            parsed_dict = parse_garmin_fit_into_payload_hrv(content, validate=True)
-        case "monitoring":
-            content = Stream.from_byte_array(bytearray(content))
-            parsed_dict = parse_garmin_fit_into_payload_monitoring(content, validate=True)
-        case "sleep":
-            content = Stream.from_byte_array(bytearray(content))
-            parsed_dict = parse_garmin_fit_into_payload_sleep(content, validate=True)
-        case "wellness":
-            content = Stream.from_byte_array(bytearray(content))
-            parsed_dict = parse_garmin_fit_into_payload_wellness(content, validate=True)
-        case "gpx":
-            content = content.decode("utf-8")
-            parsed_dict = parse_gpx_into_gpx_payload(content, validate=True)
-        case "json-activity":
-            parsed_dict = ActivityPayload.model_validate_json(content.decode("utf-8"))
-            if derive_missing:
-                _LOG.info("deriving missing for activity payload")
-                parsed_dict.derive_missing()
-        case "json-hrv":
-            parsed_dict = HrvPayload.model_validate_json(content.decode("utf-8"))
-        case "json-monitoring":
-            parsed_dict = MonitoringPayload.model_validate_json(content.decode("utf-8"))
-        case "json-sleep":
-            parsed_dict = SleepPayload.model_validate_json(content.decode("utf-8"))
-        case "json-wellness":
-            parsed_dict = WellnessPayload.model_validate_json(content.decode("utf-8"))
-            if derive_missing:
-                _LOG.info("deriving missing for activities in wellness payload")
-                for activity in parsed_dict:
-                    activity.derive_missing()
-        case "json":
-            # ordered based on how relevant each type i think is
-            for p, t in (
-                (WellnessPayload, "json-wellness"),
-                (ActivityPayload, "json-activity"),
-                (MonitoringPayload, "json-monitoring"),
-                (SleepPayload, "json-sleep"),
-                (HrvPayload, "json-hrv"),
-            ):
-                try:
-                    parsed_dict = p.model_validate_json(content.decode("utf-8"))
-                    _LOG.info("Detected type %s", t)
-                    match t:
-                        case "json-activity":
-                            if derive_missing:
-                                _LOG.info("deriving missing for activity payload")
-                                parsed_dict.derive_missing()
-                        case "json-wellness":
-                            _LOG.info("deriving missing for activities in wellness payload")
-                            for activity in parsed_dict:
-                                activity.derive_missing()
-                    break
-                except Exception:
-                    _LOG.debug("Failed to parse file as %s", t)
-    if into_file is None:
-        json = parsed_dict.model_dump_json(indent=4)
-        print(json)
-    else:
-        _LOG.info("Writing to output file (%s) ...", into_file)
-        json = parsed_dict.model_dump_json()
-        into_file.write_text(json)
