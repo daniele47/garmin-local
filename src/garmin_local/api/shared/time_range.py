@@ -25,3 +25,6 @@ class TimeRange(BaseModel):
 
     def duration(self) -> timedelta:
         return self.end - self.start
+
+    def pretty_fmt(self) -> str:
+        return f"{self.start} -> {self.end}"

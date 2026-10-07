@@ -3,6 +3,7 @@ from itertools import groupby, pairwise
 from pydantic import BaseModel, field_validator
 
 from ...utils.ops import call_field_or_method
+from ..shared.time_range import TimeRange
 from .activity import ActivityPayload
 from .hrv import HrvPayload
 from .monitoring import MonitoringPayload, merge_monitoring_payloads
@@ -47,6 +48,19 @@ class WellnessPayload(BaseModel):
                 raise ValueError(f"overlap: {prev_timerange} and {curr_timerange}")
 
         return dedup
+
+    def time_range(self) -> TimeRange | None:
+        time_ranges = (tr for entry in (*self.sleep, *self.hrv, *self.activity, self.monitoring) if (tr := entry.time_range()) is not None)
+        earliest = None
+        latest = None
+        for tr in time_ranges:
+            if earliest is None or tr.start < earliest:
+                earliest = tr.start
+            if latest is None or tr.end > latest:
+                latest = tr.end
+        if earliest is None or latest is None:
+            return None
+        return TimeRange(start=earliest, end=latest)
 
 
 def merge_wellness_payloads(into: dict, other: dict) -> dict:

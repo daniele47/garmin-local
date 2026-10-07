@@ -16,7 +16,8 @@ uv run pyinstaller --onefile --name gl --clean ./build_scripts/$APP.py
 
 ## IDEAS
 
-- Add a command to get time_range of a wellness json file (it parses it and find earliest and latest datetime, and write timerange as json to stdout)
+- Add a command to get `time_range` of a wellness json file (it parses it and find earliest and latest datetime, and write timerange as json to stdout)
+    - [x] add method to get time range for all payloads
 - Add a way to cumulatively add parsed wellness json into monthly wellness json 
     - Note: give months an extra early and late day so timezones all work + avoid hard cutting aka split based on original files ONLY
     - This means FILES CAN BE DUPLICATED INTO 2 consecutive months!
