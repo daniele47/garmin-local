@@ -22,6 +22,7 @@ uv run pyinstaller --onefile --name gl --clean ./build_scripts/$APP.py
     - Note: give months an extra early and late day so timezones all work + avoid hard cutting aka split based on original files ONLY
     - This means FILES CAN BE DUPLICATED INTO 2 consecutive months!
     - Also: ONLY PARSE already completed months based on current time (with a flag to create also the current month) -> this avoid git versioning storage spike
+    - do this togheter with `backup parser`, cumulated parsed json, and work on monthly aggregates every 250 parsed json files (to avoid RAM implosion if i parse years of data at once!)
 
 - Use a very simple html static server as GUI visualizer
     - use `Map Libre JS` to render activity maps
