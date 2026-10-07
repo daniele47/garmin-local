@@ -1,7 +1,6 @@
 from pydantic import ConfigDict, validate_call
 
 from ...api.wellness.sleep import SleepPayload
-from ...errors import EmptyPayloadError
 from . import FitInput, parse_garmin_fit_into_raw_dict
 
 
@@ -36,10 +35,6 @@ def parse_garmin_fit_into_payload_sleep(fit_input: FitInput, validate: bool = Fa
             levels.append({"time_range": time_range, "value": value})
             start_time = end_time
         result["levels"] = levels
-
-    # empty sleep payload
-    if not result.get("levels"):
-        raise EmptyPayloadError("No levels specified for garmin sleep fit file!")
 
     if validate:
         return SleepPayload.model_validate(result)

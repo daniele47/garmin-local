@@ -1,6 +1,6 @@
 from itertools import pairwise
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, field_validator
 
 from ..shared.time_range import TimeRange
 from ..shared.values import Count, FractionalPercentage, Percentage, SleepLevel
@@ -29,7 +29,7 @@ class SleepLevelRange(BaseModel):
 
 
 class SleepPayload(BaseModel):
-    levels: list[SleepLevelRange] = Field(min_length=1)
+    levels: list[SleepLevelRange] = []
     stats: SleepStats | None = None
 
     @field_validator("levels", mode="after")
@@ -46,7 +46,9 @@ class SleepPayload(BaseModel):
 
         return v
 
-    def time_range(self) -> TimeRange:
+    def time_range(self) -> TimeRange | None:
+        if len(self.levels) == 0:
+            return None
         return TimeRange(
             start=self.levels[0].time_range.start,
             end=self.levels[-1].time_range.end,

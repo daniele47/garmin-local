@@ -8,7 +8,6 @@ from ..api.wellness.activity import ActivityPayload
 from ..api.wellness.hrv import HrvPayload
 from ..api.wellness.monitoring import MonitoringPayload
 from ..api.wellness.sleep import SleepPayload
-from ..errors import EmptyPayloadError
 from ..parsers.garmin import FitTypes, parse_garmin_fit_into_type
 from ..parsers.garmin.activity import parse_garmin_fit_into_payload_activity
 from ..parsers.garmin.hrv import parse_garmin_fit_into_payload_hrv
@@ -56,11 +55,8 @@ def parse_wellness(args):
     nfiles = len(args.filename)
     for i, file in enumerate(args.filename, start=1):
         content = Path(file).read_text()
-        try:
-            merge_wellness_payloads(parsed_wellness, WellnessPayload.model_validate_json(content).model_dump())
-            _LOG.debug("(%d/%d) Parsed json file '%s': OK!", i, nfiles, file)
-        except EmptyPayloadError as e:
-            _LOG.warning("(%d/%d) Failed to parse file %s: %s", i, nfiles, file, e)
+        merge_wellness_payloads(parsed_wellness, WellnessPayload.model_validate_json(content).model_dump())
+        _LOG.debug("(%d/%d) Parsed json file: %s", i, nfiles, file)
 
     # validate final result
     parsed_wellness = WellnessPayload.model_validate(parsed_wellness)
@@ -96,78 +92,69 @@ def _parse_file(filetype: str, filename: Path, into_file: Path | None = None, de
         return
 
     parsed_dict = None
-    try:
-        match filetype:
-            case "activity":
-                content = Stream.from_byte_array(bytearray(content))
-                parsed_dict = parse_garmin_fit_into_payload_activity(content, validate=True)
-                if derive_missing:
-                    _LOG.info("deriving missing for activity payload")
-                    parsed_dict.derive_missing()
-            case "hrv":
-                content = Stream.from_byte_array(bytearray(content))
-                parsed_dict = parse_garmin_fit_into_payload_hrv(content, validate=True)
-            case "monitoring":
-                content = Stream.from_byte_array(bytearray(content))
-                parsed_dict = parse_garmin_fit_into_payload_monitoring(content, validate=True)
-            case "sleep":
-                content = Stream.from_byte_array(bytearray(content))
-                parsed_dict = parse_garmin_fit_into_payload_sleep(content, validate=True)
-            case "wellness":
-                content = Stream.from_byte_array(bytearray(content))
-                parsed_dict = parse_garmin_fit_into_payload_wellness(content, validate=True)
-            case "gpx":
-                content = content.decode("utf-8")
-                parsed_dict = parse_gpx_into_gpx_payload(content, validate=True)
-            case "json-activity":
-                parsed_dict = ActivityPayload.model_validate_json(content.decode("utf-8"))
-                if derive_missing:
-                    _LOG.info("deriving missing for activity payload")
-                    parsed_dict.derive_missing()
-            case "json-hrv":
-                parsed_dict = HrvPayload.model_validate_json(content.decode("utf-8"))
-            case "json-monitoring":
-                parsed_dict = MonitoringPayload.model_validate_json(content.decode("utf-8"))
-            case "json-sleep":
-                parsed_dict = SleepPayload.model_validate_json(content.decode("utf-8"))
-            case "json-wellness":
-                parsed_dict = WellnessPayload.model_validate_json(content.decode("utf-8"))
-                if derive_missing:
-                    _LOG.info("deriving missing for activities in wellness payload")
-                    for activity in parsed_dict:
-                        activity.derive_missing()
-            case "json":
-                # ordered based on how relevant each type i think is
-                for p, t in (
-                    (WellnessPayload, "json-wellness"),
-                    (ActivityPayload, "json-activity"),
-                    (MonitoringPayload, "json-monitoring"),
-                    (SleepPayload, "json-sleep"),
-                    (HrvPayload, "json-hrv"),
-                ):
-                    try:
-                        parsed_dict = p.model_validate_json(content.decode("utf-8"))
-                        _LOG.info("Detected type %s", t)
-                        match t:
-                            case "json-activity":
-                                if derive_missing:
-                                    _LOG.info("deriving missing for activity payload")
-                                    parsed_dict.derive_missing()
-                            case "json-wellness":
-                                _LOG.info("deriving missing for activities in wellness payload")
-                                for activity in parsed_dict:
-                                    activity.derive_missing()
-                        break
-                    except Exception:
-                        _LOG.debug("Failed to parse file as %s", t)
-    except EmptyPayloadError:
-        _LOG.warning("Parsed file is empty!")
-        if into_file is None:
-            print("{}")
-        else:
-            _LOG.info("Writing to output file (%s) ...", into_file)
-            into_file.write_text("{}")
-        return
+    match filetype:
+        case "activity":
+            content = Stream.from_byte_array(bytearray(content))
+            parsed_dict = parse_garmin_fit_into_payload_activity(content, validate=True)
+            if derive_missing:
+                _LOG.info("deriving missing for activity payload")
+                parsed_dict.derive_missing()
+        case "hrv":
+            content = Stream.from_byte_array(bytearray(content))
+            parsed_dict = parse_garmin_fit_into_payload_hrv(content, validate=True)
+        case "monitoring":
+            content = Stream.from_byte_array(bytearray(content))
+            parsed_dict = parse_garmin_fit_into_payload_monitoring(content, validate=True)
+        case "sleep":
+            content = Stream.from_byte_array(bytearray(content))
+            parsed_dict = parse_garmin_fit_into_payload_sleep(content, validate=True)
+        case "wellness":
+            content = Stream.from_byte_array(bytearray(content))
+            parsed_dict = parse_garmin_fit_into_payload_wellness(content, validate=True)
+        case "gpx":
+            content = content.decode("utf-8")
+            parsed_dict = parse_gpx_into_gpx_payload(content, validate=True)
+        case "json-activity":
+            parsed_dict = ActivityPayload.model_validate_json(content.decode("utf-8"))
+            if derive_missing:
+                _LOG.info("deriving missing for activity payload")
+                parsed_dict.derive_missing()
+        case "json-hrv":
+            parsed_dict = HrvPayload.model_validate_json(content.decode("utf-8"))
+        case "json-monitoring":
+            parsed_dict = MonitoringPayload.model_validate_json(content.decode("utf-8"))
+        case "json-sleep":
+            parsed_dict = SleepPayload.model_validate_json(content.decode("utf-8"))
+        case "json-wellness":
+            parsed_dict = WellnessPayload.model_validate_json(content.decode("utf-8"))
+            if derive_missing:
+                _LOG.info("deriving missing for activities in wellness payload")
+                for activity in parsed_dict:
+                    activity.derive_missing()
+        case "json":
+            # ordered based on how relevant each type i think is
+            for p, t in (
+                (WellnessPayload, "json-wellness"),
+                (ActivityPayload, "json-activity"),
+                (MonitoringPayload, "json-monitoring"),
+                (SleepPayload, "json-sleep"),
+                (HrvPayload, "json-hrv"),
+            ):
+                try:
+                    parsed_dict = p.model_validate_json(content.decode("utf-8"))
+                    _LOG.info("Detected type %s", t)
+                    match t:
+                        case "json-activity":
+                            if derive_missing:
+                                _LOG.info("deriving missing for activity payload")
+                                parsed_dict.derive_missing()
+                        case "json-wellness":
+                            _LOG.info("deriving missing for activities in wellness payload")
+                            for activity in parsed_dict:
+                                activity.derive_missing()
+                    break
+                except Exception:
+                    _LOG.debug("Failed to parse file as %s", t)
     if into_file is None:
         json = parsed_dict.model_dump_json(indent=2)
         print(json)

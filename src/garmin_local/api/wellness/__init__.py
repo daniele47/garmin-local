@@ -18,7 +18,8 @@ class WellnessPayload(BaseModel):
     @field_validator("sleep", "hrv", "activity", mode="after")
     def _sort_and_check_time_ranges(cls, v):
         # sort elements
-        ordered = sorted(v, key=lambda item: item.time_range().start)
+        non_empty = (item for item in v if item.time_range() is not None)
+        ordered = sorted(non_empty, key=lambda item: item.time_range().start)
 
         # remove consecutive duplicates (leave only last of equal elements)
         def _dedup_key(item):

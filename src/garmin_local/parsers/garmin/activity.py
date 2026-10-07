@@ -4,7 +4,6 @@ from datetime import timedelta
 from pydantic import ConfigDict, validate_call
 
 from ...api.wellness.activity import ActivityPayload
-from ...errors import EmptyPayloadError
 from ...utils.convert import semicircles_to_degrees
 from ...utils.ops import insert_with_crash_on_conflict
 from . import FitInput, parse_garmin_fit_into_raw_dict
@@ -145,9 +144,6 @@ def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool =
             case "lap":
                 result["laps"][index]["time_in_zone_heart_rate"] = time_in_zone_heart_rate
                 result["laps"][index]["time_in_zone_power"] = time_in_zone_power
-
-    if not result.get("sessions"):
-        raise EmptyPayloadError("No sessions specified for garmin activity fit file!")
 
     # CLEANUPS #
 

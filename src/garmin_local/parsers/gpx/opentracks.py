@@ -4,7 +4,6 @@ from datetime import datetime
 from pydantic import ConfigDict, validate_call
 
 from ...api.wellness.activity import ActivityPayload
-from ...errors import EmptyPayloadError
 from ..gpx import GpxInput, parse_gpx_into_content
 
 
@@ -49,9 +48,6 @@ def parse_opentracks_gpx_into_activity_payload(gpx_input: GpxInput, validate: bo
             "altitude": float(point.find("ele").text),
             "speed": float(extensions.find("TrackPointExtension/speed").text),
         }
-
-    if len(points) == 0:
-        raise EmptyPayloadError("No points specified for opentracks gpx file!")
 
     session["time_range"] = {"start": min_date, "end": max_date}
     result["sessions"] = [session]

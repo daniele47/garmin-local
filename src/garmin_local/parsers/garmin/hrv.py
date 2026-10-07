@@ -1,7 +1,6 @@
 from pydantic import ConfigDict, validate_call
 
 from ...api.wellness.hrv import HrvPayload
-from ...errors import EmptyPayloadError
 from . import FitInput, parse_garmin_fit_into_raw_dict
 
 
@@ -29,9 +28,6 @@ def parse_garmin_fit_into_payload_hrv(fit_input: FitInput, validate: bool = Fals
             if value is not None:
                 values[time] = value
         result["values"] = values
-
-    if not result.get("values"):
-        raise EmptyPayloadError("No values specified for garmin hrv fit file!")
 
     if validate:
         return HrvPayload.model_validate(result)

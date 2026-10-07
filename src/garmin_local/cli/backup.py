@@ -6,7 +6,6 @@ from pathlib import Path
 
 from garmin_local.cli.prompt import Prompt
 
-from ..errors import EmptyPayloadError
 from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
 
 _LOG = logging.getLogger(__name__)
@@ -61,11 +60,8 @@ def _backup_parse(src_dir: Path, clear_parsed: bool):
         _LOG.info("All files are already parsed!")
     for i, (source_file, parsed_file) in enumerate(files_to_parse, start=1):
         parsed = None
-        try:
-            parsed = parse_garmin_fit_into_payload_wellness(source_file, validate=True)
-            _LOG.debug("(%d/%d) Parsed file %s: OK!", i, nfiles_to_parse, source_file)
-        except EmptyPayloadError as e:
-            _LOG.warning("(%d/%d) Failed to parse file %s: %s", i, nfiles_to_parse, source_file, e)
+        parsed = parse_garmin_fit_into_payload_wellness(source_file, validate=True)
+        _LOG.debug("(%d/%d) Parsed file: %s", i, nfiles_to_parse, source_file)
         if parsed is None:
             parsed_file.write_text("{}")
         else:

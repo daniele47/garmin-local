@@ -4,7 +4,6 @@ from gpxpy import parse as gpxparse
 from pydantic import ConfigDict, validate_call
 
 from ...api.gpx import GpxPayload
-from ...errors import EmptyPayloadError
 
 type GpxInput = str | Path
 
@@ -34,9 +33,6 @@ def parse_gpx_into_gpx_payload(gpx_input: GpxInput, validate: bool = False) -> d
                         "timestamp": point.time,
                     }
                 )
-
-    if not points:
-        raise EmptyPayloadError("No points specified in gpx file!")
 
     if validate:
         return GpxPayload.model_validate(result)
