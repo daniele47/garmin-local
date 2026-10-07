@@ -68,7 +68,7 @@ def parse_wellness(args):
 
     # output parsed result to stdout or file
     if into_file is None:
-        json = parsed_wellness.model_dump_json(indent=2)
+        json = parsed_wellness.model_dump_json(indent=4)
         print(json)
     else:
         _LOG.info("Writing to output file (%s) ...", into_file)
@@ -145,7 +145,7 @@ def _parse_file(filetype: str, filename: Path, into_file: Path | None = None, de
                 except Exception:
                     _LOG.debug("Failed to parse file as %s", t)
     if into_file is None:
-        json = parsed_dict.model_dump_json(indent=2)
+        json = parsed_dict.model_dump_json(indent=4)
         print(json)
     else:
         _LOG.info("Writing to output file (%s) ...", into_file)

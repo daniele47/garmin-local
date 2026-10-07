@@ -5,8 +5,7 @@ import sys
 from filecmp import cmp
 from pathlib import Path
 
-from garmin_local.cli.prompt import Prompt
-
+from ..cli.prompt import Prompt
 from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
 
 _LOG = logging.getLogger(__name__)
@@ -64,7 +63,7 @@ def _backup_parse(src_dir: Path, clear_parsed: bool):
         _LOG.debug("(%d/%d) Parsed file: %s", i, nfiles_to_parse, source_file)
         for activity in parsed.activity:
             activity.derive_missing()
-        data = parsed.model_dump_json(indent=2) + "\n"
+        data = parsed.model_dump_json(indent=4) + "\n"
         parsed_file.write_bytes(gzip.compress(data.encode("utf-8"), mtime=0, compresslevel=9))
 
 

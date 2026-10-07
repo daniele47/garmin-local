@@ -3,8 +3,7 @@ import logging
 import sys
 from pathlib import Path
 
-from garmin_local.cli.prompt import Prompt
-
+from ..cli.prompt import Prompt
 from .backup import backup_parse, backup_update
 from .parse import parse_file, parse_wellness
 
