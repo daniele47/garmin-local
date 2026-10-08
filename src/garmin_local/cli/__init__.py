@@ -1,36 +1,10 @@
 import argparse
-import gzip
-import logging
-import sys
 from pathlib import Path
 
 from .backup import backup_parse, backup_update
 from .parse import parse_wellness
 from .prompt import Prompt
-
-_LOG = logging.getLogger(__name__)
-
-
-def setup_logging(verbosity: int) -> None:
-    levels = [logging.INFO, logging.DEBUG]
-    logging.basicConfig(
-        level=levels[min(verbosity, len(levels) - 1)],
-        format="%(asctime)s | %(levelname)-8s | %(message)s",
-        datefmt="%Y-%m-%d %H:%M:%S",
-        stream=sys.stderr,
-    )
-
-
-def read_maybe_compressed_bytes(path: Path) -> bytes:
-    content = path.read_bytes()
-    if content[:2] == b"\x1f\x8b":
-        _LOG.debug("Decompressing gzip compressed file: %s", path)
-        return gzip.decompress(content)
-    return content
-
-
-def read_maybe_compressed_text(path: Path) -> str:
-    return read_maybe_compressed_bytes(path).decode("utf-8")
+from .utils import setup_logging
 
 
 def main():

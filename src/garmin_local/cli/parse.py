@@ -2,7 +2,7 @@ import logging
 from pathlib import Path
 
 from ..api.wellness import WellnessPayload, merge_wellness_payloads
-from .globals import JSON_INDENT
+from .utils import JSON_INDENT, read_maybe_compressed_text
 
 _LOG = logging.getLogger(__name__)
 
@@ -14,8 +14,6 @@ def parse_wellness(args):
     parsed_wellness = {}
     nfiles = len(args.filename)
     for i, file in enumerate(args.filename, start=1):
-        from . import read_maybe_compressed_text
-
         content = read_maybe_compressed_text(Path(file))
         merge_wellness_payloads(parsed_wellness, WellnessPayload.model_validate_json(content).model_dump())
         _LOG.debug("(%d/%d) Parsed json file: %s", i, nfiles, file)
