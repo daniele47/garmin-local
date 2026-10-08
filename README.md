@@ -16,8 +16,5 @@ uv run pyinstaller --onefile --name gl --clean ./build_scripts/$APP.py
 
 ## IDEAS
 
-- Add a command to get `time_range` of a wellness json file (it parses it and find earliest and latest datetime, and write timerange as json to stdout)
-    - [x] add method to get time range for all payloads
-
 - Use a very simple html static server as GUI visualizer
     - use `Map Libre JS` to render activity maps
