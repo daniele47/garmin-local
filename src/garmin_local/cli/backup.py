@@ -89,8 +89,8 @@ def _parse_monthly_wellness(wellnesses: list[WellnessPayload], parsed_monthly_di
         start = tr.start - timedelta(days=1)
         end = tr.end + timedelta(days=1)
         for month in {start.strftime(PARSED_MONTH_FILE_NAME), end.strftime(PARSED_MONTH_FILE_NAME)}:
-            monthly_list = monthly_wellnesses.setdefault(month, [])
-            monthly_list.append(wellness)
+            monthly_list = monthly_wellnesses.setdefault(month, {})
+            merge_wellness_payloads(monthly_list, wellness.model_dump())
 
     # detect file for monthly parser
     for month, month_well in monthly_wellnesses.items():
