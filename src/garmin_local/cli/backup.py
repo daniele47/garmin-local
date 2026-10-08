@@ -67,10 +67,10 @@ def _backup_parse(src_dir: Path, clear_parsed: bool):
         _LOG.info("All files are already parsed!")
     for i, (source_file, parsed_file) in enumerate(files_to_parse, start=1):
         parsed = parse_garmin_fit_into_payload_wellness(source_file, validate=True)
-        cumulated_wellnesses.append(parsed)
+        cumulated_wellnesses.append((source_file, parsed))
+        _LOG.debug("(%d/%d) Parsed file: %s", i, nfiles_to_parse, source_file)
         if len(cumulated_wellnesses) >= 250:
             _parse_monthly_wellness(cumulated_wellnesses, parsed_monthly_dir)
-        _LOG.debug("(%d/%d) Parsed file: %s", i, nfiles_to_parse, source_file)
         for activity in parsed.activity:
             activity.derive_missing()
         data = parsed.model_dump_json(indent=JSON_INDENT) + "\n"
@@ -78,7 +78,7 @@ def _backup_parse(src_dir: Path, clear_parsed: bool):
     _parse_monthly_wellness(cumulated_wellnesses, parsed_monthly_dir)
 
 
-def _parse_monthly_wellness(wellnesses: list[WellnessPayload], parsed_monthly_dir: Path):
+def _parse_monthly_wellness(wellnesses: list, parsed_monthly_dir: Path):
     monthly_wellnesses = {}
 
     # create parsed monthly dir if missing
@@ -87,12 +87,15 @@ def _parse_monthly_wellness(wellnesses: list[WellnessPayload], parsed_monthly_di
         parsed_monthly_dir.mkdir(parents=True, exist_ok=True)
 
     # put all wellnesses in their month
-    for wellness in wellnesses:
+    wellength = len(wellnesses)
+    for i, (fname, wellness) in enumerate(wellnesses, start=1):
         if (tr := wellness.time_range()) is None:
             continue
         start = tr.start - timedelta(days=1)
         end = tr.end + timedelta(days=1)
-        for month in {start.strftime(PARSED_MONTH_FILE_NAME), end.strftime(PARSED_MONTH_FILE_NAME)}:
+        months = {start.strftime(PARSED_MONTH_FILE_NAME), end.strftime(PARSED_MONTH_FILE_NAME)}
+        _LOG.debug("(%d/%d) Adding to months %s, file: %s", i, wellength, ", ".join(sorted(months)), fname)
+        for month in months:
             monthly_list = monthly_wellnesses.setdefault(month, {})
             merge_wellness_payloads(monthly_list, wellness.model_dump())
 
