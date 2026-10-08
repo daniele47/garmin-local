@@ -6,6 +6,8 @@ from datetime import timedelta
 from filecmp import cmp
 from pathlib import Path
 
+from garmin_local.cli import read_maybe_compressed_text
+
 from ..api.wellness import WellnessPayload, merge_wellness_payloads
 from ..cli.prompt import Prompt
 from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
@@ -77,6 +79,11 @@ def _backup_parse(src_dir: Path, clear_parsed: bool):
 def _parse_monthly_wellness(wellnesses: list[WellnessPayload], parsed_monthly_dir: Path):
     monthly_wellnesses = {}
 
+    # create parsed monthly dir if missing
+    if not parsed_monthly_dir.exists():
+        _LOG.info("Creating missing parser directory: %s", parsed_monthly_dir)
+        parsed_monthly_dir.mkdir(parents=True, exist_ok=True)
+
     # put all wellnesses in their month
     for wellness in wellnesses:
         if (tr := wellness.time_range()) is None:
@@ -88,8 +95,21 @@ def _parse_monthly_wellness(wellnesses: list[WellnessPayload], parsed_monthly_di
             monthly_list.append(wellness)
 
     # detect file for monthly parser
-    for month in monthly_wellnesses:
+    for month, month_well in monthly_wellnesses.items():
         monthly_path = parsed_monthly_dir / Path(month + ".json.gz")
+
+        # read existing monthly file
+        if monthly_path.is_file():
+            _LOG.info("Month %s file exists, thus added to parsed monthly cumulated file", month)
+            parsed_prior = read_maybe_compressed_text(monthly_path)
+            merge_wellness_payloads(month_well, WellnessPayload.model_validate_json(parsed_prior).model_dump())
+        elif monthly_path.exists():
+            raise ValueError(f"Path reserved for file '{monthly_path}' exists but as not a file!")
+
+        # write to monthly file
+        _LOG.info("Month %s parsed and written to file: %s", month, monthly_path)
+        json = WellnessPayload.model_validate(month_well).model_dump_json(indent=JSON_INDENT)
+        monthly_path.write_bytes(gzip.compress(json.encode("utf-8"), mtime=0, compresslevel=9))
 
     wellnesses.clear()
 
