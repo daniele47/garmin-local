@@ -5,6 +5,8 @@ import sys
 from filecmp import cmp
 from pathlib import Path
 
+from garmin_local.api.wellness import WellnessPayload
+
 from ..cli.prompt import Prompt
 from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
 from .globals import DIRS, JSON_INDENT, PARSED_DIR
@@ -52,6 +54,7 @@ def _backup_parse(src_dir: Path, clear_parsed: bool):
             subdir.mkdir(parents=True, exist_ok=True)
 
     # parse file by file, if parsed file is missing
+    cumulated_wellnesses = []
     files_to_parse = ((src_dir / f, src_dir / PARSED_DIR / Path(str(f) + ".json.gz")) for f in _find_files(src_dir))
     files_to_parse = [(i, f) for (i, f) in files_to_parse if not f.exists()]
     nfiles_to_parse = len(files_to_parse)
@@ -59,11 +62,20 @@ def _backup_parse(src_dir: Path, clear_parsed: bool):
         _LOG.info("All files are already parsed!")
     for i, (source_file, parsed_file) in enumerate(files_to_parse, start=1):
         parsed = parse_garmin_fit_into_payload_wellness(source_file, validate=True)
+        cumulated_wellnesses.append(parsed)
+        if len(cumulated_wellnesses) >= 250:
+            _parse_monthly_wellness(cumulated_wellnesses)
         _LOG.debug("(%d/%d) Parsed file: %s", i, nfiles_to_parse, source_file)
         for activity in parsed.activity:
             activity.derive_missing()
         data = parsed.model_dump_json(indent=JSON_INDENT) + "\n"
         parsed_file.write_bytes(gzip.compress(data.encode("utf-8"), mtime=0, compresslevel=9))
+    _parse_monthly_wellness(cumulated_wellnesses)
+
+
+def _parse_monthly_wellness(wellnesses: list[WellnessPayload]):
+    print(len(wellnesses))
+    wellnesses.clear()
 
 
 def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool):
