@@ -2,14 +2,14 @@ import gzip
 import logging
 import shutil
 import sys
+from datetime import timedelta
 from filecmp import cmp
 from pathlib import Path
 
-from garmin_local.api.wellness import WellnessPayload
-
+from ..api.wellness import WellnessPayload, merge_wellness_payloads
 from ..cli.prompt import Prompt
 from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
-from .globals import DIRS, JSON_INDENT, PARSED_DIR
+from .globals import DIRS, JSON_INDENT, PARSED_DIR, PARSED_MONTH_FILE_NAME, PARSED_MONTHLY_DIR
 
 _LOG = logging.getLogger(__name__)
 
@@ -36,6 +36,7 @@ def _find_files(base_dir: Path) -> list[Path]:
 
 def _backup_parse(src_dir: Path, clear_parsed: bool):
     parsed_dir = src_dir / Path(PARSED_DIR)
+    parsed_monthly_dir = src_dir / Path(PARSED_MONTHLY_DIR)
 
     # find files to parse
     files = [i for i in _find_files(src_dir)]
@@ -64,17 +65,32 @@ def _backup_parse(src_dir: Path, clear_parsed: bool):
         parsed = parse_garmin_fit_into_payload_wellness(source_file, validate=True)
         cumulated_wellnesses.append(parsed)
         if len(cumulated_wellnesses) >= 250:
-            _parse_monthly_wellness(cumulated_wellnesses)
+            _parse_monthly_wellness(cumulated_wellnesses, parsed_monthly_dir)
         _LOG.debug("(%d/%d) Parsed file: %s", i, nfiles_to_parse, source_file)
         for activity in parsed.activity:
             activity.derive_missing()
         data = parsed.model_dump_json(indent=JSON_INDENT) + "\n"
         parsed_file.write_bytes(gzip.compress(data.encode("utf-8"), mtime=0, compresslevel=9))
-    _parse_monthly_wellness(cumulated_wellnesses)
+    _parse_monthly_wellness(cumulated_wellnesses, parsed_monthly_dir)
 
 
-def _parse_monthly_wellness(wellnesses: list[WellnessPayload]):
-    print(len(wellnesses))
+def _parse_monthly_wellness(wellnesses: list[WellnessPayload], parsed_monthly_dir: Path):
+    monthly_wellnesses = {}
+
+    # put all wellnesses in their month
+    for wellness in wellnesses:
+        if (tr := wellness.time_range()) is None:
+            continue
+        start = tr.start - timedelta(days=1)
+        end = tr.end + timedelta(days=1)
+        for month in {start.strftime(PARSED_MONTH_FILE_NAME), end.strftime(PARSED_MONTH_FILE_NAME)}:
+            monthly_list = monthly_wellnesses.setdefault(month, [])
+            monthly_list.append(wellness)
+
+    # detect file for monthly parser
+    for month in monthly_wellnesses:
+        monthly_path = parsed_monthly_dir / Path(month + ".json.gz")
+
     wellnesses.clear()
 
 
