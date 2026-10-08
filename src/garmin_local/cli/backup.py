@@ -7,11 +7,9 @@ from pathlib import Path
 
 from ..cli.prompt import Prompt
 from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
-from .globals import JSON_INDENT
+from .globals import DIRS, JSON_INDENT, PARSED_DIR
 
 _LOG = logging.getLogger(__name__)
-_DIRS = ["Activity", "Sleep", "HRVStatus", "Monitor"]
-_PARSED_DIR = ".parsed"
 
 
 def backup_update(args):
@@ -26,7 +24,7 @@ def backup_parse(args):
 
 def _find_files(base_dir: Path) -> list[Path]:
     files = []
-    for directory in _DIRS:
+    for directory in DIRS:
         path = Path(base_dir) / directory
         if not path.is_dir():
             continue
@@ -35,7 +33,7 @@ def _find_files(base_dir: Path) -> list[Path]:
 
 
 def _backup_parse(src_dir: Path, clear_parsed: bool):
-    parsed_dir = src_dir / Path(_PARSED_DIR)
+    parsed_dir = src_dir / Path(PARSED_DIR)
 
     # find files to parse
     files = [i for i in _find_files(src_dir)]
@@ -47,14 +45,14 @@ def _backup_parse(src_dir: Path, clear_parsed: bool):
     if clear_parsed:
         _LOG.info("Cleaning up parsed directory: %s", parsed_dir)
         shutil.rmtree(parsed_dir)
-    for directory in _DIRS:
+    for directory in DIRS:
         subdir = parsed_dir / directory
         if not subdir.exists():
             _LOG.info("Creating missing parser directory: %s", subdir)
             subdir.mkdir(parents=True, exist_ok=True)
 
     # parse file by file, if parsed file is missing
-    files_to_parse = ((src_dir / f, src_dir / _PARSED_DIR / Path(str(f) + ".json.gz")) for f in _find_files(src_dir))
+    files_to_parse = ((src_dir / f, src_dir / PARSED_DIR / Path(str(f) + ".json.gz")) for f in _find_files(src_dir))
     files_to_parse = [(i, f) for (i, f) in files_to_parse if not f.exists()]
     nfiles_to_parse = len(files_to_parse)
     if len(files_to_parse) == 0:
