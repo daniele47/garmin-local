@@ -45,9 +45,13 @@ def _backup_parse(src_dir: Path, clear_parsed: bool):
         sys.exit(1)
 
     # cleanup parsed if requested and create dir structure
-    if clear_parsed and parsed_dir.exists():
-        _LOG.info("Cleaning up parsed directory: %s", parsed_dir)
-        shutil.rmtree(parsed_dir)
+    if clear_parsed:
+        if parsed_dir.exists():
+            _LOG.info("Cleaning up parsed directory: %s", parsed_dir)
+            shutil.rmtree(parsed_dir)
+        if parsed_monthly_dir.exists():
+            _LOG.info("Cleaning up parsed directory: %s", parsed_monthly_dir)
+            shutil.rmtree(parsed_monthly_dir)
     for directory in DIRS:
         subdir = parsed_dir / directory
         if not subdir.exists():
