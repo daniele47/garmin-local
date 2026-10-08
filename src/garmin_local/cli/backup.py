@@ -45,7 +45,7 @@ def _backup_parse(src_dir: Path, clear_parsed: bool):
         sys.exit(1)
 
     # cleanup parsed if requested and create dir structure
-    if clear_parsed:
+    if clear_parsed and parsed_dir.exists():
         _LOG.info("Cleaning up parsed directory: %s", parsed_dir)
         shutil.rmtree(parsed_dir)
     for directory in DIRS:
