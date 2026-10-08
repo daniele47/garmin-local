@@ -12,11 +12,11 @@ class SleepStats(BaseModel):
     awakenings_count: Count
     awakenings_count_score: Percentage
     combined_awake_score: Percentage
-    deep_sleep_score: Percentage
-    interruptions_score: Percentage
-    light_sleep_score: Percentage
+    deep_sleep_score: Percentage | None = None
+    interruptions_score: Percentage | None = None
+    light_sleep_score: Percentage | None = None
     overall_sleep_score: Percentage
-    rem_sleep_score: Percentage
+    rem_sleep_score: Percentage | None = None
     sleep_duration_score: Percentage
     sleep_quality_score: Percentage
     sleep_recovery_score: Percentage
