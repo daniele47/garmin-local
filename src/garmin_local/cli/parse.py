@@ -1,4 +1,3 @@
-import gzip
 import logging
 from pathlib import Path
 
@@ -15,13 +14,9 @@ def parse_wellness(args):
     parsed_wellness = {}
     nfiles = len(args.filename)
     for i, file in enumerate(args.filename, start=1):
-        path = Path(file)
-        if _is_gzip_file(path):
-            _LOG.info("Decompressing file saved as gzip")
-            with gzip.open(path, "rt", encoding="utf-8") as f:
-                content = f.read()
-        else:
-            content = path.read_text()
+        from . import read_maybe_compressed_text
+
+        content = read_maybe_compressed_text(Path(file))
         merge_wellness_payloads(parsed_wellness, WellnessPayload.model_validate_json(content).model_dump())
         _LOG.debug("(%d/%d) Parsed json file: %s", i, nfiles, file)
 
@@ -40,8 +35,3 @@ def parse_wellness(args):
     else:
         _LOG.info("Writing to output file (%s) ...", into_file)
         into_file.write_text(json)
-
-
-def _is_gzip_file(path: Path) -> bool:
-    with open(path, "rb") as f:
-        return f.read(2) == b"\x1f\x8b"
