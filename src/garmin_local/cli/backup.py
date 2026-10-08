@@ -65,6 +65,8 @@ def _backup_parse(src_dir: Path, clear_parsed: bool):
     nfiles_to_parse = len(files_to_parse)
     if len(files_to_parse) == 0:
         _LOG.info("All files are already parsed!")
+    else:
+        _LOG.info("Parsing %d files...", nfiles_to_parse)
     for i, (source_file, parsed_file) in enumerate(files_to_parse, start=1):
         parsed = parse_garmin_fit_into_payload_wellness(source_file, validate=True)
         cumulated_wellnesses.append((source_file, parsed))

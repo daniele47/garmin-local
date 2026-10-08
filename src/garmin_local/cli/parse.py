@@ -13,6 +13,7 @@ def parse_wellness(args):
     # accumulate into wellness dict
     parsed_wellness = {}
     nfiles = len(args.filename)
+    _LOG.info("Collecting %d files...", nfiles)
     for i, file in enumerate(args.filename, start=1):
         content = read_maybe_compressed_text(Path(file))
         merge_wellness_payloads(parsed_wellness, WellnessPayload.model_validate_json(content).model_dump())
