@@ -7,12 +7,10 @@ This project aims to replace garmin connect for data visualization, using garmin
 - use `uv` to run and test
 - `pyright` and `ruff` are used as lsp and formatter respectively
 
-### compile binaries
+### run gui visualizer
 
-```python
-export APP=
-uv run pyinstaller --onefile --name gl --clean ./build_scripts/$APP.py
-```
+- execute `uv run gl visualize`
+- NOTE: link monthly data to `./gui/data` otherwise the gui won't see any data!
 
 ## IDEAS
 
