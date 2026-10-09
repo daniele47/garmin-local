@@ -3,10 +3,12 @@ import sys
 import webbrowser
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from threading import Thread
 
 _LOG = logging.getLogger(__name__)
 GUI_DIR = "gui"
+GUI_DATA_SYMLINK = "data"
 SERVER = "127.0.0.1"
 PORT = 8080
 URL = f"http://{SERVER}:{PORT}"
@@ -20,6 +22,10 @@ def main():
         datefmt="%Y-%m-%d %H:%M:%S",
         stream=sys.stderr,
     )
+
+    # check data directory (be it symlinked or not) is present
+    if not (data_dir := Path(GUI_DIR) / Path(GUI_DATA_SYMLINK)).is_dir():
+        _LOG.warning("Data path (%s) is not a directory! NOTE: gui will not have any data to work with!", data_dir)
 
     # launch server
     _LOG.info("Serving static server at %s...", URL)
