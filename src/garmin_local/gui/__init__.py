@@ -7,8 +7,9 @@ from pathlib import Path
 from threading import Thread
 
 _LOG = logging.getLogger(__name__)
-GUI_DIR = "gui"
-GUI_DATA_SYMLINK = "data"
+TOP_DIR = Path(__file__).parent.parent.parent.parent
+GUI_DIR = TOP_DIR / Path("gui")
+GUI_DATA_SYMLINK = GUI_DIR / Path("data")
 SERVER = "127.0.0.1"
 PORT = 8080
 URL = f"http://{SERVER}:{PORT}"
@@ -24,7 +25,7 @@ def main():
     )
 
     # check data directory (be it symlinked or not) is present
-    if not (data_dir := Path(GUI_DIR) / Path(GUI_DATA_SYMLINK)).is_dir():
+    if not (data_dir := GUI_DATA_SYMLINK).is_dir():
         _LOG.warning("Data path (%s) is not a directory! NOTE: gui will not have any data to work with!", data_dir)
 
     # launch server
