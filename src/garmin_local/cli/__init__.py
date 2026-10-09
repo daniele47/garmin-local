@@ -5,6 +5,7 @@ from .backup import backup_parse, backup_update
 from .parse import parse_wellness
 from .prompt import Prompt
 from .utils import setup_logging
+from .visualize import visualize
 
 
 def main():
@@ -37,6 +38,10 @@ def main():
     backup_parse_parser.add_argument("dir", help="path to the backup directory")
     backup_parse_parser.add_argument("-c", "--clear", help="clear parsed files", action="store_true")
     backup_parse_parser.set_defaults(func=backup_parse, command="backup_parse")
+
+    # command 'visualize'
+    visualize_parser = subparsers.add_parser("visualize", help="visualize wellness data", aliases=["v"])
+    visualize_parser.set_defaults(func=visualize, command="visualize")
 
     # parse args
     args = parser.parse_args()
