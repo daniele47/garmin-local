@@ -1,4 +1,4 @@
-async function load_maybe_compressed_file(url) {
+export async function load_gzip(url) {
     // request file url
     const response = await fetch(url);
     if (!response.ok) {
@@ -14,12 +14,17 @@ async function load_maybe_compressed_file(url) {
     const stream = new Blob([buffer]).stream();
 
     // decompress if necessary and load 
-    const result = isGzip
-        ? stream.pipeThrough(new DecompressionStream('gzip'))
-        : stream;
+    let result
+    if (isGzip) {
+        console.info(`Loading gzip compressed url: ${url}`)
+        result = stream.pipeThrough(new DecompressionStream('gzip'))
+    } else {
+        console.info(`Loading url: ${url}`)
+        result = stream
+    }
     return await new Response(result).text();
 }
 
-async function load_maybe_compressed_json_file(url) {
-    return JSON.parse(await load_maybe_compressed_file(url))
+export async function load_gzip_json(url) {
+    return JSON.parse(await load_gzip(url))
 }
