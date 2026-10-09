@@ -6,14 +6,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Wellness visualizer</title>
     <link rel="icon" href="icons/wellness.svg">
+    <link rel="stylesheet" href="https://unpkg.com/uplot@1.6.24/dist/uPlot.min.css">
 </head>
 
 <body>
-    Static website placeholder
+    <div id="chart"></div>
+    <script src="https://unpkg.com/uplot@1.6.24/dist/uPlot.iife.min.js"></script>
     <script type="module">
         import {load_month} from "./scripts/load_files.js"
 
         load_month()
+            .then(data => {
+                const entries = Object.entries(data.monitoring.altitude)
+                entries.sort((a, b) => new Date(a[0]) - new Date(b[0]))
+                const xs = entries.map(([t]) => new Date(t).getTime() / 1000)  // seconds
+                const ys = entries.map(([, v]) => v)
+                const uplotData = [xs, ys]
+
+                const opts = {
+                    width: 1500,
+                    height: 900,
+                    scales: {x: {time: true}},
+                    series: [
+                        {},
+                        {stroke: "red", width: 1}
+                    ]
+                }
+
+                new uPlot(opts, uplotData, document.getElementById("chart"))
+            })
     </script>
 </body>
 

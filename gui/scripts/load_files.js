@@ -1,7 +1,7 @@
 export async function load_month(time = null, base_url = "/data/") {
     // get year and month
-    const ym = time ?? Temporal.Now.plainDateISO()
-    const ym_str = `${ym.year}_${String(ym.month).padStart(2, "0")}`
+    const d = time ?? new Date()
+    const ym_str = `${d.getFullYear()}_${String(d.getMonth() + 1).padStart(2, "0")}`
 
     // load json.gzip file
     const url = base_url + ym_str + ".json.gz"
