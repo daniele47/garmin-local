@@ -22,9 +22,11 @@
         import {loadMonth} from "/scripts/load_files.js"
         import {toSeries, toSeriesDense} from "/scripts/elaborate_data.js"
 
-        loadMonth(new Date())
+        const now = new Date()
+        const month = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+        loadMonth(month)
             .then(data => {
-                const uplotData = toSeriesDense(data.monitoring.heart_rate, new Date(), 60_000)
+                const uplotData = toSeriesDense(data.monitoring.heart_rate, month, 60_000)
 
                 const opts = {
                     width: 1500,
