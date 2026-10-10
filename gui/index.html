@@ -23,10 +23,14 @@
         import {toSeries, toSeriesCumDay, toSeriesDense} from "/scripts/elaborate_data.js"
 
         const now = new Date()
-        const month = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+        const month = new Date(now.getFullYear(), now.getMonth() - 0, 1)
         loadMonth(month)
             .then(data => {
-                const uplotData = toSeriesDense(data.monitoring.heart_rate, month, 60_000)
+                const hr = toSeriesDense(data.monitoring.heart_rate, month, 60_000)
+                const alt = toSeriesDense(data.monitoring.altitude, month, 60_000)
+                console.log(alt)
+
+                const uplotData = [hr[0], hr[1], alt[1]]
 
                 const opts = {
                     width: 1500,
@@ -52,7 +56,8 @@
                     ],
                     series: [
                         {},
-                        {stroke: "red", width: 1}
+                        {label: "Heart rate", stroke: "red", width: 1, spanGaps: false},
+                        {label: "Altitude", stroke: "blue", width: 1, spanGaps: true}
                     ]
                 }
 
