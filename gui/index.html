@@ -19,10 +19,11 @@
     <div id="chart"></div>
 
     <script type="module">
-        import {load_month} from "/scripts/load_files.js"
+        import {loadMonth} from "/scripts/load_files.js"
 
-        load_month()
+        loadMonth()
             .then(data => {
+
                 const entries = Object.entries(data.monitoring.heart_rate)
                 entries.sort((a, b) => new Date(a[0]) - new Date(b[0]))
                 const xs = entries.map(([t]) => new Date(t).getTime() / 1000)  // seconds
