@@ -20,15 +20,11 @@
 
     <script type="module">
         import {loadMonth} from "/scripts/load_files.js"
+        import {toSeries, toSeriesDense} from "/scripts/elaborate_data.js"
 
-        loadMonth()
+        loadMonth(new Date())
             .then(data => {
-
-                const entries = Object.entries(data.monitoring.heart_rate)
-                entries.sort((a, b) => new Date(a[0]) - new Date(b[0]))
-                const xs = entries.map(([t]) => new Date(t).getTime() / 1000)  // seconds
-                const ys = entries.map(([, v]) => v)
-                const uplotData = [xs, ys]
+                const uplotData = toSeriesDense(data.monitoring.heart_rate, new Date(), 60_000)
 
                 const opts = {
                     width: 1500,
