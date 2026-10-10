@@ -1,4 +1,4 @@
-export function toSeries(obj, monthDate) {
+export function toSeries(obj, monthDate, transform = null) {
     const y = monthDate.getFullYear()
     const m = monthDate.getMonth()
 
@@ -10,11 +10,26 @@ export function toSeries(obj, monthDate) {
         const d = new Date(t)
         if (d.getFullYear() === y && d.getMonth() === m) {
             xs.push(d.getTime() / 1000)
-            ys.push(obj[t])
+            ys.push(transform ? transform(d, obj[t]) : obj[t])
         }
     }
 
     return [xs, ys]
+}
+
+export function toSeriesCumDay(obj, monthDate) {
+    let acc = 0
+    let lastDay = null
+
+    return toSeries(obj, monthDate, (d, v) => {
+        const day = d.getDate()
+        if (day !== lastDay) {
+            acc = 0
+            lastDay = day
+        }
+        acc += v
+        return acc
+    })
 }
 
 export function toSeriesDense(obj, monthDate, stepMs) {
