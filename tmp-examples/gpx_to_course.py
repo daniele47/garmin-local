@@ -1,6 +1,7 @@
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone, timedelta
-from math import radians, sin, cos, sqrt, atan2
+from datetime import datetime, timedelta, timezone, UTC
+from math import atan2, cos, radians, sin, sqrt
+
 from garmin_fit_sdk import Encoder, Profile
 
 
@@ -63,12 +64,9 @@ def write_course_fit(points, output_path, course_name="-"):
     Assumptions:
       - GPX is proper: no gaps, no invalid data.
       - Sport = cycling, subsport = gravel_cycling.
-      - Speed is computed from distance over a default 1-hour virtual partner
-        pace unless specified otherwise.
+      - Single lap, no course points.
     """
-    # Course requires a speed for the virtual partner timestamps.
-    # Default: assume the course is ridden at 25 km/h (~6.94 m/s).
-    VIRTUAL_PARTNER_SPEED_MPS = 25.0 / 3.6  # ~6.944 m/s
+    VIRTUAL_PARTNER_SPEED_MPS = 20.0 / 3.6  # ~6.944 m/s
 
     encoder = Encoder()
 
@@ -80,7 +78,7 @@ def write_course_fit(points, output_path, course_name="-"):
             "manufacturer": "development",
             "product": 1,
             "serial_number": 0,
-            "time_created": datetime.now(tz=timezone.utc),
+            "time_created": datetime.now(tz=UTC),
         },
     )
 
@@ -94,57 +92,97 @@ def write_course_fit(points, output_path, course_name="-"):
         },
     )
 
-    # --- Build records with cumulative distance and synthetic timestamps ---
-    start_time = datetime(2024, 1, 1, tzinfo=timezone.utc)
+    # --- Event: timer start (Garmin Connect adds this) ---
+    start_time = datetime(2024, 1, 1, tzinfo=UTC)
+
+    encoder.on_mesg(
+        Profile["mesg_num"]["EVENT"],
+        {
+            "timestamp": start_time,
+            "event": "timer",
+            "event_group": 0,
+            "event_type": "start",
+        },
+    )
+
+    # --- Record loop ---
     elapsed = 0.0
     cumulative_distance = 0.0
+    total_ascent = 0.0
+    total_descent = 0.0
 
     prev_lat = None
     prev_lon = None
+    prev_ele = None
+    first_lat = None
+    first_lon = None
+    last_lat = None
+    last_lon = None
 
     for pt in points:
+        if first_lat is None:
+            first_lat = pt["lat"]
+            first_lon = pt["lon"]
+
         if prev_lat is not None:
             seg_dist = haversine(prev_lat, prev_lon, pt["lat"], pt["lon"])
             cumulative_distance += seg_dist
-            # Advance virtual partner clock based on the chosen speed
             elapsed += seg_dist / VIRTUAL_PARTNER_SPEED_MPS
+
+            d_ele = pt["ele"] - prev_ele
+            if d_ele > 0:
+                total_ascent += d_ele
+            else:
+                total_descent += -d_ele
 
         timestamp = start_time + timedelta(seconds=elapsed)
 
-        record = {
-            "timestamp": timestamp,
-            "position_lat": deg_to_semicircles(pt["lat"]),
-            "position_long": deg_to_semicircles(pt["lon"]),
-            "altitude": pt["ele"],
-            "distance": cumulative_distance,
-        }
-
-        encoder.on_mesg(Profile["mesg_num"]["RECORD"], record)
+        encoder.on_mesg(
+            Profile["mesg_num"]["RECORD"],
+            {
+                "timestamp": timestamp,
+                "position_lat": deg_to_semicircles(pt["lat"]),
+                "position_long": deg_to_semicircles(pt["lon"]),
+                "altitude": pt["ele"],
+                "distance": cumulative_distance,
+            },
+        )
 
         prev_lat = pt["lat"]
         prev_lon = pt["lon"]
+        prev_ele = pt["ele"]
+        last_lat = pt["lat"]
+        last_lon = pt["lon"]
 
-    # --- Lap message (one lap, total distance) ---
+    # --- Lap message (single lap) ---
     total_time = elapsed if elapsed > 0 else 1.0
+    avg_speed = cumulative_distance / total_time if total_time > 0 else 0.0
+
     encoder.on_mesg(
         Profile["mesg_num"]["LAP"],
         {
-            "timestamp": start_time + timedelta(seconds=total_time),
+            "timestamp": start_time,
             "start_time": start_time,
             "total_elapsed_time": total_time,
             "total_timer_time": total_time,
             "total_distance": cumulative_distance,
-            "sport": "cycling",
-            "sub_sport": "gravel_cycling",
+            "total_ascent": int(total_ascent),
+            "total_descent": int(total_descent),
+            "avg_speed": avg_speed,
+            "start_position_lat": deg_to_semicircles(first_lat),
+            "start_position_long": deg_to_semicircles(first_lon),
+            "end_position_lat": deg_to_semicircles(last_lat),
+            "end_position_long": deg_to_semicircles(last_lon),
         },
     )
 
-    # --- Event message to signal course end ---
+    # --- Event: timer stop_all ---
     encoder.on_mesg(
         Profile["mesg_num"]["EVENT"],
         {
             "timestamp": start_time + timedelta(seconds=total_time),
             "event": "timer",
+            "event_group": 0,
             "event_type": "stop_all",
         },
     )
