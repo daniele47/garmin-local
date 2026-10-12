@@ -14,6 +14,12 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## IDEAS
 
+- add `parse-file` command to parse EVERYTHING possible into a json
+- add course api + course parser + course test
+- add gpx <---> course converters + converter tests
+- add a command to create course fit files from gpx files
+    - NOTE: waypoints need to be alligned to closest segment on the path (not points, SEGMENT!)
+
 - Use a very simple html static server as GUI visualizer
     - use `Map Libre JS` to render activity maps
     - use `uPlot` to render graphs

@@ -2,7 +2,7 @@ import argparse
 from pathlib import Path
 
 from .backup import backup_parse, backup_update
-from .parse import parse_wellness
+from .parse import parse_file, parse_wellness
 from .prompt import Prompt
 from .utils import setup_logging
 
@@ -15,6 +15,13 @@ def main():
     parser.add_argument("-v", "--verbose", action="count", default=0, help="show verbose output")
     parser.add_argument("-y", "--assume-yes", action="store_true", help="auto answer yes to prompts")
     parser.add_argument("-n", "--assume-no", action="store_true", help="auto answer no to prompts")
+
+    # command 'parse-file'
+    parse_file_parser = subparsers.add_parser("parse-file", help="parse any file into json", aliases=["pf"])
+    parse_file_parser.add_argument("filename", help="path to the files to parse")
+    parse_file_parser.add_argument("-o", "--file-output", help="output parsed json to file")
+    parse_file_parser.add_argument("-d", "--derive-missing", help="derive missing data where possible", action="store_true")
+    parse_file_parser.set_defaults(func=parse_file, command="parse_file")
 
     # command 'parse-wellness'
     parse_wellness_parser = subparsers.add_parser("parse-wellness", help="parse wellness json files into one", aliases=["pw"])
@@ -45,6 +52,9 @@ def main():
     if args.assume_yes and args.assume_no:
         parser.error("assume-yes and assume-no flags cannot be present togheter")
     match args.command:
+        case "parse_file":
+            if not (f := Path(args.filename)).is_file():
+                parse_file_parser.error(f"Not a file: {f}")
         case "parse_wellness":
             for i, f in enumerate(args.filename, start=1):
                 file = Path(f)

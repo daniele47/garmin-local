@@ -7,6 +7,14 @@ from .utils import JSON_INDENT, read_maybe_compressed_text
 _LOG = logging.getLogger(__name__)
 
 
+def _json_handler(json, output_file):
+    if output_file is None:
+        print(json)
+    else:
+        _LOG.info("Writing to output file (%s) ...", output_file)
+        output_file.write_text(json)
+
+
 def parse_wellness(args):
     into_file = None if args.file_output is None else Path(args.file_output)
 
@@ -29,8 +37,8 @@ def parse_wellness(args):
 
     # output parsed result to stdout or file
     json = parsed_wellness.model_dump_json(indent=JSON_INDENT)
-    if into_file is None:
-        print(json)
-    else:
-        _LOG.info("Writing to output file (%s) ...", into_file)
-        into_file.write_text(json)
+    _json_handler(json, into_file)
+
+
+def parse_file(args): 
+    into_file = None if args.file_output is None else Path(args.file_output)
