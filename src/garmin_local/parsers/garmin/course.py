@@ -3,9 +3,8 @@ from datetime import timedelta
 
 from pydantic import validate_call
 
-from garmin_local.api.fit.course import CoursePayload
-from garmin_local.utils.convert import semicircles_to_degrees
-
+from ...api.fit.course import CoursePayload
+from ...utils.convert import semicircles_to_degrees
 from . import FitInput, parse_garmin_fit_into_raw_dict
 
 _LOG = logging.getLogger(__name__)
