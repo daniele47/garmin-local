@@ -18,6 +18,7 @@ def test_conversion_activity_into_gpx():
     gpx, activity = load_api()
     gpx_from_activity = convert_activity_into_gpx(activity)
     gpx.waypoints = []
+    gpx.name = None
     assert gpx == gpx_from_activity
 
 

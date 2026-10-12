@@ -13,6 +13,7 @@
     <type>transport</type>
   </wpt>
   <trk>
+    <name>NYC</name>
     <trkseg>
       <trkpt lat="40.7575" lon="-73.9857">
         <ele>10.0</ele>
