@@ -13,9 +13,11 @@ class GpxPoint(BaseModel):
     timestamp: datetime | None = None
 
 
-class GpxWayPoint(GpxPoint):
+class GpxWayPoint(BaseModel):
     name: str
     kind: WaypointKind
+    latitude: Latitude
+    longitude: Longitude
 
 
 class GpxPayload(BaseModel):

@@ -13,6 +13,7 @@ RespirationRate = Annotated[float, Field(gt=0, le=100)]
 HrvStatus = Literal["none", "balanced"]
 SleepLevel = Literal["deep", "light", "rem", "awake"]
 Sport = Literal["walking", "running", "cycling", "floor_climbing"]
+SubSport = Literal["gravel_cycling", "generic"]
 SplitKind = Literal["run", "walk", "idle"]
 WaypointKind = Literal["transport"]
 
