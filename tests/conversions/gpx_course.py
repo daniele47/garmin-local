@@ -5,12 +5,12 @@ from garmin_local.conversions.gpx_course import convert_course_into_gpx, convert
 from .. import DATA_DIR
 
 GPX_FILE = DATA_DIR / "simple.json"
-ACTIVITY_FILE = DATA_DIR / "simple-course.json"
+COURSE_FILE = DATA_DIR / "simple-course.json"
 
 
 def load_api() -> tuple[GpxPayload, CoursePayload]:
     gpx = GpxPayload.model_validate_json(GPX_FILE.read_text())
-    course = CoursePayload.model_validate_json(ACTIVITY_FILE.read_text())
+    course = CoursePayload.model_validate_json(COURSE_FILE.read_text())
     return gpx, course
 
 
