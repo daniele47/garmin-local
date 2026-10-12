@@ -2,7 +2,7 @@ import argparse
 from pathlib import Path
 
 from .backup import backup_parse, backup_update
-from .course import create_course
+from .course import create_course, create_gpx
 from .parse import parse_wellness
 from .prompt import Prompt
 from .utils import setup_logging
@@ -26,9 +26,19 @@ def main():
 
     # command 'create-course'
     create_course_parser = subparsers.add_parser("create-course", help="generate course fit file", aliases=["cc"])
-    create_course_parser.add_argument("src", help="path to the files to parse")
-    create_course_parser.add_argument("dst", help="path to the files to create")
+    create_course_parser.add_argument("src", help="path to the file to parse")
+    create_course_parser.add_argument("dst", help="path to the file to create")
+    create_course_parser.add_argument("--sport", default="cycling", help="sport of the course")
+    create_course_parser.add_argument("--sub-sport", default="gravel_cycling", help="sub-sport of the course")
+    create_course_parser.add_argument("--name", default=None, help="name of the course")
+    create_course_parser.add_argument("--avg-speed", type=float, default=20.0, help="average speed for the course in km/h")
     create_course_parser.set_defaults(func=create_course, command="create_course")
+
+    # command 'create-gpx'
+    create_gpx_parser = subparsers.add_parser("create-gpx", help="generate course gpx file", aliases=["cg"])
+    create_gpx_parser.add_argument("src", help="path to the file to parse")
+    create_gpx_parser.add_argument("dst", help="path to the file to create")
+    create_gpx_parser.set_defaults(func=create_gpx, command="create_gpx")
 
     # command 'backup-update'
     backup_update_parser = subparsers.add_parser("backup-update", help="update backup directory with new data", aliases=["bu"])
@@ -60,8 +70,6 @@ def main():
         case "create_course":
             if not (f := Path(args.src)).is_file():
                 create_course_parser.error(f"Source is not a file: {f}")
-            if not (f := Path(args.dst)).is_file():
-                create_course_parser.error(f"Destination is not a file: {f}")
         case "backup_update":
             for f in (Path(args.src), Path(args.dst)):
                 if not f.is_dir():
