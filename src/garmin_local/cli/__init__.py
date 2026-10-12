@@ -2,6 +2,7 @@ import argparse
 from pathlib import Path
 
 from .backup import backup_parse, backup_update
+from .course import create_course
 from .parse import parse_wellness
 from .prompt import Prompt
 from .utils import setup_logging
@@ -22,6 +23,12 @@ def main():
     parse_wellness_parser.add_argument("-o", "--file-output", help="output parsed json to file")
     parse_wellness_parser.add_argument("-d", "--derive-missing", help="derive missing data where possible", action="store_true")
     parse_wellness_parser.set_defaults(func=parse_wellness, command="parse_wellness")
+
+    # command 'create-course'
+    create_course_parser = subparsers.add_parser("create-course", help="generate course fit file", aliases=["cc"])
+    create_course_parser.add_argument("src", help="path to the files to parse")
+    create_course_parser.add_argument("dst", help="path to the files to create")
+    create_course_parser.set_defaults(func=create_course, command="create_course")
 
     # command 'backup-update'
     backup_update_parser = subparsers.add_parser("backup-update", help="update backup directory with new data", aliases=["bu"])
@@ -50,6 +57,11 @@ def main():
                 file = Path(f)
                 if not file.is_file():
                     parse_wellness_parser.error(f"Not a file (arg {i}): {f}")
+        case "create_course":
+            if not (f := Path(args.src)).is_file():
+                create_course_parser.error(f"Source is not a file: {f}")
+            if not (f := Path(args.dst)).is_file():
+                create_course_parser.error(f"Destination is not a file: {f}")
         case "backup_update":
             for f in (Path(args.src), Path(args.dst)):
                 if not f.is_dir():

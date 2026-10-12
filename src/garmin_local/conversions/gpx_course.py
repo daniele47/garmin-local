@@ -5,10 +5,9 @@ from math import cos, radians, sqrt
 from gpxpy.geo import haversine_distance
 from pydantic import validate_call
 
-from garmin_local.api.shared.time_range import TimeRange
-
 from ..api.fit.course import CoursePayload, Lap, TrackPoint, TrackWaypoint
 from ..api.gpx import GpxPayload, GpxPoint, GpxWayPoint
+from ..api.shared.time_range import TimeRange
 from ..api.shared.values import MetersPerSecond, Sport, SubSport
 
 _LOG = logging.getLogger(__name__)
