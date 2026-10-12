@@ -14,7 +14,6 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## IDEAS
 
-- add `parse-file` command to parse EVERYTHING possible into a json
 - add course api + course parser + course test
 - add gpx <---> course converters + converter tests
 - add a command to create course fit files from gpx files

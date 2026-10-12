@@ -38,7 +38,3 @@ def parse_wellness(args):
     # output parsed result to stdout or file
     json = parsed_wellness.model_dump_json(indent=JSON_INDENT)
     _json_handler(json, into_file)
-
-
-def parse_file(args): 
-    into_file = None if args.file_output is None else Path(args.file_output)
