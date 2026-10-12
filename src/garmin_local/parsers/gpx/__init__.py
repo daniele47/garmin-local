@@ -20,6 +20,7 @@ def parse_gpx_into_gpx_payload(gpx_input: GpxInput, validate: bool = False) -> d
 
     result = {}
     points = result.setdefault("points", [])
+    waypoints = result.setdefault("waypoints", [])
 
     parsed_gpx = gpxparse(gpx_content)
     for track in parsed_gpx.tracks:
@@ -33,6 +34,18 @@ def parse_gpx_into_gpx_payload(gpx_input: GpxInput, validate: bool = False) -> d
                         "timestamp": point.time,
                     }
                 )
+
+    for waypoint in parsed_gpx.waypoints:
+        waypoints.append(
+            {
+                "latitude": waypoint.latitude,
+                "longitude": waypoint.longitude,
+                "altitude": waypoint.elevation,
+                "timestamp": waypoint.time,
+                "name": waypoint.name,
+                "kind": waypoint.type,
+            }
+        )
 
     if validate:
         return GpxPayload.model_validate(result)

@@ -1,20 +1,27 @@
 from datetime import datetime
 from itertools import pairwise
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, model_validator
 
-from ..shared.values import AltitudeMeters, Latitude, Longitude
+from ..shared.values import AltitudeMeters, Latitude, Longitude, WaypointKind
 
 
 class GpxPoint(BaseModel):
     latitude: Latitude
     longitude: Longitude
-    altitude: AltitudeMeters | None = None
+    altitude: AltitudeMeters
     timestamp: datetime | None = None
 
 
+class GpxWayPoint(GpxPoint):
+    name: str
+    kind: WaypointKind
+
+
 class GpxPayload(BaseModel):
-    points: list[GpxPoint] = Field(min_length=1)
+    name: str | None = None
+    waypoints: list[GpxWayPoint] = []
+    points: list[GpxPoint] = []
 
     @model_validator(mode="after")
     def _check_timestamps(self):
