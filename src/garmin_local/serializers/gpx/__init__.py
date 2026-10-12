@@ -10,7 +10,7 @@ from ...api.gpx import GpxPayload
 def serialize_payload_gpx_into_gpx(payload: GpxPayload, into_file: Path | None = None) -> str | None:
     # initialize empty gpx elements
     gpx = GPX()
-    track = GPXTrack()
+    track = GPXTrack(name=payload.name)
     segment = GPXTrackSegment()
 
     # insert points in segment

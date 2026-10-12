@@ -14,6 +14,7 @@
   </wpt>
   <trk>
     <trkseg>
+      <name>New York City</name>
       <trkpt lat="40.7575" lon="-73.9857">
         <ele>10.0</ele>
         <time>2026-09-16T10:00:00Z</time>
