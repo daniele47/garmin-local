@@ -14,15 +14,15 @@
         "total_descent": 0.0
     },
     "points": [
-        {"latitude": 40.7575, "longitude": -73.9857, "cum_distance": 0.0, "altitude": 10.0, "timestamp": "2026-09-16T10:00:00Z", "speed": 2.78},
-        {"latitude": 40.7580, "longitude": -73.9855, "cum_distance": 13.9, "altitude": 12.0, "timestamp": "2026-09-16T10:00:05Z", "speed": 2.78},
-        {"latitude": 40.7585, "longitude": -73.9853, "cum_distance": 27.8, "altitude": 14.0, "timestamp": "2026-09-16T10:00:10Z", "speed": 2.78},
-        {"latitude": 40.7589, "longitude": -73.9851, "cum_distance": 41.7, "altitude": 15.0, "timestamp": "2026-09-16T10:00:15Z", "speed": 2.78},
-        {"latitude": 40.7594, "longitude": -73.9849, "cum_distance": 55.6, "altitude": 16.0, "timestamp": "2026-09-16T10:00:20Z", "speed": 2.78}
+        {"latitude": 40.757499961182475, "longitude": -73.98570000194013, "cum_distance": 0.0, "altitude": 10.0, "timestamp": "2026-09-16T10:00:00Z", "speed": 2.78},
+        {"latitude": 40.75800002552569, "longitude": -73.98550000973046, "cum_distance": 13.9, "altitude": 12.0, "timestamp": "2026-09-16T10:00:05Z", "speed": 2.78},
+        {"latitude": 40.75850000604987, "longitude": -73.98530001752079, "cum_distance": 27.8, "altitude": 14.0, "timestamp": "2026-09-16T10:00:10Z", "speed": 2.78},
+        {"latitude": 40.75889999046922, "longitude": -73.98510002531111, "cum_distance": 41.7, "altitude": 15.0, "timestamp": "2026-09-16T10:00:15Z", "speed": 2.78},
+        {"latitude": 40.7593999709934, "longitude": -73.98490003310144, "cum_distance": 55.6, "altitude": 16.0, "timestamp": "2026-09-16T10:00:20Z", "speed": 2.78}
     ],
     "waypoints": [
-        {"latitude": 40.7580, "longitude": -73.9855, "cum_distance": 13.9, "name": "Times Square", "kind": "transport"},
-        {"latitude": 40.7589, "longitude": -73.9851, "cum_distance": 41.7, "name": "Grand Central", "kind": "transport"},
-        {"latitude": 40.7594, "longitude": -73.9849, "cum_distance": 55.6, "name": "Penn Station", "kind": "transport"}
+        {"latitude": 40.75800002552569, "longitude": -73.98550000973046, "cum_distance": 13.9, "name": "Times Square", "kind": "transport"},
+        {"latitude": 40.75889999046922, "longitude": -73.98510002531111, "cum_distance": 41.7, "name": "Grand Central", "kind": "transport"},
+        {"latitude": 40.7593999709934, "longitude": -73.98490003310144, "cum_distance": 55.6, "name": "Penn Station", "kind": "transport"}
     ]
 }
