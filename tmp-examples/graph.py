@@ -6,7 +6,7 @@ import pyqtgraph as pg
 from PyQt6 import QtWidgets
 from sortedcontainers import SortedDict
 
-from garmin_local.api.wellness import WellnessPayload
+from garmin_local.api.fit.wellness import WellnessPayload
 
 # Example data
 file = Path(sys.argv[1])

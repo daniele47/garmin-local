@@ -3,7 +3,7 @@ from datetime import datetime
 
 from pydantic import ConfigDict, validate_call
 
-from ...api.wellness.activity import ActivityPayload
+from ...api.fit.activity import ActivityPayload
 from ..gpx import GpxInput, parse_gpx_into_content
 
 

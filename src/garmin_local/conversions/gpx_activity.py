@@ -1,8 +1,8 @@
 from pydantic import validate_call
 
+from ..api.fit.activity import ActivityPayload
 from ..api.gpx import GpxPayload
 from ..api.shared.values import Sport
-from ..api.wellness.activity import ActivityPayload
 from ..utils.ops import insert_with_crash_on_conflict
 
 

@@ -1,5 +1,5 @@
+from garmin_local.api.fit.activity import ActivityPayload
 from garmin_local.api.gpx import GpxPayload
-from garmin_local.api.wellness.activity import ActivityPayload
 from garmin_local.conversions.gpx_activity import convert_activity_into_gpx, convert_gpx_into_activity
 
 from .. import DATA_DIR

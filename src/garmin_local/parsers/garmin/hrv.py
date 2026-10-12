@@ -1,6 +1,6 @@
 from pydantic import ConfigDict, validate_call
 
-from ...api.wellness.hrv import HrvPayload
+from ...api.fit.hrv import HrvPayload
 from . import FitInput, parse_garmin_fit_into_raw_dict
 
 

@@ -1,7 +1,7 @@
 from pydantic import ConfigDict, validate_call
 
-from ...api.wellness import WellnessPayload, merge_wellness_payloads
-from ...api.wellness.monitoring import merge_monitoring_payloads
+from ...api.fit.monitoring import merge_monitoring_payloads
+from ...api.fit.wellness import WellnessPayload, merge_wellness_payloads
 from . import FitInput, FitTypes, parse_garmin_fit_into_raw_dict, parse_garmin_fit_into_type
 from .activity import parse_garmin_fit_into_payload_activity
 from .hrv import parse_garmin_fit_into_payload_hrv

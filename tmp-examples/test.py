@@ -1,11 +1,9 @@
-#!/bin/env python
-
 from os import getenv
 from pathlib import Path
 from pprint import pprint
 from sys import argv
 
-from garmin_local.api.wellness import WellnessPayload
+from garmin_local.api.fit.wellness import WellnessPayload
 from garmin_local.parsers.garmin import parse_garmin_fit_into_raw_dict
 from garmin_local.parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
 

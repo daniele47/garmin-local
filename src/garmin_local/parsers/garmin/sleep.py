@@ -1,6 +1,6 @@
 from pydantic import ConfigDict, validate_call
 
-from ...api.wellness.sleep import SleepPayload
+from ...api.fit.sleep import SleepPayload
 from . import FitInput, parse_garmin_fit_into_raw_dict
 
 

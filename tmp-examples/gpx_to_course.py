@@ -1,5 +1,5 @@
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta, timezone, UTC
+from datetime import UTC, datetime, timedelta
 from math import atan2, cos, radians, sin, sqrt
 
 from garmin_fit_sdk import Encoder, Profile

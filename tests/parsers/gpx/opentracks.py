@@ -1,4 +1,4 @@
-from garmin_local.api.wellness.activity import ActivityPayload
+from garmin_local.api.fit.activity import ActivityPayload
 from garmin_local.parsers.gpx.opentracks import parse_opentracks_gpx_into_activity_payload
 
 from ... import DATA_DIR

@@ -1,7 +1,7 @@
 import logging
 from pathlib import Path
 
-from ..api.wellness import WellnessPayload, merge_wellness_payloads
+from ..api.fit.wellness import WellnessPayload, merge_wellness_payloads
 from .utils import JSON_INDENT, read_maybe_compressed_text
 
 _LOG = logging.getLogger(__name__)

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from garmin_local.api.wellness.activity import ActivityPayload
+from garmin_local.api.fit.activity import ActivityPayload
 
 from ... import DATA_DIR
 

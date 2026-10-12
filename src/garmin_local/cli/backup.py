@@ -6,7 +6,7 @@ from datetime import timedelta
 from filecmp import cmp
 from pathlib import Path
 
-from ..api.wellness import WellnessPayload, merge_wellness_payloads
+from ..api.fit.wellness import WellnessPayload, merge_wellness_payloads
 from ..cli.prompt import Prompt
 from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
 from .utils import DIRS, JSON_INDENT, PARSED_DIR, PARSED_MONTH_FILE_NAME, PARSED_MONTHLY_DIR, read_maybe_compressed_text

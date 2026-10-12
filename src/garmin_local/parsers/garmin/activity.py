@@ -3,7 +3,7 @@ from datetime import timedelta
 
 from pydantic import ConfigDict, validate_call
 
-from ...api.wellness.activity import ActivityPayload
+from ...api.fit.activity import ActivityPayload
 from ...utils.convert import semicircles_to_degrees
 from ...utils.ops import insert_with_crash_on_conflict
 from . import FitInput, parse_garmin_fit_into_raw_dict

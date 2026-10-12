@@ -1,4 +1,4 @@
-from garmin_local.api.wellness.monitoring import MonitoringPayload
+from garmin_local.api.fit.monitoring import MonitoringPayload
 from garmin_local.parsers.garmin.monitoring import parse_garmin_fit_into_payload_monitoring
 
 from ... import DATA_DIR

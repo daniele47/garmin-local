@@ -1,4 +1,4 @@
-from garmin_local.api.wellness.activity import ActivityPayload
+from garmin_local.api.fit.activity import ActivityPayload
 from garmin_local.parsers.garmin.activity import parse_garmin_fit_into_payload_activity
 
 from ... import DATA_DIR

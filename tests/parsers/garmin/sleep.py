@@ -1,4 +1,4 @@
-from garmin_local.api.wellness.sleep import SleepPayload
+from garmin_local.api.fit.sleep import SleepPayload
 from garmin_local.parsers.garmin.sleep import parse_garmin_fit_into_payload_sleep
 
 from ... import DATA_DIR

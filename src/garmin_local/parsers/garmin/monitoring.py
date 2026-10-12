@@ -2,7 +2,7 @@ from garmin_fit_sdk import convert_datetime_to_timestamp as date_to_gsecs
 from garmin_fit_sdk import convert_timestamp_to_datetime as gsces_to_date
 from pydantic import ConfigDict, validate_call
 
-from ...api.wellness.monitoring import MonitoringPayload, merge_monitoring_payloads
+from ...api.fit.monitoring import MonitoringPayload, merge_monitoring_payloads
 from ...utils.garmin import altitude_val_to_meters, reconstruct_timestamp
 from ...utils.ops import insert_with_crash_on_conflict
 from . import FitInput, parse_garmin_fit_into_raw_dict

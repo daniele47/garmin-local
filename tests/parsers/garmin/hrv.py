@@ -1,4 +1,4 @@
-from garmin_local.api.wellness.hrv import HrvPayload
+from garmin_local.api.fit.hrv import HrvPayload
 from garmin_local.parsers.garmin.hrv import parse_garmin_fit_into_payload_hrv
 
 from ... import DATA_DIR
