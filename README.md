@@ -15,8 +15,8 @@ This project aims to replace garmin connect for data visualization, using garmin
 ## IDEAS
 
 - [WIP] add gpx <---> course converters + converter tests
-- add a command to create course fit files from gpx files
     - NOTE: waypoints need to be alligned to closest segment on the path (not points, SEGMENT!)
+- add a command to create course fit files from gpx files
 
 - Use a very simple html static server as GUI visualizer
     - use `Map Libre JS` to render activity maps
