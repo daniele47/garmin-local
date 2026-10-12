@@ -19,7 +19,10 @@ def test_conversion_course_into_gpx():
     gpx_from_course = convert_course_into_gpx(course)
     for p in gpx.points:
         p.timestamp = None
+    gpx_waypoints = len(gpx.waypoints)
+    gpx.waypoints = []
     assert gpx == gpx_from_course
+    assert len(gpx_from_course.waypoints) == gpx_waypoints
 
 
 def test_conversion_gpx_into_course():
