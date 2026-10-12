@@ -23,9 +23,6 @@ This project aims to replace garmin connect for data visualization, using garmin
     - use `uPlot` to render graphs
     - NOTE: download all libs locally, such as to limit net requests as much as possible
 
-- NOTE: DIRECTLY STORE PARSED AND CLEARED UP DATA! send to gc raw json!
-    - easy for timestamp data, slightly harder for time_ranged data!
-
 graphs spacing:
     - 1 minute: `heart_rate`, `respiration_rate`, `oxygen_saturation`, `stress_level`, `body_battery`
     - 2 minutes: `altitude`
