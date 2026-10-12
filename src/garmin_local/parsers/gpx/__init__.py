@@ -49,7 +49,7 @@ def parse_gpx_into_gpx_payload(gpx_input: GpxInput, validate: bool = False) -> d
                 "latitude": waypoint.latitude,
                 "longitude": waypoint.longitude,
                 "name": waypoint.name,
-                "kind": waypoint.type,
+                "kind": waypoint.type.lower(),
             }
         )
 
