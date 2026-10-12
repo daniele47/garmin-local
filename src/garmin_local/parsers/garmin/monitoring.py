@@ -1,6 +1,6 @@
 from garmin_fit_sdk import convert_datetime_to_timestamp as date_to_gsecs
 from garmin_fit_sdk import convert_timestamp_to_datetime as gsces_to_date
-from pydantic import ConfigDict, validate_call
+from pydantic import validate_call
 
 from ...api.fit.monitoring import MonitoringPayload, merge_monitoring_payloads
 from ...utils.garmin import altitude_val_to_meters, reconstruct_timestamp
@@ -8,7 +8,7 @@ from ...utils.ops import insert_with_crash_on_conflict
 from . import FitInput, parse_garmin_fit_into_raw_dict
 
 
-@validate_call(config=ConfigDict(arbitrary_types_allowed=True), validate_return=True)
+@validate_call(validate_return=True)
 def parse_garmin_fit_into_payload_monitoring(fit_input: FitInput | list[FitInput], validate: bool = False) -> dict | MonitoringPayload:
     if isinstance(fit_input, list):
         parsed = {}

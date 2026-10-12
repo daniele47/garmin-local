@@ -1,20 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd" version="1.1" creator="gpx.py -- https://github.com/tkrajina/gpxpy">
   <wpt lat="40.758" lon="-73.9855">
-    <ele>15.0</ele>
-    <time>2026-09-16T10:00:05Z</time>
     <name>Times Square</name>
     <type>transport</type>
   </wpt>
   <wpt lat="40.7589" lon="-73.9851">
-    <ele>15.0</ele>
-    <time>2026-09-16T10:00:15Z</time>
     <name>Grand Central</name>
     <type>transport</type>
   </wpt>
   <wpt lat="40.7594" lon="-73.9849">
-    <ele>15.0</ele>
-    <time>2026-09-16T10:00:20Z</time>
     <name>Penn Station</name>
     <type>transport</type>
   </wpt>

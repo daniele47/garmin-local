@@ -1,4 +1,4 @@
-from pydantic import ConfigDict, validate_call
+from pydantic import validate_call
 
 from ...api.fit.monitoring import merge_monitoring_payloads
 from ...api.fit.wellness import WellnessPayload, merge_wellness_payloads
@@ -9,7 +9,7 @@ from .monitoring import parse_garmin_fit_into_payload_monitoring
 from .sleep import parse_garmin_fit_into_payload_sleep
 
 
-@validate_call(config=ConfigDict(arbitrary_types_allowed=True), validate_return=True)
+@validate_call(validate_return=True)
 def parse_garmin_fit_into_payload_wellness(fit_input: FitInput | list[FitInput], validate: bool = False) -> dict | WellnessPayload:
 
     if isinstance(fit_input, list):

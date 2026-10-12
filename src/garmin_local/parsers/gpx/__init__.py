@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from gpxpy import parse as gpxparse
-from pydantic import ConfigDict, validate_call
+from pydantic import validate_call
 
 from ...api.gpx import GpxPayload
 
@@ -14,7 +14,7 @@ def parse_gpx_into_content(gpx_input: GpxInput) -> str:
     return gpx_input.read_text()
 
 
-@validate_call(config=ConfigDict(arbitrary_types_allowed=True), validate_return=True)
+@validate_call(validate_return=True)
 def parse_gpx_into_gpx_payload(gpx_input: GpxInput, validate: bool = False) -> dict | GpxPayload:
     gpx_content = parse_gpx_into_content(gpx_input)
 

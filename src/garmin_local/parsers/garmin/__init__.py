@@ -1,9 +1,10 @@
+import io
 from enum import Enum, auto
 from pathlib import Path
 
 from garmin_fit_sdk import Decoder, Stream
 
-type FitInput = Path | Stream | dict
+type FitInput = Path | bytes | dict
 
 
 class FitTypes(Enum):
@@ -23,6 +24,8 @@ def parse_garmin_fit_into_raw_dict(fit_input: FitInput) -> dict:
         return fit_input
     if isinstance(fit_input, Path):
         fit_input = Stream.from_file(fit_input)
+    if isinstance(fit_input, bytes):
+        fit_input = Stream.from_bytes_io(io.BytesIO(fit_input))
     decoder = Decoder(fit_input)
     messages, errors = decoder.read()
     if errors:

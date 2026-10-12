@@ -1,13 +1,13 @@
 import xml.etree.ElementTree as ET
 from datetime import datetime
 
-from pydantic import ConfigDict, validate_call
+from pydantic import validate_call
 
 from ...api.fit.activity import ActivityPayload
 from ..gpx import GpxInput, parse_gpx_into_content
 
 
-@validate_call(config=ConfigDict(arbitrary_types_allowed=True), validate_return=True)
+@validate_call(validate_return=True)
 def parse_opentracks_gpx_into_activity_payload(gpx_input: GpxInput, validate: bool = False) -> dict | ActivityPayload:
     gpx_content = parse_gpx_into_content(gpx_input)
     result = {}

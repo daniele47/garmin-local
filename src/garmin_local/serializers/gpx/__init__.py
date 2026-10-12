@@ -30,8 +30,6 @@ def serialize_payload_gpx_into_gpx(payload: GpxPayload, into_file: Path | None =
             GPXWaypoint(
                 latitude=waypoint.latitude,
                 longitude=waypoint.longitude,
-                elevation=waypoint.altitude,
-                time=waypoint.timestamp,
                 name=waypoint.name,
                 type=waypoint.kind,
             )

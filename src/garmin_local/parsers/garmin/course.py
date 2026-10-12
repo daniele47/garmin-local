@@ -1,7 +1,7 @@
 import logging
 from datetime import timedelta
 
-from pydantic import ConfigDict, validate_call
+from pydantic import validate_call
 
 from garmin_local.api.fit.course import CoursePayload
 from garmin_local.utils.convert import semicircles_to_degrees
@@ -11,7 +11,7 @@ from . import FitInput, parse_garmin_fit_into_raw_dict
 _LOG = logging.getLogger(__name__)
 
 
-@validate_call(config=ConfigDict(arbitrary_types_allowed=True), validate_return=True)
+@validate_call(validate_return=True)
 def parse_garmin_fit_into_payload_course(fit_input: FitInput, validate: bool = False) -> dict | CoursePayload:
     fit_input = parse_garmin_fit_into_raw_dict(fit_input)
     result = {}

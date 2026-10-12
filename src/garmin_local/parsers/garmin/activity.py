@@ -1,7 +1,7 @@
 import logging
 from datetime import timedelta
 
-from pydantic import ConfigDict, validate_call
+from pydantic import validate_call
 
 from ...api.fit.activity import ActivityPayload
 from ...utils.convert import semicircles_to_degrees
@@ -46,7 +46,7 @@ def _clean_split_dicts(split_dict: dict | list[dict]) -> dict | list[dict]:
     return split_dict
 
 
-@validate_call(config=ConfigDict(arbitrary_types_allowed=True), validate_return=True)
+@validate_call(validate_return=True)
 def parse_garmin_fit_into_payload_activity(fit_input: FitInput, validate: bool = False) -> dict | ActivityPayload:
     fit_input = parse_garmin_fit_into_raw_dict(fit_input)
     result = {}
