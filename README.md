@@ -14,7 +14,7 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## IDEAS
 
-- add [DONE] `course api` + [DONE] `course parser` + [ ] `course serializer` + [ ] course tests
+- add [DONE] `course api` + [DONE] `course parser` + [DONE] `course serializer` + [ ] course tests
 - add gpx <---> course converters + converter tests
 - add a command to create course fit files from gpx files
     - NOTE: waypoints need to be alligned to closest segment on the path (not points, SEGMENT!)
