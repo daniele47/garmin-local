@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from gpxpy.gpx import GPX, GPXTrack, GPXTrackPoint, GPXTrackSegment
+from gpxpy.gpx import GPX, GPXTrack, GPXTrackPoint, GPXTrackSegment, GPXWaypoint
 from pydantic import validate_call
 
 from ...api.gpx import GpxPayload
@@ -21,6 +21,19 @@ def serialize_payload_gpx_into_gpx(payload: GpxPayload, into_file: Path | None =
                 longitude=point.longitude,
                 elevation=point.altitude,
                 time=point.timestamp,
+            )
+        )
+
+    # insert waypoints into gpx
+    for waypoint in payload.waypoints:
+        gpx.waypoints.append(
+            GPXWaypoint(
+                latitude=waypoint.latitude,
+                longitude=waypoint.longitude,
+                elevation=waypoint.altitude,
+                time=waypoint.timestamp,
+                name=waypoint.name,
+                type=waypoint.kind,
             )
         )
 
