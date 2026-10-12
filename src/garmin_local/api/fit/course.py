@@ -18,7 +18,7 @@ class Lap(BaseModel):
 class TrackPoint(BaseModel):
     latitude: Latitude
     longitude: Longitude
-    distance: Meters
+    cum_distance: Meters
     altitude: AltitudeMeters
     timestamp: datetime
     speed: MetersPerSecond
@@ -27,7 +27,7 @@ class TrackPoint(BaseModel):
 class TrackWaypoint(BaseModel):
     latitude: Latitude
     longitude: Longitude
-    distance: Meters
+    cum_distance: Meters
     name: str
     kind: WaypointKind
 

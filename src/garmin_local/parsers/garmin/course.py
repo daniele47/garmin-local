@@ -1,4 +1,5 @@
 import logging
+from datetime import timedelta
 
 from pydantic import ConfigDict, validate_call
 
@@ -22,9 +23,9 @@ def parse_garmin_fit_into_payload_course(fit_input: FitInput, validate: bool = F
 
     # --- Course ---
     result = {
-        "name": course_msg.get("name", "-"),
+        "name": course_msg["name"],
         "sport": course_msg["sport"],
-        "sub_sport": course_msg.get("sub_sport", "generic"),
+        "sub_sport": course_msg["sub_sport"],
     }
 
     # --- Points ---
@@ -34,10 +35,10 @@ def parse_garmin_fit_into_payload_course(fit_input: FitInput, validate: bool = F
             {
                 "latitude": semicircles_to_degrees(rec["position_lat"]),
                 "longitude": semicircles_to_degrees(rec["position_long"]),
-                "distance": float(rec["distance"]),
-                "altitude": float(rec["altitude"]),
+                "cum_distance": rec["distance"],
+                "altitude": rec["altitude"],
                 "timestamp": rec["timestamp"],
-                "speed": float(rec.get("speed", 0.0)),
+                "speed": rec.get("speed", 0.0),
             }
         )
     result["points"] = points
@@ -49,7 +50,7 @@ def parse_garmin_fit_into_payload_course(fit_input: FitInput, validate: bool = F
             {
                 "latitude": semicircles_to_degrees(cp["position_lat"]),
                 "longitude": semicircles_to_degrees(cp["position_long"]),
-                "distance": float(cp["distance"]),
+                "cum_distance": cp["distance"],
                 "name": cp["name"],
                 "kind": cp["type"],
             }
@@ -60,13 +61,13 @@ def parse_garmin_fit_into_payload_course(fit_input: FitInput, validate: bool = F
     result["lap"] = {
         "time_range": {
             "start": lap_msg["start_time"],
-            "end": lap_msg["timestamp"],
+            "end": lap_msg["start_time"] + timedelta(seconds=lap_msg["total_elapsed_time"]),
         },
-        "total_timer_time": float(lap_msg["total_timer_time"]),
-        "avg_speed": float(lap_msg["avg_speed"]),
-        "total_distance": float(lap_msg["total_distance"]),
-        "total_ascent": float(lap_msg["total_ascent"]),
-        "total_descent": float(lap_msg["total_descent"]),
+        "total_timer_time": lap_msg["total_timer_time"],
+        "avg_speed": lap_msg["avg_speed"],
+        "total_distance": lap_msg["total_distance"],
+        "total_ascent": lap_msg["total_ascent"],
+        "total_descent": lap_msg["total_descent"],
     }
 
     if validate:
