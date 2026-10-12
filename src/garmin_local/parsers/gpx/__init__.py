@@ -1,3 +1,4 @@
+import logging
 from pathlib import Path
 
 from gpxpy import parse as gpxparse
@@ -6,6 +7,9 @@ from pydantic import validate_call
 from ...api.gpx import GpxPayload
 
 type GpxInput = str | Path
+
+
+_LOG = logging.getLogger(__name__)
 
 
 def parse_gpx_into_content(gpx_input: GpxInput) -> str:
@@ -21,27 +25,29 @@ def parse_gpx_into_gpx_payload(gpx_input: GpxInput, validate: bool = False) -> d
     result = {}
     points = result.setdefault("points", [])
     waypoints = result.setdefault("waypoints", [])
-
     parsed_gpx = gpxparse(gpx_content)
-    for track in parsed_gpx.tracks:
-        for segment in track.segments:
-            for point in segment.points:
-                points.append(
-                    {
-                        "latitude": point.latitude,
-                        "longitude": point.longitude,
-                        "altitude": point.elevation,
-                        "timestamp": point.time,
-                    }
-                )
+
+    if len(parsed_gpx.tracks) != 1:
+        _LOG.warning("Gpx input has more then 1 track, ignoring all but the first one!")
+
+    result["name"] = parsed_gpx.tracks[0].name
+
+    for segment in parsed_gpx.tracks[0].segments:
+        for point in segment.points:
+            points.append(
+                {
+                    "latitude": point.latitude,
+                    "longitude": point.longitude,
+                    "altitude": point.elevation,
+                    "timestamp": point.time,
+                }
+            )
 
     for waypoint in parsed_gpx.waypoints:
         waypoints.append(
             {
                 "latitude": waypoint.latitude,
                 "longitude": waypoint.longitude,
-                "altitude": waypoint.elevation,
-                "timestamp": waypoint.time,
                 "name": waypoint.name,
                 "kind": waypoint.type,
             }
