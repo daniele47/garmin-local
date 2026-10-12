@@ -14,8 +14,6 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## IDEAS
 
-- add flags to specify name, sport, sub_sport and speed for `cc` cmd
-
 - Use a very simple html static server as GUI visualizer
     - use `Map Libre JS` to render activity maps
     - use `uPlot` to render graphs
