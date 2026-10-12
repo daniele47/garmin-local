@@ -16,13 +16,13 @@ def load_api() -> tuple[GpxPayload, CoursePayload]:
 
 def test_conversion_course_into_gpx():
     gpx, course = load_api()
-    gpx.waypoints = []
-    gpx.name = None
     gpx_from_course = convert_course_into_gpx(course)
+    for p in gpx.points:
+        p.timestamp = None
     assert gpx == gpx_from_course
 
 
 def test_conversion_gpx_into_course():
     gpx, course = load_api()
-    course_from_gpx = convert_gpx_into_course(gpx, "cycling", "generic", "Test", 20 / 3.6)
+    course_from_gpx = convert_gpx_into_course(gpx, "cycling", "generic", "NYC", 20 / 3.6)
     assert course == course_from_gpx

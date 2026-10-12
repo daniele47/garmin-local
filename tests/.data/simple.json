@@ -36,24 +36,18 @@
         {
             "latitude": 40.7580,
             "longitude": -73.9855,
-            "altitude": 15.0,
-            "timestamp": "2026-09-16T10:00:05Z",
             "name": "Times Square",
             "kind": "transport"
         },
         {
             "latitude": 40.7589,
             "longitude": -73.9851,
-            "altitude": 15.0,
-            "timestamp": "2026-09-16T10:00:15Z",
             "name": "Grand Central",
             "kind": "transport"
         },
         {
             "latitude": 40.7594,
             "longitude": -73.9849,
-            "altitude": 15.0,
-            "timestamp": "2026-09-16T10:00:20Z",
             "name": "Penn Station",
             "kind": "transport"
         }
