@@ -18,11 +18,11 @@ _LOG = logging.getLogger(__name__)
 def backup_update(args):
     _backup_update(Path(args.src), Path(args.dst), args.delete_src)
     if args.parse or Prompt._PROMPT.question(f"Do you want to parse '{args.dst}' files"):
-        _backup_parse(Path(args.dst), args.clear)
+        _backup_parse(Path(args.dst), args.clear, args.clear_months)
 
 
 def backup_parse(args):
-    _backup_parse(Path(args.dir), args.clear)
+    _backup_parse(Path(args.dir), args.clear, args.clear_months)
 
 
 def _find_files(base_dir: Path) -> list[Path]:
@@ -35,7 +35,7 @@ def _find_files(base_dir: Path) -> list[Path]:
     return files
 
 
-def _backup_parse(src_dir: Path, clear_parsed: bool):
+def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool):
     parsed_dir = src_dir / Path(PARSED_DIR)
     parsed_monthly_dir = src_dir / Path(PARSED_MONTHLY_DIR)
 
@@ -46,13 +46,12 @@ def _backup_parse(src_dir: Path, clear_parsed: bool):
         sys.exit(1)
 
     # cleanup parsed if requested and create dir structure
-    if clear_parsed:
-        if parsed_dir.exists():
-            _LOG.info("Cleaning up parsed directory: %s", parsed_dir)
-            shutil.rmtree(parsed_dir)
-        if parsed_monthly_dir.exists():
-            _LOG.info("Cleaning up parsed directory: %s", parsed_monthly_dir)
-            shutil.rmtree(parsed_monthly_dir)
+    if clear_parsed and parsed_dir.exists():
+        _LOG.info("Cleaning up parsed directory: %s", parsed_dir)
+        shutil.rmtree(parsed_dir)
+    if (clear_parsed or clear_parsed_monthly) and parsed_monthly_dir.exists():
+        _LOG.info("Cleaning up parsed directory: %s", parsed_monthly_dir)
+        shutil.rmtree(parsed_monthly_dir)
     for directory in DIRS:
         subdir = parsed_dir / directory
         if not subdir.exists():
@@ -62,22 +61,26 @@ def _backup_parse(src_dir: Path, clear_parsed: bool):
     # parse file by file, if parsed file is missing
     cumulated_wellnesses = []
     files_to_parse = ((src_dir / f, src_dir / PARSED_DIR / Path(str(f) + ".json.gz")) for f in _find_files(src_dir))
-    files_to_parse = [(i, f) for (i, f) in files_to_parse if not f.exists()]
+    files_to_parse = [(i, f) for (i, f) in files_to_parse if clear_parsed_monthly or not f.exists()]
     nfiles_to_parse = len(files_to_parse)
     if len(files_to_parse) == 0:
         _LOG.info("All files are already parsed!")
     else:
         _LOG.info("Parsing %d files...", nfiles_to_parse)
         for i, (source_file, parsed_file) in enumerate(files_to_parse, start=1):
-            parsed = parse_garmin_fit_into_payload_wellness(source_file, validate=True)
+            if not parsed_file.is_file():
+                parsed = parse_garmin_fit_into_payload_wellness(source_file, validate=True)
+            else:
+                parsed = WellnessPayload.model_validate_json(read_maybe_compressed_text(parsed_file))
             cumulated_wellnesses.append((source_file, parsed))
             _LOG.debug("(%d/%d) Parsed file: %s", i, nfiles_to_parse, source_file)
             if len(cumulated_wellnesses) >= 250:
                 _parse_monthly_wellness(cumulated_wellnesses, parsed_monthly_dir)
             for activity in parsed.activity:
                 activity.derive_missing()
-            data = parsed.model_dump_json(indent=JSON_INDENT) + "\n"
-            parsed_file.write_bytes(gzip.compress(data.encode("utf-8"), mtime=0, compresslevel=9))
+            if not parsed_file.is_file():
+                data = parsed.model_dump_json(indent=JSON_INDENT) + "\n"
+                parsed_file.write_bytes(gzip.compress(data.encode("utf-8"), mtime=0, compresslevel=9))
         _parse_monthly_wellness(cumulated_wellnesses, parsed_monthly_dir)
 
 
@@ -126,7 +129,7 @@ def _parse_monthly_wellness(wellnesses: list, parsed_monthly_dir: Path):
     if months_file.is_file():
         prev_months = loads(months_file.read_text(encoding="utf-8"))
         months.update(prev_months["months"])
-    months_file.write_text(dumps({"months": list(months)}))
+    months_file.write_text(dumps({"months": sorted(months)}))
 
     wellnesses.clear()
 
