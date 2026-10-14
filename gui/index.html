@@ -7,11 +7,6 @@
     <title>Wellness visualizer</title>
     <link rel="icon" href="icons/wellness.svg">
 
-    <!-- dependencies -->
-    <script src="https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"
-        integrity="sha384-C2iskrW/uPW46KzOjrvJIQo4YkV8lkD+QS0CrDN18IIPIpT/g2USu8bTP3nvmIAD"
-        crossorigin="anonymous"></script>
-
     <style>
         html,
         body {
@@ -32,6 +27,7 @@
 
     <script type="module">
         import {loadMonth} from "/scripts/load_files.js"
+        import * as echarts from '/vendor/echarts/echarts.esm.min.js';
 
         const now = new Date()
         const month = new Date(now.getFullYear(), now.getMonth() - 0, 1)
