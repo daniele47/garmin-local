@@ -1,6 +1,8 @@
 export async function loadMonth(time, base_url = "/data/") {
     // get year and month
-    const ym_str = `${time.getFullYear()}_${String(time.getMonth() + 1).padStart(2, "0")}`
+    const ym_str = typeof time === "string"
+        ? time
+        : `${time.getFullYear()}_${String(time.getMonth() + 1).padStart(2, "0")}`;
 
     // load json.gzip file
     const url = base_url + ym_str + ".json.gz"
