@@ -4,12 +4,13 @@ import shutil
 import sys
 from datetime import timedelta
 from filecmp import cmp
+from json import dumps, loads
 from pathlib import Path
 
 from ..api.fit.wellness import WellnessPayload, merge_wellness_payloads
 from ..cli.prompt import Prompt
 from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
-from .utils import DIRS, JSON_INDENT, PARSED_DIR, PARSED_MONTH_FILE_NAME, PARSED_MONTHLY_DIR, read_maybe_compressed_text
+from .utils import DIRS, JSON_INDENT, MONTHS_LIST_FILE, PARSED_DIR, PARSED_MONTH_FILE_NAME, PARSED_MONTHLY_DIR, read_maybe_compressed_text
 
 _LOG = logging.getLogger(__name__)
 
@@ -67,20 +68,21 @@ def _backup_parse(src_dir: Path, clear_parsed: bool):
         _LOG.info("All files are already parsed!")
     else:
         _LOG.info("Parsing %d files...", nfiles_to_parse)
-    for i, (source_file, parsed_file) in enumerate(files_to_parse, start=1):
-        parsed = parse_garmin_fit_into_payload_wellness(source_file, validate=True)
-        cumulated_wellnesses.append((source_file, parsed))
-        _LOG.debug("(%d/%d) Parsed file: %s", i, nfiles_to_parse, source_file)
-        if len(cumulated_wellnesses) >= 250:
-            _parse_monthly_wellness(cumulated_wellnesses, parsed_monthly_dir)
-        for activity in parsed.activity:
-            activity.derive_missing()
-        data = parsed.model_dump_json(indent=JSON_INDENT) + "\n"
-        parsed_file.write_bytes(gzip.compress(data.encode("utf-8"), mtime=0, compresslevel=9))
-    _parse_monthly_wellness(cumulated_wellnesses, parsed_monthly_dir)
+        for i, (source_file, parsed_file) in enumerate(files_to_parse, start=1):
+            parsed = parse_garmin_fit_into_payload_wellness(source_file, validate=True)
+            cumulated_wellnesses.append((source_file, parsed))
+            _LOG.debug("(%d/%d) Parsed file: %s", i, nfiles_to_parse, source_file)
+            if len(cumulated_wellnesses) >= 250:
+                _parse_monthly_wellness(cumulated_wellnesses, parsed_monthly_dir)
+            for activity in parsed.activity:
+                activity.derive_missing()
+            data = parsed.model_dump_json(indent=JSON_INDENT) + "\n"
+            parsed_file.write_bytes(gzip.compress(data.encode("utf-8"), mtime=0, compresslevel=9))
+        _parse_monthly_wellness(cumulated_wellnesses, parsed_monthly_dir)
 
 
 def _parse_monthly_wellness(wellnesses: list, parsed_monthly_dir: Path):
+    months_file = parsed_monthly_dir / MONTHS_LIST_FILE
     monthly_wellnesses = {}
 
     # create parsed monthly dir if missing
@@ -117,6 +119,14 @@ def _parse_monthly_wellness(wellnesses: list, parsed_monthly_dir: Path):
         _LOG.info("Month %s parsed and written to file: %s", month, monthly_path)
         json = WellnessPayload.model_validate(month_well).model_dump_json(indent=JSON_INDENT)
         monthly_path.write_bytes(gzip.compress(json.encode("utf-8"), mtime=0, compresslevel=9))
+
+    # update months.json metadata file
+    _LOG.info("Updating file with list of months (%s)...", months_file)
+    months = set(monthly_wellnesses.keys())
+    if months_file.is_file():
+        prev_months = loads(months_file.read_text(encoding="utf-8"))
+        months.update(prev_months["months"])
+    months_file.write_text(dumps({"months": list(months)}))
 
     wellnesses.clear()
 

@@ -14,6 +14,8 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## IDEAS
 
+- add `-C` flag to allow clearing ONLY monthly data, not also individual files!
+
 - Use a very simple html static server as GUI visualizer
     - use `Map Libre JS` to render activity maps
     - use `Echarts` to render graphs
