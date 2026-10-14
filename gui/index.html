@@ -32,7 +32,6 @@
 
     <script type="module">
         import {loadMonth} from "/scripts/load_files.js"
-        import {toSeries, toSeriesCumDay, toSeriesDense} from "/scripts/elaborate_data.js"
 
         const now = new Date()
         const month = new Date(now.getFullYear(), now.getMonth() - 0, 1)
@@ -57,7 +56,7 @@
             series: [{
                 type: 'line',
                 showSymbol: false,
-                data: Object.entries(monthly_data.monitoring.altitude).sort((a, b) => new Date(a[0]) - new Date(b[0]))
+                data: Object.entries(monthly_data.monitoring.altitude)
             }]
         });
 
