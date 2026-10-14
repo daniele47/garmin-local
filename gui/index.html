@@ -33,6 +33,20 @@
 
         const chart = createGraph(document.getElementById('chart'));
 
+        const stepsCumulative = [];
+        let sum = 0;
+        let currentDay = null;
+
+        for (const [iso, val] of Object.entries(monthly_data.monitoring.steps)) {
+            const day = iso.slice(0, 10);
+            if (day !== currentDay) {
+                sum = 0;
+                currentDay = day;
+            }
+            sum += val;
+            stepsCumulative.push([iso, sum]);
+        }
+
         chart.setOption({
             tooltip: {trigger: 'axis'},
             xAxis: {type: 'time'},
@@ -50,8 +64,9 @@
             series: [{
                 type: 'line',
                 showSymbol: false,
-                data: Object.entries(monthly_data.monitoring.altitude)
-            }]
+                data: stepsCumulative
+            }],
+            animation: false,
         });
 
         window.addEventListener('resize', resizeAll);
