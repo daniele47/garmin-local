@@ -13,6 +13,20 @@
     <script src="https://unpkg.com/uplot@1.6.24/dist/uPlot.iife.min.js"
         integrity="sha384-illgDOz/bWt2jPobQutIgBqvoeW7FU41bWbPLtH7jX3H1ZSDVYSJqeFUs0xynC4Z" crossorigin="anonymous">
         </script>
+
+    <style>
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+        }
+
+        #chart {
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+        }
+    </style>
 </head>
 
 <body>
@@ -24,6 +38,9 @@
 
         const now = new Date()
         const month = new Date(now.getFullYear(), now.getMonth() - 0, 1)
+
+        const chartEl = document.getElementById("chart")
+
         loadMonth(month)
             .then(data => {
                 const hr = toSeriesDense(data.monitoring.heart_rate, month, 60_000)
@@ -33,8 +50,8 @@
                 const uplotData = [hr[0], hr[1], alt[1]]
 
                 const opts = {
-                    width: 1500,
-                    height: 900,
+                    width: chartEl.clientWidth,
+                    height: chartEl.clientHeight,
                     scales: {x: {time: true}},
                     axes: [
                         {
@@ -61,7 +78,22 @@
                     ]
                 }
 
-                new uPlot(opts, uplotData, document.getElementById("chart"))
+                const uplot = new uPlot(opts, uplotData, chartEl)
+
+                function resize() {
+                    // Subtract room for the cursor legend so the plot area doesn't
+                    // push the legend below the viewport.
+                    const legend = chartEl.querySelector(".u-legend")
+                    const legendHeight = legend ? legend.offsetHeight : 0
+
+                    uplot.setSize({
+                        width: chartEl.clientWidth,
+                        height: chartEl.clientHeight - legendHeight
+                    })
+                }
+
+                window.addEventListener("resize", resize)
+                requestAnimationFrame(resize)
             })
     </script>
 </body>
