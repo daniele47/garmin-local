@@ -27,13 +27,13 @@
 
     <script type="module">
         import {loadMonth} from "/scripts/load_files.js"
-        import * as echarts from '/vendor/echarts/echarts.esm.min.js';
+        import {createGraph} from "/scripts/echarts_utils.js"
 
         const now = new Date()
         const month = new Date(now.getFullYear(), now.getMonth() - 0, 1)
         const monthly_data = await loadMonth(now)
 
-        const chart = echarts.init(document.getElementById('chart'), 'dark');
+        const chart = createGraph(document.getElementById('chart'));
 
         chart.setOption({
             tooltip: {trigger: 'axis'},
