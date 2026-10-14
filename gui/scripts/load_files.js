@@ -1,11 +1,21 @@
-export async function loadMonth(time, base_url = "/data/") {
+const base_url = "/data/"
+const months_file = base_url + "months.json"
+
+export async function loadAll() {
+    const months = await Promise.all(
+        (await loadGzipJson(months_file)).months.map(async month => [month, await loadMonth(month)])
+    );
+    // TODO: merge everything into a single object
+}
+
+async function loadMonth(time) {
     // get year and month
     const ym_str = typeof time === "string"
         ? time
         : `${time.getFullYear()}_${String(time.getMonth() + 1).padStart(2, "0")}`;
 
     // load json.gzip file
-    const url = base_url + ym_str + ".json.gz"
+    const url = base_url + "/" + ym_str + ".json.gz"
     console.info(`loading month ${ym_str}...`)
     try {
         return await loadGzipJson(url)
