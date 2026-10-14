@@ -16,7 +16,7 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 - Use a very simple html static server as GUI visualizer
     - use `Map Libre JS` to render activity maps
-    - use `uPlot` to render graphs
+    - use `Echarts` to render graphs
     - NOTE: download all libs locally, such as to limit net requests as much as possible
 
 graphs spacing:

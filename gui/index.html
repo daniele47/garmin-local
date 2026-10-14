@@ -8,26 +8,24 @@
     <link rel="icon" href="icons/wellness.svg">
 
     <!-- dependencies -->
-    <link rel="stylesheet" href="https://unpkg.com/uplot@1.6.24/dist/uPlot.min.css"
-        integrity="sha384-4MQaEqb46em5Tirg3on4yaYQ5ORcm1d+YcDWrD2pvuxCVbNm2R+QKKLRCTZKpuJj" crossorigin="anonymous">
-    <script src="https://unpkg.com/uplot@1.6.24/dist/uPlot.iife.min.js"
-        integrity="sha384-illgDOz/bWt2jPobQutIgBqvoeW7FU41bWbPLtH7jX3H1ZSDVYSJqeFUs0xynC4Z" crossorigin="anonymous">
-        </script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"
+        integrity="sha384-C2iskrW/uPW46KzOjrvJIQo4YkV8lkD+QS0CrDN18IIPIpT/g2USu8bTP3nvmIAD"
+        crossorigin="anonymous"></script>
 
     <style>
         html,
         body {
+            width: 100vw;
+            height: 100vh;
             margin: 0;
-            height: 100%;
+            padding: 0;
         }
 
         #chart {
-            width: 100%;
-            height: 100%;
-            box-sizing: border-box;
+            width: 100vw;
+            height: 100vh;
         }
     </style>
-</head>
 
 <body>
     <div id="chart"></div>
@@ -38,63 +36,33 @@
 
         const now = new Date()
         const month = new Date(now.getFullYear(), now.getMonth() - 0, 1)
+        const monthly_data = await loadMonth(now)
 
-        const chartEl = document.getElementById("chart")
+        const chart = echarts.init(document.getElementById('chart'), 'dark');
 
-        loadMonth(month)
-            .then(data => {
-                const hr = toSeriesDense(data.monitoring.heart_rate, month, 60_000)
-                const alt = toSeriesDense(data.monitoring.altitude, month, 60_000)
-                console.log(alt)
-
-                const uplotData = [hr[0], hr[1], alt[1]]
-
-                const opts = {
-                    width: chartEl.clientWidth,
-                    height: chartEl.clientHeight,
-                    scales: {x: {time: true}},
-                    axes: [
-                        {
-                            values: (u, vals) => {
-                                let lastDay = null
-                                return vals.map(v => {
-                                    const d = new Date(v * 1000)
-                                    const day = d.toLocaleDateString("en-GB")
-                                    const time = d.toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit", hour12: false})
-                                    if (day !== lastDay) {
-                                        lastDay = day
-                                        return `${time}\n${d.toLocaleDateString("en-GB", {month: "2-digit", day: "2-digit"})}`
-                                    }
-                                    return time
-                                })
-                            }
-                        },
-                        {}
-                    ],
-                    series: [
-                        {},
-                        {label: "Heart rate", stroke: "red", width: 1, spanGaps: false},
-                        {label: "Altitude", stroke: "blue", width: 1, spanGaps: true}
-                    ]
+        chart.setOption({
+            tooltip: {trigger: 'axis'},
+            xAxis: {type: 'time'},
+            yAxis: {type: 'value'},
+            dataZoom: [
+                {
+                    type: 'inside',  // mouse wheel / pinch zoom
+                    xAxisIndex: 0
+                },
+                {
+                    type: 'slider',  // draggable scrollbar
+                    xAxisIndex: 0
                 }
+            ],
+            series: [{
+                type: 'line',
+                showSymbol: false,
+                data: Object.entries(monthly_data.monitoring.altitude).sort((a, b) => new Date(a[0]) - new Date(b[0]))
+            }]
+        });
 
-                const uplot = new uPlot(opts, uplotData, chartEl)
+        window.addEventListener('resize', () => chart.resize());
 
-                function resize() {
-                    // Subtract room for the cursor legend so the plot area doesn't
-                    // push the legend below the viewport.
-                    const legend = chartEl.querySelector(".u-legend")
-                    const legendHeight = legend ? legend.offsetHeight : 0
-
-                    uplot.setSize({
-                        width: chartEl.clientWidth,
-                        height: chartEl.clientHeight - legendHeight
-                    })
-                }
-
-                window.addEventListener("resize", resize)
-                requestAnimationFrame(resize)
-            })
     </script>
 </body>
 
