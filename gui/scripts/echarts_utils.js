@@ -1,5 +1,17 @@
 import * as echarts from '/vendor/echarts/echarts.esm.min.js';
 
+const graphs = [];
+
 export function createGraph(dom) {
-    return echarts.init(dom, 'dark');
+    const chart = echarts.init(dom, 'dark');
+    graphs.push(chart);
+    return chart;
+}
+
+export function destroyAllGraphs() {
+    while (graphs.length) graphs.pop().dispose();
+}
+
+export function resizeAll() {
+    for (const chart of graphs) chart.resize()
 }
