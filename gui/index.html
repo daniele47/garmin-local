@@ -25,24 +25,25 @@
 
     <script type="module">
         import {loadMonth} from "/scripts/load_files.js"
-        import {filterMonth} from "/scripts/data_ops.js"
         import {createGraph, destroyAllGraphs, resizeAll} from "/scripts/echarts_utils.js"
 
         const now = new Date()
         const month = new Date(now.getFullYear(), now.getMonth() - 0, 1)
         const monthly_data = await loadMonth(now)
-        const altitude = filterMonth(Object.entries(monthly_data.monitoring.altitude), month)
+        const altitude = Object.entries(monthly_data.monitoring.altitude)
 
         const chart = createGraph(document.getElementById('chart'));
+        const start = new Date(month.getFullYear(), month.getMonth(), 1, 0, 0, 0);
+        const end = new Date(month.getFullYear(), month.getMonth() + 1, 0, 23, 59, 59);
 
         chart.setOption({
             animation: false,
-            dataZoom: [{type: 'inside'}, {type: 'slider'}],
+            dataZoom: [{type: 'inside'}],
             legend: {data: ['Altitude']},
-            series: {type: 'line', showSymbol: false, data: altitude},
+            series: {type: 'line', showSymbol: false, data: altitude, name: 'Altitude'},
             toolbox: {feature: {dataZoom: {yAxisIndex: "none"}, restore: {}, saveAsImage: {}}},
             tooltip: {trigger: 'axis'},
-            xAxis: {type: 'time'},
+            xAxis: {type: 'time', min: start.getTime(), max: end.getTime()},
             yAxis: {type: 'value', name: 'Altitude', axisLabel: {formatter: "{value} m"}},
         });
 
