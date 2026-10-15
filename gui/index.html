@@ -38,19 +38,13 @@
         let currentDay = null;
 
         chart.setOption({
-            tooltip: {trigger: 'axis'},
-            xAxis: {type: 'time'},
-            yAxis: {type: 'value'},
-            dataZoom: [
-                {type: 'inside'},
-                {type: 'slider'},
-            ],
-            series: [{
-                type: 'line',
-                showSymbol: false,
-                data: Object.entries(monthly_data.monitoring.altitude)
-            }],
             animation: false,
+            tooltip: {trigger: 'axis'},
+            toolbox: {feature: {dataZoom: {yAxisIndex: "none"}, restore: {}, saveAsImage: {}}},
+            xAxis: {type: 'time'},
+            yAxis: {type: 'value', name: 'Altitude', axisLabel: {formatter: "{value} m"}},
+            dataZoom: [{type: 'inside'}, {type: 'slider'}],
+            series: {type: 'line', showSymbol: false, data: Object.entries(monthly_data.monitoring.altitude)},
         });
 
         window.addEventListener('resize', resizeAll);
