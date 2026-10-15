@@ -25,26 +25,25 @@
 
     <script type="module">
         import {loadMonth} from "/scripts/load_files.js"
+        import {filterMonth} from "/scripts/data_ops.js"
         import {createGraph, destroyAllGraphs, resizeAll} from "/scripts/echarts_utils.js"
 
         const now = new Date()
         const month = new Date(now.getFullYear(), now.getMonth() - 0, 1)
         const monthly_data = await loadMonth(now)
+        const altitude = filterMonth(Object.entries(monthly_data.monitoring.altitude), month)
 
         const chart = createGraph(document.getElementById('chart'));
 
-        const stepsCumulative = [];
-        let sum = 0;
-        let currentDay = null;
-
         chart.setOption({
             animation: false,
-            tooltip: {trigger: 'axis'},
+            dataZoom: [{type: 'inside'}, {type: 'slider'}],
+            legend: {data: ['Altitude']},
+            series: {type: 'line', showSymbol: false, data: altitude},
             toolbox: {feature: {dataZoom: {yAxisIndex: "none"}, restore: {}, saveAsImage: {}}},
+            tooltip: {trigger: 'axis'},
             xAxis: {type: 'time'},
             yAxis: {type: 'value', name: 'Altitude', axisLabel: {formatter: "{value} m"}},
-            dataZoom: [{type: 'inside'}, {type: 'slider'}],
-            series: {type: 'line', showSymbol: false, data: Object.entries(monthly_data.monitoring.altitude)},
         });
 
         window.addEventListener('resize', resizeAll);
