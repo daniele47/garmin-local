@@ -1,5 +1,4 @@
 const base_url = "/data/"
-const months_file = base_url + "months.json"
 
 async function loadMonth(time) {
     // get year and month
