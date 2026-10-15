@@ -1,6 +1,6 @@
 const base_url = "/data/"
 
-async function loadMonth(time) {
+export async function loadMonth(time) {
     // get year and month
     const ym_str = typeof time === "string"
         ? time

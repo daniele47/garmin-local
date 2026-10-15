@@ -24,11 +24,12 @@
     <div id="chart"></div>
 
     <script type="module">
-        import {loadAll} from "/scripts/load_files.js"
+        import {loadMonth} from "/scripts/load_files.js"
         import {createGraph, destroyAllGraphs, resizeAll} from "/scripts/echarts_utils.js"
 
-
-        const all = loadAll()
+        const now = new Date()
+        const month = new Date(now.getFullYear(), now.getMonth() - 0, 1)
+        const monthly_data = await loadMonth(now)
 
         const chart = createGraph(document.getElementById('chart'));
 
@@ -41,19 +42,13 @@
             xAxis: {type: 'time'},
             yAxis: {type: 'value'},
             dataZoom: [
-                {
-                    type: 'inside',  // mouse wheel / pinch zoom
-                    xAxisIndex: 0
-                },
-                {
-                    type: 'slider',  // draggable scrollbar
-                    xAxisIndex: 0
-                }
+                {type: 'inside'},
+                {type: 'slider'},
             ],
             series: [{
                 type: 'line',
                 showSymbol: false,
-                data: stepsCumulative
+                data: Object.entries(monthly_data.monitoring.altitude)
             }],
             animation: false,
         });
