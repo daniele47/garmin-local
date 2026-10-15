@@ -33,7 +33,7 @@ special handling:
     - `sleep`, `hrv` (overlap days, idk how to handle them really)
     - `activity` (NOTE: for maps, allow toggling the tiles, to see path/heat map better)
         - single activity visualization with maps and all sort of stats and graphs
-        - list of ALL `activities` (cumulate them as you parse monthly json and cache them)
+        - list of ALL `activities` -> when parsing store needed stats about each activity into a global `activity.json.gz` file
             - basic stats (type, duration/moving duration, speed/moving speed, distance, ...)
             - aggregated stats for periods (distance, records,...)
             - name them based on city of origin for easier discovery

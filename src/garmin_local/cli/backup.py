@@ -10,7 +10,7 @@ from pathlib import Path
 from ..api.fit.wellness import WellnessPayload, merge_wellness_payloads
 from ..cli.prompt import Prompt
 from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
-from .utils import DIRS, JSON_INDENT, MONTHS_LIST_FILE, PARSED_DIR, PARSED_MONTH_FILE_NAME, PARSED_MONTHLY_DIR, read_maybe_compressed_text
+from .utils import DIRS, JSON_INDENT, PARSED_DIR, PARSED_MONTH_FILE_NAME, PARSED_MONTHLY_DIR, read_maybe_compressed_text
 
 _LOG = logging.getLogger(__name__)
 
@@ -85,7 +85,6 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool)
 
 
 def _parse_monthly_wellness(wellnesses: list, parsed_monthly_dir: Path):
-    months_file = parsed_monthly_dir / MONTHS_LIST_FILE
     monthly_wellnesses = {}
 
     # create parsed monthly dir if missing
@@ -122,14 +121,6 @@ def _parse_monthly_wellness(wellnesses: list, parsed_monthly_dir: Path):
         _LOG.info("Month %s parsed and written to file: %s", month, monthly_path)
         json = WellnessPayload.model_validate(month_well).model_dump_json(indent=JSON_INDENT)
         monthly_path.write_bytes(gzip.compress(json.encode("utf-8"), mtime=0, compresslevel=9))
-
-    # update months.json metadata file
-    _LOG.info("Updating file with list of months (%s)...", months_file)
-    months = set(monthly_wellnesses.keys())
-    if months_file.is_file():
-        prev_months = loads(months_file.read_text(encoding="utf-8"))
-        months.update(prev_months["months"])
-    months_file.write_text(dumps({"months": sorted(months)}))
 
     wellnesses.clear()
 
