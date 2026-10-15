@@ -28,25 +28,44 @@
         import {createGraph, destroyAllGraphs, resizeAll} from "/scripts/echarts_utils.js"
 
         const now = new Date()
-        const month = new Date(now.getFullYear(), now.getMonth() - 0, 1)
-        const monthly_data = await loadMonth(now)
-        const altitude = Object.entries(monthly_data.monitoring.altitude)
+        let month = new Date(now.getFullYear(), now.getMonth() - 0, 1)
 
         const chart = createGraph(document.getElementById('chart'));
-        const start = new Date(month.getFullYear(), month.getMonth(), 1, 0, 0, 0);
-        const end = new Date(month.getFullYear(), month.getMonth() + 1, 0, 23, 59, 59);
 
-        chart.setOption({
-            animation: false,
-            dataZoom: [{type: 'inside'}],
-            legend: {data: ['Altitude']},
-            series: {type: 'line', showSymbol: false, data: altitude, name: 'Altitude'},
-            toolbox: {feature: {dataZoom: {yAxisIndex: "none"}, restore: {}, saveAsImage: {}}},
-            tooltip: {trigger: 'axis'},
-            xAxis: {type: 'time', min: start.getTime(), max: end.getTime()},
-            yAxis: {type: 'value', name: 'Altitude', axisLabel: {formatter: "{value} m"}},
-        });
+        async function render(m) {
+            const monthly_data = await loadMonth(m);
+            const altitude = Object.entries(monthly_data?.monitoring?.altitude ?? {});
 
+            const start = new Date(m.getFullYear(), m.getMonth(), 1, 0, 0, 0);
+            const end = new Date(m.getFullYear(), m.getMonth() + 1, 0, 23, 59, 59);
+
+            chart.setOption({
+                animation: false,
+                dataZoom: [{type: 'inside'}],
+                legend: {},
+                series: {type: 'line', showSymbol: false, data: altitude, name: 'Altitude'},
+                toolbox: {
+                    feature: {
+                        myPrev: {
+                            show: true, title: 'Prev Month', icon: 'path://M15,0 L0,15 L15,30',
+                            onclick: () => {month = new Date(month.getFullYear(), month.getMonth() - 1, 1); render(month);}
+                        },
+                        myNext: {
+                            show: true, title: 'Next Month', icon: 'path://M0,0 L15,15 L0,30',
+                            onclick: () => {month = new Date(month.getFullYear(), month.getMonth() + 1, 1); render(month);}
+                        },
+                        dataZoom: {yAxisIndex: "none"},
+                        restore: {},
+                        saveAsImage: {},
+                    }
+                },
+                tooltip: {trigger: 'axis'},
+                xAxis: {type: 'time', min: start.getTime(), max: end.getTime()},
+                yAxis: {type: 'value', name: 'Altitude', axisLabel: {formatter: "{value} m"}},
+            });
+        }
+
+        await render(month);
         window.addEventListener('resize', resizeAll);
 
     </script>
