@@ -18,6 +18,7 @@ export async function monthlyGraph(chart, optsFn) {
             animation: false,
             dataZoom: [{ type: 'inside', filterMode: 'none' }],
             legend: {},
+            title: { text: `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}` },
             toolbox: {
                 feature: {
                     myPrev: {
