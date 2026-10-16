@@ -1,4 +1,4 @@
-import { loadMonth } from "./load_files.js"
+import { loadMonth } from "./utils_loader.js"
 import { showLoading } from "./echarts_utils.js";
 
 let month = new Date();
