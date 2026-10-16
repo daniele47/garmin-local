@@ -30,16 +30,16 @@
 
         const chart = createGraph(document.getElementById('chart'));
 
-        monthlyGraph(chart, (month, monthlyData) => {
+        monthlyGraph(chart, (month, monthlyData, processData) => {
             const data1 = Object.entries(monthlyData?.monitoring?.heart_rate ?? {});
             const data2 = Object.entries(monthlyData?.monitoring?.current_day_resting_heart_rate ?? {});
             const data3 = Object.entries(monthlyData?.monitoring?.total_resting_heart_rate ?? {});
             return {
                 color: ['red', 'green', 'blue'],
                 series: [
-                    {type: 'line', showSymbol: false, data: data1, name: 'Heart rate'},
-                    {type: 'line', showSymbol: false, data: data2, name: 'Current day resting heart rate'},
-                    {type: 'line', showSymbol: false, data: data3, name: 'Total resting heart rate'},
+                    {type: 'line', showSymbol: false, data: processData(data1), name: 'Heart rate'},
+                    {type: 'line', showSymbol: false, data: processData(data2), name: 'Current day resting heart rate'},
+                    {type: 'line', showSymbol: false, data: processData(data3), name: 'Total resting heart rate'},
                 ],
                 yAxis: {type: 'value', axisLabel: {formatter: "{value} bpm"}},
             }
