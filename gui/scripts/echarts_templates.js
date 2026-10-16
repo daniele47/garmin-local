@@ -50,12 +50,13 @@ export async function monthlyGraph(chart, optsFn) {
                             const def = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}` + (is_daily ? `-${String(month.getDate()).padStart(2, '0')}` : '');
                             const label = is_daily ? 'Date (YYYY-MM-DD)' : 'Month (YYYY-MM)';
                             const s = prompt(label, def);
-                            if (!s) return;
+                            if (s === null) return;
 
-                            const target = s;
-                            const parts = target.split('-').map(Number);
-
-                            if (is_daily) {
+                            if (s == "") {
+                                month = new Date()
+                            }
+                            else if (is_daily) {
+                                const parts = s.split('-').map(Number);
                                 const [y, m, d] = parts;
                                 if (!y || !m || !d || m < 1 || m > 12 || d < 1 || d > 31) {
                                     console.warn(`Invalid date: "${target}"`);
@@ -64,6 +65,7 @@ export async function monthlyGraph(chart, optsFn) {
                                 if (y === month.getFullYear() && m - 1 === month.getMonth() && d === month.getDate()) return;
                                 month = new Date(y, m - 1, d);
                             } else {
+                                const parts = s.split('-').map(Number);
                                 const [y, m] = parts;
                                 if (!y || !m || m < 1 || m > 12) {
                                     console.warn(`Invalid month: "${target}"`);
