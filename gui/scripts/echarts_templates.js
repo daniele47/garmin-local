@@ -106,7 +106,7 @@ export async function monthlyGraph(chart, optsFn, date = new Date(), is_daily = 
             xAxis: { type: 'time', min: start.getTime(), max: end.getTime() },
             yAxis: { type: 'value' },
             ...opts,
-        }, { notMerge: true });
+        }, { replaceMerge: ['toolbox', 'dataZoom'] });
     }
 
     finally {
