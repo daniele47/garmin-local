@@ -37,7 +37,10 @@
             return {
                 color: ['red', 'green', 'blue'],
                 series: [
-                    {type: 'line', showSymbol: false, data: processData(data1), name: 'Heart rate'},
+                    {
+                        type: 'line', showSymbol: false, data: processData(data1), name: 'Heart rate',
+                        markLine: {data: [{type: 'max', name: 'Max'}, {type: 'min', name: 'Min'}]},
+                    },
                     {type: 'line', showSymbol: false, data: processData(data2), name: 'Current day resting heart rate'},
                     {type: 'line', showSymbol: false, data: processData(data3), name: 'Total resting heart rate'},
                 ],
