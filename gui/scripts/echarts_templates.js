@@ -1,7 +1,7 @@
 import { loadMonth } from "./utils_loader.js"
 import { showLoading } from "./echarts_utils.js";
 
-export async function monthlyGraph(chart, optsFn, date=new Date(), is_daily=false) {
+export async function monthlyGraph(chart, optsFn, date = new Date(), is_daily = false) {
     // show loading animation
     showLoading(chart)
 
