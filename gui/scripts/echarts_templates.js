@@ -59,7 +59,7 @@ export async function monthlyGraph(chart, optsFn, date = new Date(), is_daily = 
                                 const parts = s.split('-').map(Number);
                                 const [y, m, d] = parts;
                                 if (!y || !m || !d || m < 1 || m > 12 || d < 1 || d > 31) {
-                                    console.warn(`Invalid date: "${target}"`);
+                                    console.warn(`Invalid date: "${s}"`);
                                     return;
                                 }
                                 if (y === date.getFullYear() && m - 1 === date.getMonth() && d === date.getDate()) return;
@@ -68,7 +68,7 @@ export async function monthlyGraph(chart, optsFn, date = new Date(), is_daily = 
                                 const parts = s.split('-').map(Number);
                                 const [y, m] = parts;
                                 if (!y || !m || m < 1 || m > 12) {
-                                    console.warn(`Invalid month: "${target}"`);
+                                    console.warn(`Invalid month: "${s}"`);
                                     return;
                                 }
                                 if (y === date.getFullYear() && m - 1 === date.getMonth()) return;
