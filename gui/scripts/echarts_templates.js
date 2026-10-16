@@ -1,21 +1,18 @@
 import { loadMonth } from "./utils_loader.js"
 import { showLoading } from "./echarts_utils.js";
 
-let month = new Date();
-let is_daily = false;
-
-export async function monthlyGraph(chart, optsFn) {
+export async function monthlyGraph(chart, optsFn, date=new Date(), is_daily=false) {
     // show loading animation
     showLoading(chart)
 
     try {
         // load monthly data
-        const opts = optsFn(await loadMonth(month))
+        const opts = optsFn(await loadMonth(date))
 
-        const start = is_daily ? new Date(month.getFullYear(), month.getMonth(), month.getDate(), 0, 0, 0) : new Date(month.getFullYear(), month.getMonth(), 1, 0, 0, 0);
-        const end = is_daily ? new Date(month.getFullYear(), month.getMonth(), month.getDate(), 23, 59, 59) : new Date(month.getFullYear(), month.getMonth() + 1, 0, 23, 59, 59);
+        const start = is_daily ? new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0) : new Date(date.getFullYear(), date.getMonth(), 1, 0, 0, 0);
+        const end = is_daily ? new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59) : new Date(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59);
         const period = is_daily ? "Day" : "Month"
-        const fmt_date = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}` + (is_daily ? `-${String(month.getDate()).padStart(2, '0')}` : "")
+        const fmt_date = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}` + (is_daily ? `-${String(date.getDate()).padStart(2, '0')}` : "")
 
         // update chart
         chart.setOption({
@@ -30,8 +27,8 @@ export async function monthlyGraph(chart, optsFn) {
                         title: `Prev ${period}`,
                         icon: 'path://M15,0 L0,15 L15,30 Z',
                         onclick: () => {
-                            month = new Date(month.getFullYear(), month.getMonth() + (is_daily ? 0 : -1), is_daily ? month.getDate() - 1 : 1);
-                            monthlyGraph(chart, optsFn)
+                            date = new Date(date.getFullYear(), date.getMonth() + (is_daily ? 0 : -1), is_daily ? date.getDate() - 1 : 1);
+                            monthlyGraph(chart, optsFn, date, is_daily)
                         }
                     },
                     myToggle: {
@@ -40,20 +37,20 @@ export async function monthlyGraph(chart, optsFn) {
                         icon: 'path://M4,4 L14,4 L14,14 L4,14 Z M18,4 L28,4 L28,14 L18,14 Z M4,18 L14,18 L14,28 L4,28 Z M18,18 L28,18 L28,28 L18,28 Z',
                         onclick: () => {
                             is_daily = !is_daily
-                            month = new Date(month.getFullYear(), month.getMonth(), 1)
-                            monthlyGraph(chart, optsFn)
+                            date = new Date(date.getFullYear(), date.getMonth(), 1)
+                            monthlyGraph(chart, optsFn, date, is_daily)
                         }
                     },
                     myPickDate: {
                         show: true, title: `Pick ${period}`, icon: 'path://M2,4 L28,4 L28,28 L2,28 Z M2,10 L28,10 M8,2 L8,6 M22,2 L22,6',
                         onclick: () => {
-                            const def = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}` + (is_daily ? `-${String(month.getDate()).padStart(2, '0')}` : '');
+                            const def = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}` + (is_daily ? `-${String(date.getDate()).padStart(2, '0')}` : '');
                             const label = is_daily ? 'Date (YYYY-MM-DD)' : 'Month (YYYY-MM)';
                             const s = prompt(label, def);
                             if (s === null) return;
 
                             if (s == "") {
-                                month = new Date()
+                                date = new Date()
                             }
                             else if (is_daily) {
                                 const parts = s.split('-').map(Number);
@@ -62,8 +59,8 @@ export async function monthlyGraph(chart, optsFn) {
                                     console.warn(`Invalid date: "${target}"`);
                                     return;
                                 }
-                                if (y === month.getFullYear() && m - 1 === month.getMonth() && d === month.getDate()) return;
-                                month = new Date(y, m - 1, d);
+                                if (y === date.getFullYear() && m - 1 === date.getMonth() && d === date.getDate()) return;
+                                date = new Date(y, m - 1, d);
                             } else {
                                 const parts = s.split('-').map(Number);
                                 const [y, m] = parts;
@@ -71,18 +68,18 @@ export async function monthlyGraph(chart, optsFn) {
                                     console.warn(`Invalid month: "${target}"`);
                                     return;
                                 }
-                                if (y === month.getFullYear() && m - 1 === month.getMonth()) return;
-                                month = new Date(y, m - 1, 1);
+                                if (y === date.getFullYear() && m - 1 === date.getMonth()) return;
+                                date = new Date(y, m - 1, 1);
                             }
 
-                            monthlyGraph(chart, optsFn);
+                            monthlyGraph(chart, optsFn, date, is_daily);
                         }
                     },
                     myNext: {
                         title: `Next ${period}`, icon: 'path://M0,0 L15,15 L0,30Z',
                         onclick: () => {
-                            month = new Date(month.getFullYear(), month.getMonth() + (is_daily ? 0 : 1), is_daily ? month.getDate() + 1 : 1);
-                            monthlyGraph(chart, optsFn)
+                            date = new Date(date.getFullYear(), date.getMonth() + (is_daily ? 0 : 1), is_daily ? date.getDate() + 1 : 1);
+                            monthlyGraph(chart, optsFn, date, is_daily)
                         }
                     },
                 },
