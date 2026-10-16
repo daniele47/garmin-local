@@ -1,16 +1,11 @@
-import { loadMonth } from "/scripts/load_files.js"
+import { loadMonth } from "./load_files.js"
+import { showLoading } from "./echarts_utils.js";
 
 let month = new Date();
 
 export async function monthlyGraph(chart, optsFn) {
     // show loading animation
-    chart.showLoading({
-        maskColor: 'rgba(0, 0, 0, 0.25)',
-        text: '',
-        spinnerRadius: 30,
-        lineWidth: 5,
-        color: '#fff'
-    });
+    showLoading(chart)
 
     try {
         // load monthly data
