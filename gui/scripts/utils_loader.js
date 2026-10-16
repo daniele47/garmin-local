@@ -1,4 +1,9 @@
+import { LruCache } from "./utils_cache.js"
+
 const base_url = "/data/"
+
+const cache = new LruCache(10)
+const missing = new LruCache(1000)
 
 export async function loadMonth(time) {
     // get year and month
@@ -9,11 +14,7 @@ export async function loadMonth(time) {
     // load json.gzip file
     const url = base_url + "/" + ym_str + ".json.gz"
     console.info(`loading month ${ym_str}...`)
-    try {
-        return await loadGzipJson(url)
-    } catch {
-        return null
-    }
+    return await loadGzipJson(url)
 }
 
 async function loadGzip(url) {
@@ -37,5 +38,24 @@ async function loadGzip(url) {
 }
 
 async function loadGzipJson(url) {
-    return JSON.parse(await loadGzip(url))
+    // try getting cached values
+    if (cache.has(url)) {
+        console.debug(`cache hit: ${url}`)
+        return cache.get(url)
+    }
+    if (missing.has(url)) {
+        console.debug(`missing cache hit: ${url}`)
+        return null
+    }
+
+    // load and cache if not already cached
+    try {
+        const v = JSON.parse(await loadGzip(url))
+        cache.set(url, v)
+        return v
+    } catch (e) {
+        console.debug(`Failed to load ${url}, treating as missing`, e)
+        missing.set(url, null)
+        return null
+    }
 }
