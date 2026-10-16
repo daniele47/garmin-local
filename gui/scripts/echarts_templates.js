@@ -26,14 +26,17 @@ export async function monthlyGraph(chart, optsFn) {
                         onclick: () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1); monthlyGraph(chart, optsFn) }
                     },
                     myPickMonth: {
-                        title: 'Pick Month',
-                        icon: 'path://M2,4 L28,4 L28,28 L2,28 Z M2,10 L28,10 M8,2 L8,6 M22,2 L22,6',
+                        show: true, title: 'Pick Month', icon: 'path://M2,4 L28,4 L28,28 L2,28 Z M2,10 L28,10 M8,2 L8,6 M22,2 L22,6',
                         onclick: () => {
-                            const s = prompt('Month (YYYY-MM):', `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`);
-                            if (!s) return;
-                            const [y, m] = s.split('-').map(Number);
+                            const now = new Date();
+                            const def = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+                            const s = prompt('Month (YYYY-MM):', def);
+                            if (s === null) return;                                                 // skip when clicking cancel
+                            const target = s || def;
+                            const [y, m] = target.split('-').map(Number);
+                            if (y === month.getFullYear() && m - 1 === month.getMonth()) return;    // skip if month didn't change
                             if (!y || !m || m < 1 || m > 12) {
-                                console.warn(`Invalid month: "${s}"`);
+                                console.warn(`Invalid month: "${target}"`);
                                 return;
                             }
                             month = new Date(y, m - 1, 1);
