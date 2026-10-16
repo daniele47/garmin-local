@@ -16,8 +16,8 @@ export async function monthlyGraph(chart, optsFn, date = new Date(), is_daily = 
             `${date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', day: 'numeric', weekday: 'long' })}` :
             `${date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}`
         const opts = optsFn(await loadMonth(date), (arr, cumDaily = false) => {
-            const filtered = filterByDate(arr, start, end);
-            return cumDaily ? accumulateByDay(filtered) : filtered;
+            const filtered = filterByDate(arr, start, end, !cumDaily)
+            return cumDaily ? accumulateByDay(filtered) : filtered
         })
 
         // update chart

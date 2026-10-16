@@ -1,4 +1,4 @@
-export function filterByDate(data, start, end) {
+export function filterByDate(data, start, end, includeNeighbors = true) {
     const s = new Date(start).getTime();
     const e = new Date(end).getTime();
     let lo = -1, hi = -1;
@@ -16,9 +16,11 @@ export function filterByDate(data, start, end) {
         }
     }
     if (lo === -1) return [];
-    return data.slice(Math.max(0, lo - 1), Math.min(data.length, hi + 2));
+    return data.slice(
+        includeNeighbors ? Math.max(0, lo - 1) : lo,
+        includeNeighbors ? Math.min(data.length, hi + 2) : hi + 1
+    );
 }
-
 export function accumulateByDay(data) {
     let sum = 0;
     let currentDay = null;
