@@ -21,11 +21,27 @@ export async function monthlyGraph(chart, optsFn) {
             toolbox: {
                 feature: {
                     myPrev: {
-                        show: true, title: 'Prev Month', icon: 'path://M15,0 L0,15 L15,30 Z',
+                        title: 'Prev Month',
+                        icon: 'path://M15,0 L0,15 L15,30 Z',
                         onclick: () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1); monthlyGraph(chart, optsFn) }
                     },
+                    myPickMonth: {
+                        title: 'Pick Month',
+                        icon: 'path://M2,4 L28,4 L28,28 L2,28 Z M2,10 L28,10 M8,2 L8,6 M22,2 L22,6',
+                        onclick: () => {
+                            const s = prompt('Month (YYYY-MM):', `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`);
+                            if (!s) return;
+                            const [y, m] = s.split('-').map(Number);
+                            if (!y || !m || m < 1 || m > 12) {
+                                console.warn(`Invalid month: "${s}"`);
+                                return;
+                            }
+                            month = new Date(y, m - 1, 1);
+                            monthlyGraph(chart, optsFn);
+                        }
+                    },
                     myNext: {
-                        show: true, title: 'Next Month', icon: 'path://M0,0 L15,15 L0,30Z',
+                        title: 'Next Month', icon: 'path://M0,0 L15,15 L0,30Z',
                         onclick: () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1); monthlyGraph(chart, optsFn) }
                     },
                     dataZoom: { yAxisIndex: "none" },
