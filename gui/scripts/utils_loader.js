@@ -13,7 +13,7 @@ export async function loadMonth(time) {
 
     // load json.gzip file
     const url = base_url + "/" + ym_str + ".json.gz"
-    console.info(`loading month ${ym_str}...`)
+    console.debug(`loading month ${ym_str}...`)
     return await loadGzipJson(url)
 }
 
