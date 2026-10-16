@@ -17,7 +17,7 @@ This project aims to replace garmin connect for data visualization, using garmin
 - when parsing files create a `activity.json.gz` with ALL ACTIVITIES ever, with the most basic info (distance, time, type,...) ONLY
 
 - Use a very simple html static server as GUI visualizer
-    - use `Map Libre JS` to render activity maps
+    - use `Map Libre JS` to render activity maps (or `leaflet` i still have to decide!)
     - use `Echarts` to render graphs
     - NOTE: download all libs locally, such as to limit net requests as much as possible
 
