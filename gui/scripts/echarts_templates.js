@@ -37,7 +37,11 @@ export async function monthlyGraph(chart, optsFn) {
                         show: true,
                         title: 'Toggle Day/Month',
                         icon: 'path://M4,4 L14,4 L14,14 L4,14 Z M18,4 L28,4 L28,14 L18,14 Z M4,18 L14,18 L14,28 L4,28 Z M18,18 L28,18 L28,28 L18,28 Z',
-                        onclick: () => { is_daily = !is_daily; monthlyGraph(chart, optsFn) }
+                        onclick: () => {
+                            is_daily = !is_daily
+                            month = new Date(month.getFullYear(), month.getMonth(), 1)
+                            monthlyGraph(chart, optsFn)
+                        }
                     },
                     myPickDate: {
                         show: true, title: `Pick ${period}`, icon: 'path://M2,4 L28,4 L28,28 L2,28 Z M2,10 L28,10 M8,2 L8,6 M22,2 L22,6',
