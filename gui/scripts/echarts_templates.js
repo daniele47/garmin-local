@@ -1,6 +1,6 @@
 import { loadMonth } from "./utils_loader.js"
 import { showLoading } from "./echarts_utils.js";
-import { filterByDate } from "./utils_data.js"
+import { filterByDate, accumulateByDay } from "./utils_data.js"
 
 export async function monthlyGraph(chart, optsFn, date = new Date(), is_daily = false) {
     // show loading animation
@@ -15,7 +15,10 @@ export async function monthlyGraph(chart, optsFn, date = new Date(), is_daily = 
         const fmt_date = is_daily ?
             `${date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', day: 'numeric', weekday: 'long' })}` :
             `${date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}`
-        const opts = optsFn(await loadMonth(date), (arr) => filterByDate(arr, start, end))
+        const opts = optsFn(await loadMonth(date), (arr, cumDaily = false) => {
+            const filtered = filterByDate(arr, start, end);
+            return cumDaily ? accumulateByDay(filtered) : filtered;
+        })
 
         // update chart
         chart.setOption({
