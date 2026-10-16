@@ -13,7 +13,7 @@ export async function monthlyGraph(chart, optsFn, date = new Date(), is_daily = 
         const end = is_daily ? new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59) : new Date(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59);
         const period = is_daily ? "Day" : "Month"
         const fmt_date = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}` + (is_daily ? `-${String(date.getDate()).padStart(2, '0')}` : "")
-        const opts = optsFn(fmt_date, await loadMonth(date), (arr) => filterByDate(arr, start, end))
+        const opts = optsFn(await loadMonth(date), (arr) => filterByDate(arr, start, end))
 
         // update chart
         chart.setOption({

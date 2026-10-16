@@ -30,7 +30,7 @@
 
         const chart = createGraph(document.getElementById('chart'));
 
-        monthlyGraph(chart, (month, monthlyData, processData) => {
+        monthlyGraph(chart, (monthlyData, processData) => {
             const data1 = Object.entries(monthlyData?.monitoring?.heart_rate ?? {});
             const data2 = Object.entries(monthlyData?.monitoring?.current_day_resting_heart_rate ?? {});
             const data3 = Object.entries(monthlyData?.monitoring?.total_resting_heart_rate ?? {});
