@@ -17,6 +17,7 @@
         #chart {
             width: 100vw;
             height: 100vh;
+            background: #1a1a1a;
         }
     </style>
 
@@ -24,64 +25,26 @@
     <div id="chart"></div>
 
     <script type="module">
-        import {loadMonth} from "/scripts/load_files.js"
         import {createGraph, destroyAllGraphs, resizeAll} from "/scripts/echarts_utils.js"
-
-        const now = new Date()
-        let month = new Date(now.getFullYear(), now.getMonth() - 0, 1)
+        import {monthlyGraph} from "/scripts/echarts_templates.js"
 
         const chart = createGraph(document.getElementById('chart'));
 
-        async function render(m) {
-            const monthly_data = await loadMonth(m);
-            const data1 = Object.entries(monthly_data?.monitoring?.heart_rate ?? {});
-            const data2 = Object.entries(monthly_data?.monitoring?.current_day_resting_heart_rate ?? {});
-            const data3 = Object.entries(monthly_data?.monitoring?.total_resting_heart_rate ?? {});
-
-            const start = new Date(m.getFullYear(), m.getMonth(), 1, 0, 0, 0);
-            const end = new Date(m.getFullYear(), m.getMonth() + 1, 0, 23, 59, 59);
-
-            chart.setOption({
-                animation: false,
-                dataZoom: [{type: 'inside', filterMode: 'none'}],
-                legend: {},
+        monthlyGraph(chart, monthlyData => {
+            const data1 = Object.entries(monthlyData?.monitoring?.heart_rate ?? {});
+            const data2 = Object.entries(monthlyData?.monitoring?.current_day_resting_heart_rate ?? {});
+            const data3 = Object.entries(monthlyData?.monitoring?.total_resting_heart_rate ?? {});
+            return {
                 color: ['red', 'green', 'blue'],
                 series: [
                     {type: 'line', showSymbol: false, data: data1, name: 'Heart rate'},
                     {type: 'line', showSymbol: false, data: data2, name: 'Current day resting heart rate'},
                     {type: 'line', showSymbol: false, data: data3, name: 'Total resting heart rate'},
                 ],
-                toolbox: {
-                    feature: {
-                        myPrev: {
-                            show: true, title: 'Prev Month', icon: 'path://M15,0 L0,15 L15,30 Z',
-                            onclick: () => {month = new Date(month.getFullYear(), month.getMonth() - 1, 1); render(month);}
-                        },
-                        myNext: {
-                            show: true, title: 'Next Month', icon: 'path://M0,0 L15,15 L0,30Z',
-                            onclick: () => {month = new Date(month.getFullYear(), month.getMonth() + 1, 1); render(month);}
-                        },
-                        dataZoom: {yAxisIndex: "none"},
-                        myResetZoom: {
-                            title: 'Reset Zoom',
-                            icon: 'path://M4,7H7M4,7V4M4,7A8,8 0 1,1 3,14',
-                            onclick: () => {
-                                chart.dispatchAction({
-                                    type: 'dataZoom',
-                                    startValue: start.getTime(),
-                                    endValue: end.getTime()
-                                });
-                            }
-                        },
-                    }
-                },
-                tooltip: {trigger: 'axis'},
-                xAxis: {type: 'time', min: start.getTime(), max: end.getTime()},
-                yAxis: {type: 'value', name: 'Heart rate', axisLabel: {formatter: "{value} bpm"}},
-            });
-        }
+                yAxis: {type: 'value', axisLabel: {formatter: "{value} bpm"}},
+            }
+        })
 
-        await render(month);
         window.addEventListener('resize', resizeAll);
 
     </script>
