@@ -2,6 +2,7 @@ import { loadMonth } from "./utils_loader.js"
 import { showLoading } from "./echarts_utils.js";
 
 let month = new Date();
+let is_daily = false;
 
 export async function monthlyGraph(chart, optsFn) {
     // show loading animation
@@ -12,6 +13,7 @@ export async function monthlyGraph(chart, optsFn) {
         const opts = optsFn(await loadMonth(month))
         const start = new Date(month.getFullYear(), month.getMonth(), 1, 0, 0, 0);
         const end = new Date(month.getFullYear(), month.getMonth() + 1, 0, 23, 59, 59);
+        const period = is_daily ? "Day" : "Month"
 
         // update chart
         chart.setOption({
@@ -22,12 +24,18 @@ export async function monthlyGraph(chart, optsFn) {
             toolbox: {
                 feature: {
                     myPrev: {
-                        title: 'Prev Month',
+                        title: `Prev ${period}`,
                         icon: 'path://M15,0 L0,15 L15,30 Z',
                         onclick: () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1); monthlyGraph(chart, optsFn) }
                     },
-                    myPickMonth: {
-                        show: true, title: 'Pick Month', icon: 'path://M2,4 L28,4 L28,28 L2,28 Z M2,10 L28,10 M8,2 L8,6 M22,2 L22,6',
+                    myToggle: {
+                        show: true,
+                        title: 'Toggle Day/Month',
+                        icon: 'path://M4,4 L14,4 L14,14 L4,14 Z M18,4 L28,4 L28,14 L18,14 Z M4,18 L14,18 L14,28 L4,28 Z M18,18 L28,18 L28,28 L18,28 Z',
+                        onclick: () => { is_daily = !is_daily; monthlyGraph(chart, optsFn) }
+                    },
+                    myPickDate: {
+                        show: true, title: `Pick ${period}`, icon: 'path://M2,4 L28,4 L28,28 L2,28 Z M2,10 L28,10 M8,2 L8,6 M22,2 L22,6',
                         onclick: () => {
                             const now = new Date();
                             const def = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -45,7 +53,7 @@ export async function monthlyGraph(chart, optsFn) {
                         }
                     },
                     myNext: {
-                        title: 'Next Month', icon: 'path://M0,0 L15,15 L0,30Z',
+                        title: `Next ${period}`, icon: 'path://M0,0 L15,15 L0,30Z',
                         onclick: () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1); monthlyGraph(chart, optsFn) }
                     },
                     dataZoom: { yAxisIndex: "none" },
