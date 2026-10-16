@@ -23,7 +23,8 @@ export async function monthlyGraph(chart, optsFn) {
             dataZoom: [{ type: 'inside', filterMode: 'none' }],
             legend: {},
             title: { text: `${fmt_date}` },
-            toolbox: {
+            toolbox: [{
+                left: 0,
                 feature: {
                     myPrev: {
                         title: `Prev ${period}`,
@@ -67,14 +68,19 @@ export async function monthlyGraph(chart, optsFn) {
                             monthlyGraph(chart, optsFn)
                         }
                     },
+                },
+            }, {
+                right: 0,
+                feature: {
                     dataZoom: { yAxisIndex: "none" },
                     myResetZoom: {
                         title: 'Reset Zoom',
                         icon: 'path://M4,7H7M4,7V4M4,7A8,8 0 1,1 3,14',
                         onclick: () => { chart.dispatchAction({ type: 'dataZoom', startValue: start.getTime(), endValue: end.getTime() }) },
                     },
+                    saveAsImage: {},
                 }
-            },
+            }],
             tooltip: { trigger: 'axis' },
             xAxis: { type: 'time', min: start.getTime(), max: end.getTime() },
             yAxis: { type: 'value' },
