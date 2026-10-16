@@ -47,17 +47,32 @@ export async function monthlyGraph(chart, optsFn) {
                     myPickDate: {
                         show: true, title: `Pick ${period}`, icon: 'path://M2,4 L28,4 L28,28 L2,28 Z M2,10 L28,10 M8,2 L8,6 M22,2 L22,6',
                         onclick: () => {
-                            const def = `${fmt_date}`;
-                            const s = prompt('Month (YYYY-MM):', def);
-                            if (s === null) return;                                                 // skip when clicking cancel
-                            const target = s || def;
-                            const [y, m] = target.split('-').map(Number);
-                            if (y === month.getFullYear() && m - 1 === month.getMonth()) return;    // skip if month didn't change
-                            if (!y || !m || m < 1 || m > 12) {
-                                console.warn(`Invalid month: "${target}"`);
-                                return;
+                            const def = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}` + (is_daily ? `-${String(month.getDate()).padStart(2, '0')}` : '');
+                            const label = is_daily ? 'Date (YYYY-MM-DD)' : 'Month (YYYY-MM)';
+                            const s = prompt(label, def);
+                            if (!s) return;
+
+                            const target = s;
+                            const parts = target.split('-').map(Number);
+
+                            if (is_daily) {
+                                const [y, m, d] = parts;
+                                if (!y || !m || !d || m < 1 || m > 12 || d < 1 || d > 31) {
+                                    console.warn(`Invalid date: "${target}"`);
+                                    return;
+                                }
+                                if (y === month.getFullYear() && m - 1 === month.getMonth() && d === month.getDate()) return;
+                                month = new Date(y, m - 1, d);
+                            } else {
+                                const [y, m] = parts;
+                                if (!y || !m || m < 1 || m > 12) {
+                                    console.warn(`Invalid month: "${target}"`);
+                                    return;
+                                }
+                                if (y === month.getFullYear() && m - 1 === month.getMonth()) return;
+                                month = new Date(y, m - 1, 1);
                             }
-                            month = new Date(y, m - 1, 1);
+
                             monthlyGraph(chart, optsFn);
                         }
                     },
