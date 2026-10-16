@@ -49,7 +49,11 @@ export async function monthlyGraph(chart, optsFn, date = new Date(), is_daily = 
                             if (s === null) return;
 
                             if (s == "") {
-                                date = new Date()
+                                const now = new Date()
+                                if (now.getFullYear() == date.getFullYear() && now.getMonth() == date.getMonth()) {
+                                    if ((is_daily && now.getDate() == date.getDate()) || !is_daily) return
+                                }
+                                date = now
                             }
                             else if (is_daily) {
                                 const parts = s.split('-').map(Number);
