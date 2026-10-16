@@ -21,17 +21,26 @@ export function filterByDate(data, start, end, includeNeighbors = true) {
         includeNeighbors ? Math.min(data.length, hi + 2) : hi + 1
     );
 }
+
 export function accumulateByDay(data) {
     let sum = 0;
     let currentDay = null;
-    return data.map(([timestamp, value]) => {
+    const result = [];
+    for (const [timestamp, value] of data) {
         const date = new Date(timestamp);
         const day = date.toDateString();
         if (day !== currentDay) {
             sum = 0;
             currentDay = day;
+            // add sentinel 0 value if midnight is missing
+            const midnight = new Date(date);
+            midnight.setHours(0, 0, 0, 0);
+            if (date.getTime() !== midnight.getTime()) {
+                result.push([midnight.getTime(), 0]);
+            }
         }
         sum += value;
-        return [timestamp, sum];
-    });
+        result.push([timestamp, sum]);
+    }
+    return result;
 }
