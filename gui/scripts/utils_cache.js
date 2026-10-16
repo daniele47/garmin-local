@@ -22,4 +22,6 @@ export class LruCache {
     has(key) { return this.#map.has(key); }
     delete(key) { return this.#map.delete(key); }
     clear() { this.#map.clear(); }
+
+    stats() { return { size: this.#map.size, max: this.#max }; }
 }

@@ -40,11 +40,13 @@ async function loadGzip(url) {
 async function loadGzipJson(url) {
     // try getting cached values
     if (cache.has(url)) {
-        console.debug(`cache hit: ${url}`)
+        const stats = cache.stats()
+        console.debug(`cache hit: ${url} (${stats.size}/${stats.max})`)
         return cache.get(url)
     }
     if (missing.has(url)) {
-        console.debug(`missing cache hit: ${url}`)
+        const stats = missing.stats()
+        console.debug(`missing cache hit: ${url} (${stats.size}/${stats.max})`)
         return null
     }
 
@@ -52,10 +54,14 @@ async function loadGzipJson(url) {
     try {
         const v = JSON.parse(await loadGzip(url))
         cache.set(url, v)
+        const stats = cache.stats()
+        console.debug(`cache miss: ${url} (${stats.size}/${stats.max})`)
         return v
-    } catch (e) {
-        console.debug(`Failed to load ${url}, treating as missing`, e)
+    } catch {
+        console.debug(`Failed to load ${url}, treating as missing`)
         missing.set(url, null)
+        const stats = missing.stats()
+        console.debug(`missing cache hit: ${url} (${stats.size}/${stats.max})`)
         return null
     }
 }
