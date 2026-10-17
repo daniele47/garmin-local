@@ -7,20 +7,20 @@ from ..shared.values import Count, FractionalPercentage, Percentage, SleepLevel
 
 
 class SleepStats(BaseModel):
-    average_stress_during_sleep: FractionalPercentage
-    awake_time_score: Percentage
-    awakenings_count: Count
-    awakenings_count_score: Percentage
-    combined_awake_score: Percentage
+    average_stress_during_sleep: FractionalPercentage | None = None
+    awake_time_score: Percentage | None = None
+    awakenings_count: Count | None = None
+    awakenings_count_score: Percentage | None = None
+    combined_awake_score: Percentage | None = None
     deep_sleep_score: Percentage | None = None
     interruptions_score: Percentage | None = None
     light_sleep_score: Percentage | None = None
-    overall_sleep_score: Percentage
+    overall_sleep_score: Percentage | None = None
     rem_sleep_score: Percentage | None = None
-    sleep_duration_score: Percentage
-    sleep_quality_score: Percentage
-    sleep_recovery_score: Percentage
-    sleep_restlessness_score: Percentage
+    sleep_duration_score: Percentage | None = None
+    sleep_quality_score: Percentage | None = None
+    sleep_recovery_score: Percentage | None = None
+    sleep_restlessness_score: Percentage | None = None
 
 
 class SleepLevelRange(BaseModel):
