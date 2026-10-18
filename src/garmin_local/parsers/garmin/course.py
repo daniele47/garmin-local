@@ -50,8 +50,8 @@ def parse_garmin_fit_into_payload_course(fit_input: FitInput, validate: bool = F
                 "latitude": semicircles_to_degrees(cp["position_lat"]),
                 "longitude": semicircles_to_degrees(cp["position_long"]),
                 "cum_distance": cp["distance"],
-                "name": cp["name"],
-                "kind": cp["type"].lower(),
+                "name": cp.get("name", "-"),
+                "kind": str(cp["type"]).lower(),
             }
         )
     result["waypoints"] = waypoints

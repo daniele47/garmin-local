@@ -3,7 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel
 
 from ..shared.time_range import TimeRange
-from ..shared.values import AltitudeMeters, Latitude, Longitude, Meters, MetersPerSecond, Seconds, Sport, SubSport, WaypointKind
+from ..shared.values import AltitudeMeters, Latitude, Longitude, Meters, MetersPerSecond, Seconds, Sport, SubSport
 
 
 class Lap(BaseModel):
@@ -29,7 +29,7 @@ class TrackWaypoint(BaseModel):
     longitude: Longitude
     cum_distance: Meters
     name: str
-    kind: WaypointKind
+    kind: str
 
 
 class CoursePayload(BaseModel):

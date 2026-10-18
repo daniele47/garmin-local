@@ -3,7 +3,7 @@ from itertools import pairwise
 
 from pydantic import BaseModel, model_validator
 
-from ..shared.values import AltitudeMeters, Latitude, Longitude, WaypointKind
+from ..shared.values import AltitudeMeters, Latitude, Longitude
 
 
 class GpxPoint(BaseModel):
@@ -15,7 +15,7 @@ class GpxPoint(BaseModel):
 
 class GpxWayPoint(BaseModel):
     name: str
-    kind: WaypointKind
+    kind: str
     latitude: Latitude
     longitude: Longitude
 
