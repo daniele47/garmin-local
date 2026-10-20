@@ -5,7 +5,7 @@ import { monthlyGraph } from "/scripts/echarts_templates.js"
 const FRAGMENT_SEP = '@'
 const DEFAULTS = { cat: "health", sub: null }
 const CATEGORIES = {
-    "health": ["heart-rate", "stress", "respiration"],
+    "health": ["heart-rate", "stress"],
     "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
 }
 const NAMES = {
@@ -21,7 +21,7 @@ function renderGraphs(cat, sub) {
     main.innerHTML = 'Select a subcategory...';
 
     switch (cat) {
-        case "health":
+        case "health": {
             switch (sub) {
                 case "heart-rate": {
                     const chart = createGraph(main)
@@ -62,8 +62,17 @@ function renderGraphs(cat, sub) {
                 }
             }
             break
-        case "movement":
+        }
+        case "movement": {
+            switch (sub) {
+                case "steps": { break }
+                case "floors": { break }
+                case "intensity-minutes": { break }
+                case "calories": { break }
+                case "altitude": { break }
+            }
             break
+        }
     }
 }
 
