@@ -122,10 +122,16 @@ function renderGraphs(cat, sub) {
                 const data4 = reduceByDay(data2, Math.min)
                 return {
                     series: [
-                        { type: 'line', showSymbol: false, data: data1, name: 'Floors up', markLine: { data: [{ type: 'max' }] }, },
-                        { type: 'line', showSymbol: false, data: data2, name: 'Floors down', markLine: { data: [{ type: 'min' }] }, },
-                        { type: 'bar', data: data3, name: 'Daily floors up', barWidth: '99%', label: { show: true, position: "top" } },
-                        { type: 'bar', data: data4, name: 'Daily floors down', barWidth: '99%', label: { show: true, position: "bottom" }, barGap: '-100%' },
+                        { type: 'line', showSymbol: false, data: data1, name: 'Floors up' },
+                        { type: 'line', showSymbol: false, data: data2, name: 'Floors down' },
+                        {
+                            type: 'bar', data: data3, name: 'Daily floors up', barWidth: '99%', label: { show: true, position: "top" }, barGap: "-100%",
+                            markLine: { data: [{ type: 'average' }, { type: 'max' }] }
+                        },
+                        {
+                            type: 'bar', data: data4, name: 'Daily floors down', barWidth: '99%', label: { show: true, position: "bottom" }, barGap: '-100%',
+                            markLine: { data: [{ type: 'average' }, { type: 'max' }] }
+                        },
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} floors" } },
                 }
