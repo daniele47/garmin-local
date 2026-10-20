@@ -94,7 +94,7 @@ function renderGraphs(cat, sub) {
                     color: [COLORS.blue, COLORS.dark_blue],
                     series: [
                         { type: 'line', showSymbol: false, data: data1, name: 'Steps' },
-                        { type: 'bar', data: data2, name: 'Daily steps', label: { show: true, position: "top" }, barWidth: '99%', markLine: { data: [{ type: 'average' }, { type: 'max' }] } }
+                        { type: 'bar', data: data2, name: 'Daily steps', label: { show: true, position: "top" }, barWidth: '100%', markLine: { data: [{ type: 'average' }, { type: 'max' }] } }
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} steps" } },
                 }
@@ -112,11 +112,11 @@ function renderGraphs(cat, sub) {
                         { type: 'line', showSymbol: false, data: data1, name: 'Floors up' },
                         { type: 'line', showSymbol: false, data: data2, name: 'Floors down' },
                         {
-                            type: 'bar', data: data3, name: 'Daily floors up', barWidth: '99%', label: { show: true, position: "top" }, barGap: "-100%",
+                            type: 'bar', data: data3, name: 'Daily floors up', barWidth: '100%', label: { show: true, position: "top" }, barGap: "-100%",
                             markLine: { data: [{ type: 'average' }, { type: 'max' }] }
                         },
                         {
-                            type: 'bar', data: data4, name: 'Daily floors down', barWidth: '99%', label: { show: true, position: "bottom" }, barGap: '-100%',
+                            type: 'bar', data: data4, name: 'Daily floors down', barWidth: '100%', label: { show: true, position: "bottom" }, barGap: '-100%',
                             markLine: { data: [{ type: 'average' }, { type: 'max' }] }
                         },
                     ],
@@ -139,7 +139,7 @@ function renderGraphs(cat, sub) {
                         { type: 'line', showSymbol: false, data: data2, name: 'Moderate intensity minutes' },
                         { type: 'line', showSymbol: false, data: data3, name: 'Vigorous intensity minutes' },
                         {
-                            type: 'bar', data: data4, name: 'Daily intensity minutes', label: { show: true, position: "top" }, barWidth: "99%",
+                            type: 'bar', data: data4, name: 'Daily intensity minutes', label: { show: true, position: "top" }, barWidth: "100%",
                             markLine: { data: [{ type: 'max' }, { type: 'average' }] },
                         },
                     ],
@@ -155,7 +155,7 @@ function renderGraphs(cat, sub) {
                     color: [COLORS.yellow, COLORS.orange],
                     series: [
                         { type: 'line', showSymbol: false, data: data1, name: 'Calories' },
-                        { type: 'bar', data: data2, name: 'Daily calories', label: { show: true, position: "top" }, barWidth: '99%', markLine: { data: [{ type: 'average' }, { type: 'max' }] } }
+                        { type: 'bar', data: data2, name: 'Daily calories', label: { show: true, position: "top" }, barWidth: '100%', markLine: { data: [{ type: 'average' }, { type: 'max' }] } }
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} Kcal" } },
                 }
