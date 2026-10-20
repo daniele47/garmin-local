@@ -215,6 +215,9 @@ function render() {
     // render category/subcategory
     renderBars(cat, sub)
     renderGraphs(cat, sub)
+
+    // make body visible (avoids artifacts)
+    document.body.style.visibility = "";
 }
 
 // use fragments as the hook to set categories
