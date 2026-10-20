@@ -116,12 +116,16 @@ function renderGraphs(cat, sub) {
         } else if (sub === "floors") {
             const chart = createGraph(main)
             monthlyGraph(chart, (monthlyData, processData) => {
-                const data1 = Object.entries(monthlyData?.monitoring?.floors_up ?? {});
-                const data2 = Object.entries(monthlyData?.monitoring?.floors_down ?? {}).map(([date, value]) => [date, value * -1]);
+                const data1 = processData(Object.entries(monthlyData?.monitoring?.floors_up ?? {}), true);
+                const data2 = processData(Object.entries(monthlyData?.monitoring?.floors_down ?? {}).map(([date, value]) => [date, value * -1]), true);
+                const data3 = reduceByDay(data1, Math.max)
+                const data4 = reduceByDay(data2, Math.min)
                 return {
                     series: [
-                        { type: 'line', showSymbol: false, data: processData(data1, true), name: 'Floors up', markLine: { data: [{ type: 'max' }] }, },
-                        { type: 'line', showSymbol: false, data: processData(data2, true), name: 'Floors down', markLine: { data: [{ type: 'min' }] }, },
+                        { type: 'line', showSymbol: false, data: data1, name: 'Floors up', markLine: { data: [{ type: 'max' }] }, },
+                        { type: 'line', showSymbol: false, data: data2, name: 'Floors down', markLine: { data: [{ type: 'min' }] }, },
+                        { type: 'bar', data: data3, name: 'Daily Floors up', barWidth: '99%', label: { show: true, position: "top" } },
+                        { type: 'bar', data: data4, name: 'Daily Floors down', barWidth: '99%', label: { show: true, position: "bottom" }, barGap: '-100%' },
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} floors" } },
                 }
