@@ -1,3 +1,6 @@
+import { createGraph, destroyAllGraphs, resizeAll } from "/scripts/echarts_utils.js"
+import { monthlyGraph } from "/scripts/echarts_templates.js"
+
 // customize categories
 const FRAGMENT_SEP = '@'
 const DEFAULTS = { cat: "health", sub: null }
@@ -12,6 +15,58 @@ const NAMES = {
 };
 
 // utility methods
+function renderGraphs(cat, sub) {
+    let main = document.getElementById("main")
+    destroyAllGraphs()
+    main.innerHTML = 'Select a subcategory...';
+
+    switch (cat) {
+        case "health":
+            switch (sub) {
+                case "heart-rate": {
+                    const chart = createGraph(main)
+                    monthlyGraph(chart, (monthlyData, processData) => {
+                        const data1 = Object.entries(monthlyData?.monitoring?.heart_rate ?? {});
+                        const data2 = Object.entries(monthlyData?.monitoring?.current_day_resting_heart_rate ?? {});
+                        const data3 = Object.entries(monthlyData?.monitoring?.total_resting_heart_rate ?? {});
+                        return {
+                            color: ['red', 'green', 'blue'],
+                            series: [
+                                {
+                                    type: 'line', showSymbol: false, data: processData(data1), name: 'Heart rate',
+                                    markLine: { data: [{ type: 'max', name: 'Max' }, { type: 'min', name: 'Min' }] },
+                                },
+                                { type: 'line', showSymbol: false, data: processData(data2), name: 'Current day resting heart rate' },
+                                { type: 'line', showSymbol: false, data: processData(data3), name: 'Total resting heart rate' },
+                            ],
+                            yAxis: { type: 'value', axisLabel: { formatter: "{value} bpm" } },
+                        }
+                    })
+                    break
+                }
+                case "stress": {
+                    let chart = createGraph(main)
+                    monthlyGraph(chart, (monthlyData, processData) => {
+                        const data1 = Object.entries(monthlyData?.monitoring?.stress_level ?? {});
+                        const data2 = Object.entries(monthlyData?.monitoring?.body_battery ?? {});
+                        return {
+                            color: ['red', 'green'],
+                            series: [
+                                { type: 'line', showSymbol: false, data: processData(data1), name: 'Stress rate' },
+                                { type: 'line', showSymbol: false, data: processData(data2), name: 'Body battery' },
+                            ],
+                            yAxis: { type: 'value', axisLabel: { formatter: "{value} %" } },
+                        }
+                    })
+                    break
+                }
+            }
+            break
+        case "movement":
+            break
+    }
+}
+
 function renderBars(cat, sub) {
     let [catBar, subBar] = document.querySelectorAll('.bar');
 
@@ -46,11 +101,13 @@ function render() {
         location.hash = sub ? cat + FRAGMENT_SEP + sub : cat;
     }
 
-    // render category/subcategory bars
+    // render category/subcategory
     renderBars(cat, sub)
+    renderGraphs(cat, sub)
 }
 
 // use fragments as the hook to set categories
+window.addEventListener('resize', resizeAll);
 window.addEventListener('hashchange', render);
 window.dispatchEvent(new HashChangeEvent('hashchange'));
 

@@ -10,7 +10,6 @@ export function createGraph(dom) {
 
 export function destroyAllGraphs() {
     while (graphs.length) graphs.pop().dispose();
-    graphs.clear();
 }
 
 export function resizeAll() {
