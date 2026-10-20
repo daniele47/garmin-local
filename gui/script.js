@@ -1,4 +1,4 @@
-import { createGraph, destroyAllGraphs, resizeAll} from "/scripts/echarts_utils.js"
+import { createGraph, destroyAllGraphs, resizeAll } from "/scripts/echarts_utils.js"
 import { monthlyGraph } from "/scripts/echarts_templates.js"
 import { mergeEntries, reduceByDay } from "/scripts/utils_data.js"
 
@@ -52,7 +52,7 @@ function renderGraphs(cat, sub) {
                 return {
                     color: [COLORS.orange, COLORS.blue],
                     series: [
-                        { id: "stress", type: 'line', showSymbol: false, data: processData(data1), name: 'Stress rate', sampling: "lttb" },
+                        { id: "stress", type: 'line', showSymbol: false, data: processData(data1), name: 'Stress rate', large: true },
                         { type: 'line', showSymbol: false, data: processData(data2), name: 'Body battery' },
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} %`, },
@@ -66,7 +66,7 @@ function renderGraphs(cat, sub) {
                 return {
                     color: [COLORS.blue],
                     series: [
-                        { id: "respiration", type: 'line', showSymbol: false, data: processData(data1), name: 'Respiration rate', markLine: { data: [{ type: 'max' }, { type: 'min' }] }, sampling: 'lttb' }
+                        { id: "respiration", type: 'line', showSymbol: false, data: processData(data1), name: 'Respiration rate', markLine: { data: [{ type: 'max' }, { type: 'min' }] }, large: true }
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} br/min`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} br/min" } },
