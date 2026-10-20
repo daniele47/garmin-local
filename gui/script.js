@@ -6,12 +6,12 @@ import { mergeEntries } from "/scripts/utils_data.js"
 const FRAGMENT_SEP = '@'
 const DEFAULTS = { cat: "health", sub: null }
 const CATEGORIES = {
-    "health": ["heart-rate", "stress"],
+    "health": ["heart-rate", "stress", "respiration-rate", "oxygen-saturation"],
     "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
 }
 const NAMES = {
     "health": "Health", "movement": "Movement", "heart-rate": "Heart rate", "stress": "Stress",
-    "respiration": "Respiration", "steps": "Steps", "floors": "Floors",
+    "respiration-rate": "Respiration rate", "steps": "Steps", "floors": "Floors", "oxygen-saturation": "Oxygen Saturation",
     "intensity-minutes": "Intensity minutes", "calories": "Calories", "altitude": "Altitude",
 };
 
@@ -40,8 +40,35 @@ function renderGraphs(cat, sub) {
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} bpm" } },
                 }
             })
-        }
-        else if (sub === "stress") {
+        } else if (sub === "respiration-rate") {
+            const chart = createGraph(main)
+            monthlyGraph(chart, (monthlyData, processData) => {
+                const data1 = Object.entries(monthlyData?.monitoring?.respiration_rate ?? {});
+                return {
+                    series: [
+                        {
+                            type: 'line', showSymbol: false, data: processData(data1), name: 'Respiration rate',
+                            markLine: { data: [{ type: 'max' }, { type: 'min' }] },
+                        }
+                    ],
+                    yAxis: { type: 'value', axisLabel: { formatter: "{value} br/min" } },
+                }
+            })
+        } else if (sub === "oxygen-saturation") {
+            const chart = createGraph(main)
+            monthlyGraph(chart, (monthlyData, processData) => {
+                const data1 = Object.entries(monthlyData?.monitoring?.oxygen_saturation ?? {});
+                return {
+                    series: [
+                        {
+                            type: 'line', showSymbol: false, data: processData(data1), name: 'Oxygen saturation',
+                            markLine: { data: [{ type: 'max' }, { type: 'min' }] },
+                        }
+                    ],
+                    yAxis: { type: 'value', axisLabel: { formatter: "{value} %" } },
+                }
+            })
+        } else if (sub === "stress") {
             const chart = createGraph(main)
             monthlyGraph(chart, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.stress_level ?? {});
@@ -84,8 +111,7 @@ function renderGraphs(cat, sub) {
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} m" } },
                 }
             })
-        }
-        else if (sub === "calories") {
+        } else if (sub === "calories") {
             const chart = createGraph(main)
             monthlyGraph(chart, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.calories ?? {});
