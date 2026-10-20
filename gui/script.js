@@ -167,7 +167,7 @@ function renderGraphs(cat, sub) {
                 return {
                     color: [COLORS.blue],
                     series: [
-                        { type: 'line', showSymbol: false, data: processData(data1), name: 'Altitude', markLine: { data: [{ type: 'max' }, { type: 'min' }] } },
+                        { type: 'line', showSymbol: false, data: processData(data1), name: 'Altitude', markLine: { data: [{ type: 'max' }, { type: 'min' }] }, areaStyle: { opacity: 0.1 } },
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} m" } },
                 }

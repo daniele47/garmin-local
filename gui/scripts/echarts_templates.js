@@ -26,7 +26,7 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
             toolbox: [{
                 right: 0,
                 feature: {
-                    dataZoom: { yAxisIndex: "none" },
+                    dataZoom: {},
                     restore: {},
                 }
             },
