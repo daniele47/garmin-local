@@ -1,4 +1,4 @@
-import { createGraph, destroyAllGraphs, resizeAll, dynamicSampling } from "/scripts/echarts_utils.js"
+import { createGraph, destroyAllGraphs, resizeAll} from "/scripts/echarts_utils.js"
 import { monthlyGraph } from "/scripts/echarts_templates.js"
 import { mergeEntries, reduceByDay } from "/scripts/utils_data.js"
 
@@ -40,6 +40,7 @@ function renderGraphs(cat, sub) {
                         { type: 'line', showSymbol: false, data: processData(data2), name: 'Current day resting heart rate' },
                         { type: 'line', showSymbol: false, data: processData(data3), name: 'Total resting heart rate' },
                     ],
+                    tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} bpm`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} bpm" } },
                 }
             })
@@ -54,10 +55,10 @@ function renderGraphs(cat, sub) {
                         { id: "stress", type: 'line', showSymbol: false, data: processData(data1), name: 'Stress rate', sampling: "lttb" },
                         { type: 'line', showSymbol: false, data: processData(data2), name: 'Body battery' },
                     ],
+                    tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} %`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} %" }, maxInterval: 10 },
                 }
             })
-            dynamicSampling(chart, "stress")
         } else if (sub === "respiration-rate") {
             const chart = createGraph(main)
             monthlyGraph(chart, (monthlyData, processData) => {
@@ -67,10 +68,10 @@ function renderGraphs(cat, sub) {
                     series: [
                         { id: "respiration", type: 'line', showSymbol: false, data: processData(data1), name: 'Respiration rate', markLine: { data: [{ type: 'max' }, { type: 'min' }] }, sampling: 'lttb' }
                     ],
+                    tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} br/min`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} br/min" } },
                 }
             })
-            dynamicSampling(chart, "respiration")
         } else if (sub === "oxygen-saturation") {
             const chart = createGraph(main)
             monthlyGraph(chart, (monthlyData, processData) => {
@@ -80,6 +81,7 @@ function renderGraphs(cat, sub) {
                     series: [
                         { type: 'line', showSymbol: false, data: processData(data1), name: 'Oxygen saturation', markLine: { data: [{ type: 'max' }, { type: 'min' }] } }
                     ],
+                    tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} %`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} %" }, maxInterval: 10 },
                 }
             })
@@ -96,6 +98,7 @@ function renderGraphs(cat, sub) {
                         { type: 'line', showSymbol: false, data: data1, name: 'Steps' },
                         { type: 'bar', data: data2, name: 'Daily steps', label: { show: true, position: "top" }, barWidth: '100%', markLine: { data: [{ type: 'average' }, { type: 'max' }] } }
                     ],
+                    tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} steps`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} steps" } },
                 }
             })
@@ -120,6 +123,7 @@ function renderGraphs(cat, sub) {
                             markLine: { data: [{ type: 'average' }, { type: 'max' }] }
                         },
                     ],
+                    tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} floors`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} floors" } },
                 }
             })
@@ -143,6 +147,7 @@ function renderGraphs(cat, sub) {
                             markLine: { data: [{ type: 'max' }, { type: 'average' }] },
                         },
                     ],
+                    tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} min`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} min" } },
                 }
             })
@@ -157,6 +162,7 @@ function renderGraphs(cat, sub) {
                         { type: 'line', showSymbol: false, data: data1, name: 'Calories' },
                         { type: 'bar', data: data2, name: 'Daily calories', label: { show: true, position: "top" }, barWidth: '100%', markLine: { data: [{ type: 'average' }, { type: 'max' }] } }
                     ],
+                    tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} Kcal`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} Kcal" } },
                 }
             })
@@ -169,6 +175,7 @@ function renderGraphs(cat, sub) {
                     series: [
                         { type: 'line', showSymbol: false, data: processData(data1), name: 'Altitude', markLine: { data: [{ type: 'max' }, { type: 'min' }] }, areaStyle: { opacity: 0.1 } },
                     ],
+                    tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} m`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} m" } },
                 }
             })

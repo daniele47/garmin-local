@@ -25,13 +25,3 @@ export function showLoading(chart) {
         color: '#fff'
     });
 }
-
-export function dynamicSampling(chart, id, zoomBoundary = 5) {
-    chart.on('datazoom', () => {
-        const zoom = chart.getOption().dataZoom[0];
-        const zoomedIn = zoom.end - zoom.start < zoomBoundary;
-        chart.setOption({
-            series: [{ id: id, sampling: zoomedIn ? 'none' : 'lttb' }],
-        });
-    });
-}
