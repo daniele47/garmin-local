@@ -104,11 +104,13 @@ function renderGraphs(cat, sub) {
         } else if (sub === "calories") {
             const chart = createGraph(main)
             monthlyGraph(chart, (monthlyData, processData) => {
-                const data1 = Object.entries(monthlyData?.monitoring?.calories ?? {});
+                const data1 = processData(Object.entries(monthlyData?.monitoring?.calories ?? {}), true)
+                const data2 = reduceByDay(data1, Math.max)
                 return {
-                    color: ["red"],
+                    color: ["#b6d634", "#ff994d"],
                     series: [
-                        { type: 'line', showSymbol: false, data: processData(data1, true), name: 'Calories', markLine: { data: [{ type: 'max' }] } },
+                        { type: 'line', showSymbol: false, data: data1, name: 'Calories' },
+                        { type: 'bar', data: data2, name: 'Daily calories', label: { show: true, position: "top" }, barWidth: '99%', markLine: { data: [{ type: 'average' }, { type: 'max' }] } }
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} Kcal" } },
                 }
