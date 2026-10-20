@@ -1,56 +1,113 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Wellness visualizer</title>
     <link rel="icon" href="icons/wellness.svg">
-
+    <link rel="stylesheet" href="/style.css">
     <style>
-        html,
-        body {
-            margin: 0;
-            padding: 0;
-            background: #1a1a1a;
-        }
-
-        #chart {
-            width: 100vw;
-            height: 100vh;
+        html {
+            background: #121212;
         }
     </style>
+</head>
 
 <body>
-    <div id="chart"></div>
+    <div class="bar">
+        <span class="label">Categories</span>
+    </div>
+    <div class="bar">
+        <span class="label">Subcategories</span>
+    </div>
+    <div id="main">Select something</div>
 
-    <script type="module">
-        import {createGraph, destroyAllGraphs, resizeAll} from "/scripts/echarts_utils.js"
-        import {monthlyGraph} from "/scripts/echarts_templates.js"
+    <script>
+        // customize categories
+        const CATEGORIES = {
+            "health": ["heartrate", "stress", "respiration"],
+            "movement": ["steps", "floors", "intensityminutes", "calories", "altitude"],
+        }
+        const NAMES = {
+            "health": "Health",
+            "movement": "Movement",
+            "heartrate": "Heart rate",
+            "stress": "Stress",
+            "respiration": "Respiration",
+            "steps": "Steps",
+            "floors": "Floors",
+            "intensityminutes": "Intensity minutes",
+            "calories": "Calories",
+            "altitude": "Altitude",
+        };
 
-        const chart = createGraph(document.getElementById('chart'));
+        // variables
+        const [catBar, subBar] = document.querySelectorAll('.bar');
+        const main = document.getElementById('main');
 
-        monthlyGraph(chart, (monthlyData, processData) => {
-            const data1 = Object.entries(monthlyData?.monitoring?.heart_rate ?? {});
-            const data2 = Object.entries(monthlyData?.monitoring?.current_day_resting_heart_rate ?? {});
-            const data3 = Object.entries(monthlyData?.monitoring?.total_resting_heart_rate ?? {});
-            return {
-                color: ['red', 'green', 'blue'],
-                series: [
-                    {
-                        type: 'line', showSymbol: false, data: processData(data1), name: 'Heart rate',
-                        markLine: {data: [{type: 'max', name: 'Max'}, {type: 'min', name: 'Min'}]},
-                    },
-                    {type: 'line', showSymbol: false, data: processData(data2), name: 'Current day resting heart rate'},
-                    {type: 'line', showSymbol: false, data: processData(data3), name: 'Total resting heart rate'},
-                ],
-                yAxis: {type: 'value', axisLabel: {formatter: "{value} bpm"}},
+        // utility methods
+        function render() {
+            const [cat, sub] = location.hash.slice(1).split('-');
+
+            // populate categories
+            catBar.innerHTML = '<span class="label">Categories</span>';
+            for (const c in CATEGORIES) {
+                const a = document.createElement('a');
+                a.className = 'item' + (c === cat ? ' active' : '');
+                a.href = '#' + c;
+                a.textContent = NAMES[c];
+                catBar.appendChild(a);
             }
-        })
 
-        window.addEventListener('resize', resizeAll);
+            // populate subcategories
+            subBar.innerHTML = '<span class="label">Subcategories</span>';
+            (CATEGORIES[cat] || []).forEach(s => {
+                const a = document.createElement('a');
+                a.className = 'item' + (s === sub ? ' active' : '');
+                a.href = '#' + cat + '-' + s;
+                a.textContent = NAMES[s];
+                subBar.appendChild(a);
+            });
+        }
 
+
+        window.addEventListener('hashchange', render);
+        render();
     </script>
 </body>
 
 </html>
+
+
+<!--     <div id="chart"></div> -->
+<!---->
+<!--     <script type="module"> -->
+<!--         import {createGraph, destroyAllGraphs, resizeAll} from "/scripts/echarts_utils.js" -->
+<!--         import {monthlyGraph} from "/scripts/echarts_templates.js" -->
+<!---->
+<!--         const chart = createGraph(document.getElementById('chart')); -->
+<!---->
+<!--         monthlyGraph(chart, (monthlyData, processData) => { -->
+<!--             const data1 = Object.entries(monthlyData?.monitoring?.heart_rate ?? {}); -->
+<!--             const data2 = Object.entries(monthlyData?.monitoring?.current_day_resting_heart_rate ?? {}); -->
+<!--             const data3 = Object.entries(monthlyData?.monitoring?.total_resting_heart_rate ?? {}); -->
+<!--             return { -->
+<!--                 color: ['red', 'green', 'blue'], -->
+<!--                 series: [ -->
+<!--                     { -->
+<!--                         type: 'line', showSymbol: false, data: processData(data1), name: 'Heart rate', -->
+<!--                         markLine: {data: [{type: 'max', name: 'Max'}, {type: 'min', name: 'Min'}]}, -->
+<!--                     }, -->
+<!--                     {type: 'line', showSymbol: false, data: processData(data2), name: 'Current day resting heart rate'}, -->
+<!--                     {type: 'line', showSymbol: false, data: processData(data3), name: 'Total resting heart rate'}, -->
+<!--                 ], -->
+<!--                 yAxis: {type: 'value', axisLabel: {formatter: "{value} bpm"}}, -->
+<!--             } -->
+<!--         }) -->
+<!---->
+<!--         window.addEventListener('resize', resizeAll); -->
+<!---->
+<!--     </script> -->
+<!-- </body> -->
+<!---->
+<!-- </html> -->
