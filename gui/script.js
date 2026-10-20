@@ -4,7 +4,6 @@ import { mergeEntries } from "/scripts/utils_data.js"
 
 // customize categories
 const FRAGMENT_SEP = '@'
-const DEFAULTS = { cat: "health", sub: null }
 const CATEGORIES = {
     "health": ["heart-rate", "stress", "respiration-rate", "oxygen-saturation"],
     "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
@@ -19,7 +18,6 @@ const NAMES = {
 function renderGraphs(cat, sub) {
     let main = document.getElementById("main")
     destroyAllGraphs()
-    main.innerHTML = 'Select a subcategory...';
 
     if (cat === "health") {
         if (sub === "heart-rate") {
@@ -201,16 +199,10 @@ function render() {
     let [cat, sub] = location.hash.slice(1).split(FRAGMENT_SEP);
     render.cache ??= {}
 
-    // cache current subcategory
-    if (cat && sub) render.cache[cat] = sub;
-
-    // use default categories if invalid
-    if (!CATEGORIES[cat] || (sub && !CATEGORIES[cat].includes(sub))) {
-        cat = DEFAULTS.cat;
-        sub = DEFAULTS.sub;
-    }
     // restore cached subcategory if missing
-    if (!sub) sub = render.cache[cat] ?? DEFAULTS.sub;
+    if (!cat) cat = Object.keys(CATEGORIES)[0]
+    if (!sub) sub = render.cache[cat] ?? CATEGORIES[cat][0];
+    render.cache[cat] = sub;
 
     // force set hash
     location.hash = sub ? cat + FRAGMENT_SEP + sub : cat;
