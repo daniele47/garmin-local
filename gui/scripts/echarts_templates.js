@@ -73,7 +73,7 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
             xAxis: { type: 'time', min: start.getTime(), max: end.getTime(), splitLine: { show: true }, maxInterval: 24 * 60 * 60 * 1000, },
             yAxis: { type: 'value' },
             ...opts,
-        }, { replaceMerge: ['toolbox', 'dataZoom'] });
+        }, { notMerge: true });
     }
 
     finally {
