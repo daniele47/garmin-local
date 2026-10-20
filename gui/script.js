@@ -82,7 +82,7 @@ function renderGraphs(cat, sub) {
                 const data1 = processData(Object.entries(monthlyData?.monitoring?.steps ?? {}), true);
                 const data2 = reduceByDay(data1, Math.max)
                 return {
-                    color: ["blue", "grey"],
+                    color: ["#5070dd", "#505372"],
                     series: [
                         { type: 'line', showSymbol: false, data: data1, name: 'Steps' },
                         { type: 'bar', data: data2, name: 'Daily steps', label: { show: true, position: "top" }, barWidth: '99%', markLine: { data: [{ type: 'average' }, { type: 'max' }] } }
@@ -139,15 +139,22 @@ function renderGraphs(cat, sub) {
         } else if (sub === "intensity-minutes") {
             const chart = createGraph(main)
             monthlyGraph(chart, (monthlyData, processData) => {
-                const data1 = Object.entries(monthlyData?.monitoring?.moderate_activity_minutes ?? {});
-                const data2 = Object.entries(monthlyData?.monitoring?.vigorous_activity_minutes ?? {});
-                const data3 = mergeEntries(data1, data2.map(([date, value]) => [date, value * 2]))
+                const tmp2 = Object.entries(monthlyData?.monitoring?.moderate_activity_minutes ?? {});
+                const tmp3 = Object.entries(monthlyData?.monitoring?.vigorous_activity_minutes ?? {}).map(([date, value]) => [date, value * 2]);
+                const data1 = processData(mergeEntries(tmp2, tmp3), true)
+                const data2 = processData(tmp2, true)
+                const data3 = processData(tmp3, true)
+                const data4 = reduceByDay(data1, Math.max)
                 return {
-                    color: ["blue", "orange", "red"],
+                    color: ["#5070dd", "yellow", "red", "#505372"],
                     series: [
-                        { type: 'line', showSymbol: false, data: processData(data3, true), name: 'Intensity minutes', markLine: { data: [{ type: 'max' }] }, },
-                        { type: 'line', showSymbol: false, data: processData(data1, true), name: 'Moderate intensity minutes', markLine: { data: [{ type: 'max' }] }, },
-                        { type: 'line', showSymbol: false, data: processData(data2, true), name: 'Vigorous intensity minutes', markLine: { data: [{ type: 'max' }] }, },
+                        { type: 'line', showSymbol: false, data: data1, name: 'Intensity minutes' },
+                        { type: 'line', showSymbol: false, data: data2, name: 'Moderate intensity minutes' },
+                        { type: 'line', showSymbol: false, data: data3, name: 'Vigorous intensity minutes' },
+                        {
+                            type: 'bar', data: data4, name: 'Daily intensity minutes', label: { show: true, position: "top" }, barWidth: "99%",
+                            markLine: { data: [{ type: 'max' }, { type: 'average' }] },
+                        },
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} min" } },
                 }
