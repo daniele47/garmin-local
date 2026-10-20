@@ -19,10 +19,10 @@ function renderGraphs(cat, sub) {
     let main = document.getElementById("main")
     destroyAllGraphs()
     main.innerHTML = 'Select a subcategory...';
-    const chart = createGraph(main)
 
     if (cat === "health") {
         if (sub === "heart-rate") {
+            const chart = createGraph(main)
             monthlyGraph(chart, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.heart_rate ?? {});
                 const data2 = Object.entries(monthlyData?.monitoring?.current_day_resting_heart_rate ?? {});
@@ -32,7 +32,7 @@ function renderGraphs(cat, sub) {
                     series: [
                         {
                             type: 'line', showSymbol: false, data: processData(data1), name: 'Heart rate',
-                            markLine: { data: [{ type: 'max', name: 'Max' }, { type: 'min', name: 'Min' }] },
+                            markLine: { data: [{ type: 'max' }, { type: 'min' }] },
                         },
                         { type: 'line', showSymbol: false, data: processData(data2), name: 'Current day resting heart rate' },
                         { type: 'line', showSymbol: false, data: processData(data3), name: 'Total resting heart rate' },
@@ -42,6 +42,7 @@ function renderGraphs(cat, sub) {
             })
         }
         else if (sub === "stress") {
+            const chart = createGraph(main)
             monthlyGraph(chart, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.stress_level ?? {});
                 const data2 = Object.entries(monthlyData?.monitoring?.body_battery ?? {});
@@ -52,6 +53,23 @@ function renderGraphs(cat, sub) {
                         { type: 'line', showSymbol: false, data: processData(data2), name: 'Body battery' },
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} %" } },
+                }
+            })
+        }
+    } else if (cat === "movement") {
+        if (sub === "steps") {
+            const chart = createGraph(main)
+            monthlyGraph(chart, (monthlyData, processData) => {
+                const data1 = Object.entries(monthlyData?.monitoring?.steps ?? {});
+                return {
+                    color: ['red', 'green'],
+                    series: [
+                        {
+                            type: 'line', showSymbol: false, data: processData(data1, true), name: 'Steps',
+                            markLine: { data: [{ type: 'max' }] },
+                        },
+                    ],
+                    yAxis: { type: 'value', axisLabel: { formatter: "{value} steps" } },
                 }
             })
         }
