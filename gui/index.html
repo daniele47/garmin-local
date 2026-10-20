@@ -4,13 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <title>Wellness visualizer</title>
-    <link rel="icon" href="icons/wellness.svg">
-    <link rel="stylesheet" href="/style.css">
     <style>
         html {
             background: #121212;
         }
     </style>
+    <link rel="icon" href="icons/wellness.svg">
+    <link rel="stylesheet" href="/style.css">
+    <script type="module" src="/script.js"></script>
 </head>
 
 <body>
@@ -21,60 +22,6 @@
         <span class="label">Subcategories</span>
     </div>
     <div id="main">Select something</div>
-
-    <script type="module">
-        // customize categories
-        const FRAGMENT_SEP = '@'
-        const DEFAULTS = {cat: "health", sub: null}
-        const CATEGORIES = {
-            "health": ["heart-rate", "stress", "respiration"],
-            "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
-        }
-        const NAMES = {
-            "health": "Health", "movement": "Movement", "heart-rate": "Heart rate", "stress": "Stress",
-            "respiration": "Respiration", "steps": "Steps", "floors": "Floors",
-            "intensity-minutes": "Intensity minutes", "calories": "Calories", "altitude": "Altitude",
-        };
-
-        // dom elements
-        const [catBar, subBar] = document.querySelectorAll('.bar');
-        const main = document.getElementById('main');
-
-        // utility methods
-        function render() {
-            let [cat, sub] = location.hash.slice(1).split(FRAGMENT_SEP);
-
-            // use default categories if invalid
-            if (!CATEGORIES[cat] || (sub && !CATEGORIES[cat].includes(sub))) {
-                cat = DEFAULTS.cat;
-                sub = DEFAULTS.sub;
-                location.hash = sub ? cat + FRAGMENT_SEP + sub : cat;
-            }
-
-            // populate categories
-            catBar.innerHTML = '<span class="label">Categories</span>';
-            for (const c in CATEGORIES) {
-                const a = document.createElement('a');
-                a.className = 'item' + (c === cat ? ' active' : '');
-                a.href = '#' + c;
-                a.textContent = NAMES[c];
-                catBar.appendChild(a);
-            }
-
-            // populate subcategories
-            subBar.innerHTML = '<span class="label">Subcategories</span>';
-            (CATEGORIES[cat] || []).forEach(s => {
-                const a = document.createElement('a');
-                a.className = 'item' + (s === sub ? ' active' : '');
-                a.href = '#' + cat + FRAGMENT_SEP + s;
-                a.textContent = NAMES[s];
-                subBar.appendChild(a);
-            });
-        }
-
-        window.addEventListener('hashchange', render);
-        window.dispatchEvent(new HashChangeEvent('hashchange'));
-    </script>
 </body>
 
 </html>
