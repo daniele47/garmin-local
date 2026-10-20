@@ -45,6 +45,19 @@ export function accumulateByDay(data) {
     return result;
 }
 
+export function reduceByDay(data, reducer, centerAtNoon = true) {
+    const byDay = new Map();
+    for (const [timestamp, value] of data) {
+        const day = new Date(timestamp).toDateString();
+        byDay.set(day, byDay.has(day) ? reducer(byDay.get(day), value) : value);
+    }
+    return [...byDay.entries()].map(([day, value]) => {
+        const d = new Date(day);
+        if (centerAtNoon) d.setHours(12, 0, 0, 0);
+        return [d.getTime(), value];
+    });
+}
+
 export function mergeEntries(data1, data2) {
     const merged = [];
     let i = 0;
