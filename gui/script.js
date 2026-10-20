@@ -198,13 +198,21 @@ function renderBars(cat, sub) {
 
 function render() {
     let [cat, sub] = location.hash.slice(1).split(FRAGMENT_SEP);
+    render.cache ??= {}
+
+    // cache current subcategory
+    if (cat && sub) render.cache[cat] = sub;
 
     // use default categories if invalid
     if (!CATEGORIES[cat] || (sub && !CATEGORIES[cat].includes(sub))) {
         cat = DEFAULTS.cat;
         sub = DEFAULTS.sub;
-        location.hash = sub ? cat + FRAGMENT_SEP + sub : cat;
     }
+    // restore cached subcategory if missing
+    if (!sub) sub = render.cache[cat] ?? DEFAULTS.sub;
+
+    // force set hash
+    location.hash = sub ? cat + FRAGMENT_SEP + sub : cat;
 
     // render category/subcategory
     renderBars(cat, sub)
