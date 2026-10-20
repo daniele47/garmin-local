@@ -80,11 +80,13 @@ export function mergeEntries(data1, data2) {
     let i = 0;
     let j = 0;
     while (i < data1.length && j < data2.length) {
-        const [date1, value1] = data1[i];
-        const [date2, value2] = data2[j];
+        const [t1, value1] = data1[i];
+        const [t2, value2] = data2[j];
+        const date1 = new Date(t1).getTime();
+        const date2 = new Date(t2).getTime();
 
         if (date1 === date2) {
-            merged.push([date1, value1 + value2]);
+            merged.push([t1, value1 + value2]);
             i++;
             j++;
         } else if (date1 < date2) {
