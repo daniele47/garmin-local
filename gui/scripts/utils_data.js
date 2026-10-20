@@ -25,16 +25,25 @@ export function filterByDate(data, start, end, includeNeighbors = true) {
 export function accumulateByDay(data) {
     let sum = 0;
     let currentDay = null;
+    let prevMidnight = null;
     const result = [];
     for (const [timestamp, value] of data) {
         const date = new Date(timestamp);
         const day = date.toDateString();
         if (day !== currentDay) {
-            sum = 0;
-            currentDay = day;
-            // add sentinel 0 value if midnight is missing
             const midnight = new Date(date);
             midnight.setHours(0, 0, 0, 0);
+            if (prevMidnight !== null) {
+                const d = new Date(prevMidnight);
+                d.setDate(d.getDate() + 1);
+                while (d < midnight) {
+                    result.push([new Date(d), 0]);
+                    d.setDate(d.getDate() + 1);
+                }
+            }
+            sum = 0;
+            currentDay = day;
+            prevMidnight = midnight;
             if (date.getTime() !== midnight.getTime()) {
                 result.push([midnight, 0]);
             }
@@ -45,17 +54,25 @@ export function accumulateByDay(data) {
     return result;
 }
 
-export function reduceByDay(data, reducer, centerAtNoon = true) {
+export function reduceByDay(data, reducer, centerAtNoon = true, def = 0) {
     const byDay = new Map();
     for (const [timestamp, value] of data) {
         const day = new Date(timestamp).toDateString();
         byDay.set(day, byDay.has(day) ? reducer(byDay.get(day), value) : value);
     }
-    return [...byDay.entries()].map(([day, value]) => {
-        const d = new Date(day);
-        if (centerAtNoon) d.setHours(12, 0, 0, 0);
-        return [d, value];
-    });
+    const days = [...byDay.keys()];
+    if (days.length === 0) return [];
+    const first = new Date(days[0]);
+    const last = new Date(days[days.length - 1]);
+    const result = [];
+    for (let d = new Date(first); d <= last; d.setDate(d.getDate() + 1)) {
+        const key = d.toDateString();
+        const value = byDay.has(key) ? byDay.get(key) : def;
+        const out = new Date(d);
+        if (centerAtNoon) out.setHours(12, 0, 0, 0);
+        result.push([out, value]);
+    }
+    return result;
 }
 
 export function mergeEntries(data1, data2) {
