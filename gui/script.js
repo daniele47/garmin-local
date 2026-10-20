@@ -1,5 +1,6 @@
 import { createGraph, destroyAllGraphs, resizeAll } from "/scripts/echarts_utils.js"
 import { monthlyGraph } from "/scripts/echarts_templates.js"
+import { mergeEntries } from "/scripts/utils_data.js"
 
 // customize categories
 const FRAGMENT_SEP = '@'
@@ -107,11 +108,38 @@ function renderGraphs(cat, sub) {
                     series: [
                         {
                             type: 'line', showSymbol: false, data: processData(data1, true), name: 'Floors up',
-                            markLine: { data: [{ type: 'max' }, { type: 'min' }] },
+                            markLine: { data: [{ type: 'max' }] },
                         },
-                        { type: 'line', showSymbol: false, data: processData(data2, true), name: 'Floors down' },
+                        {
+                            type: 'line', showSymbol: false, data: processData(data2, true), name: 'Floors down',
+                            markLine: { data: [{ type: 'min' }] },
+                        },
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} floors" } },
+                }
+            })
+        } else if (sub === "intensity-minutes") {
+            const chart = createGraph(main)
+            monthlyGraph(chart, (monthlyData, processData) => {
+                const data1 = Object.entries(monthlyData?.monitoring?.moderate_activity_minutes ?? {});
+                const data2 = Object.entries(monthlyData?.monitoring?.vigorous_activity_minutes ?? {});
+                const data3 = mergeEntries(data1, data2.map(([date, value]) => [date, value * 2]))
+                return {
+                    series: [
+                        {
+                            type: 'line', showSymbol: false, data: processData(data3, true), name: 'Intensity minutes',
+                            markLine: { data: [{ type: 'max' }] },
+                        },
+                        {
+                            type: 'line', showSymbol: false, data: processData(data1, true), name: 'Moderate intensity minutes',
+                            markLine: { data: [{ type: 'max' }] },
+                        },
+                        {
+                            type: 'line', showSymbol: false, data: processData(data2, true), name: 'Vigorous intensity minutes',
+                            markLine: { data: [{ type: 'max' }] },
+                        },
+                    ],
+                    yAxis: { type: 'value', axisLabel: { formatter: "{value} min" } },
                 }
             })
         }

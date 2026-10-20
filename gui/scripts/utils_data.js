@@ -44,3 +44,27 @@ export function accumulateByDay(data) {
     }
     return result;
 }
+
+export function mergeEntries(data1, data2) {
+    const merged = [];
+    let i = 0;
+    let j = 0;
+    while (i < data1.length && j < data2.length) {
+        const [date1, value1] = data1[i];
+        const [date2, value2] = data2[j];
+
+        if (date1 === date2) {
+            merged.push([date1, value1 + value2]);
+            i++;
+            j++;
+        } else if (date1 < date2) {
+            merged.push(data1[i++]);
+        } else {
+            merged.push(data2[j++]);
+        }
+    }
+    // Append any remaining entries
+    while (i < data1.length) merged.push(data1[i++]);
+    while (j < data2.length) merged.push(data2[j++]);
+    return merged
+}
