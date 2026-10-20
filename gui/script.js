@@ -84,8 +84,8 @@ function renderGraphs(cat, sub) {
                 return {
                     color: ["blue", "grey"],
                     series: [
-                        { type: 'line', showSymbol: false, data: data1, name: 'Steps', markLine: { data: [{ type: 'max' }] } },
-                        { type: 'bar', data: data2, name: 'Daily steps', label: { show: true, position: "top" }, barWidth: '99%', }
+                        { type: 'line', showSymbol: false, data: data1, name: 'Steps' },
+                        { type: 'bar', data: data2, name: 'Daily steps', label: { show: true, position: "top" }, barWidth: '99%', markLine: { data: [{ type: 'average' }, { type: 'max' }] } }
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} steps" } },
                 }
@@ -124,8 +124,8 @@ function renderGraphs(cat, sub) {
                     series: [
                         { type: 'line', showSymbol: false, data: data1, name: 'Floors up', markLine: { data: [{ type: 'max' }] }, },
                         { type: 'line', showSymbol: false, data: data2, name: 'Floors down', markLine: { data: [{ type: 'min' }] }, },
-                        { type: 'bar', data: data3, name: 'Daily Floors up', barWidth: '99%', label: { show: true, position: "top" } },
-                        { type: 'bar', data: data4, name: 'Daily Floors down', barWidth: '99%', label: { show: true, position: "bottom" }, barGap: '-100%' },
+                        { type: 'bar', data: data3, name: 'Daily floors up', barWidth: '99%', label: { show: true, position: "top" } },
+                        { type: 'bar', data: data4, name: 'Daily floors down', barWidth: '99%', label: { show: true, position: "bottom" }, barGap: '-100%' },
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} floors" } },
                 }
