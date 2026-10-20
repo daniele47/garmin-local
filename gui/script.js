@@ -62,7 +62,6 @@ function renderGraphs(cat, sub) {
             monthlyGraph(chart, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.steps ?? {});
                 return {
-                    color: ['red', 'green'],
                     series: [
                         {
                             type: 'line', showSymbol: false, data: processData(data1, true), name: 'Steps',
@@ -70,6 +69,35 @@ function renderGraphs(cat, sub) {
                         },
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} steps" } },
+                }
+            })
+        } else if (sub === "altitude") {
+            const chart = createGraph(main)
+            monthlyGraph(chart, (monthlyData, processData) => {
+                const data1 = Object.entries(monthlyData?.monitoring?.altitude ?? {});
+                return {
+                    series: [
+                        {
+                            type: 'line', showSymbol: false, data: processData(data1), name: 'Altitude',
+                            markLine: { data: [{ type: 'max' }, { type: 'min' }] },
+                        },
+                    ],
+                    yAxis: { type: 'value', axisLabel: { formatter: "{value} m" } },
+                }
+            })
+        }
+        else if (sub === "calories") {
+            const chart = createGraph(main)
+            monthlyGraph(chart, (monthlyData, processData) => {
+                const data1 = Object.entries(monthlyData?.monitoring?.calories ?? {});
+                return {
+                    series: [
+                        {
+                            type: 'line', showSymbol: false, data: processData(data1, true), name: 'Calories',
+                            markLine: { data: [{ type: 'max' }] },
+                        },
+                    ],
+                    yAxis: { type: 'value', axisLabel: { formatter: "{value} Kcal" } },
                 }
             })
         }
