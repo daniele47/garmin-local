@@ -19,59 +19,41 @@ function renderGraphs(cat, sub) {
     let main = document.getElementById("main")
     destroyAllGraphs()
     main.innerHTML = 'Select a subcategory...';
+    const chart = createGraph(main)
 
-    switch (cat) {
-        case "health": {
-            switch (sub) {
-                case "heart-rate": {
-                    const chart = createGraph(main)
-                    monthlyGraph(chart, (monthlyData, processData) => {
-                        const data1 = Object.entries(monthlyData?.monitoring?.heart_rate ?? {});
-                        const data2 = Object.entries(monthlyData?.monitoring?.current_day_resting_heart_rate ?? {});
-                        const data3 = Object.entries(monthlyData?.monitoring?.total_resting_heart_rate ?? {});
-                        return {
-                            color: ['red', 'green', 'blue'],
-                            series: [
-                                {
-                                    type: 'line', showSymbol: false, data: processData(data1), name: 'Heart rate',
-                                    markLine: { data: [{ type: 'max', name: 'Max' }, { type: 'min', name: 'Min' }] },
-                                },
-                                { type: 'line', showSymbol: false, data: processData(data2), name: 'Current day resting heart rate' },
-                                { type: 'line', showSymbol: false, data: processData(data3), name: 'Total resting heart rate' },
-                            ],
-                            yAxis: { type: 'value', axisLabel: { formatter: "{value} bpm" } },
-                        }
-                    })
-                    break
+    if (cat === "health") {
+        if (sub === "heart-rate") {
+            monthlyGraph(chart, (monthlyData, processData) => {
+                const data1 = Object.entries(monthlyData?.monitoring?.heart_rate ?? {});
+                const data2 = Object.entries(monthlyData?.monitoring?.current_day_resting_heart_rate ?? {});
+                const data3 = Object.entries(monthlyData?.monitoring?.total_resting_heart_rate ?? {});
+                return {
+                    color: ['red', 'green', 'blue'],
+                    series: [
+                        {
+                            type: 'line', showSymbol: false, data: processData(data1), name: 'Heart rate',
+                            markLine: { data: [{ type: 'max', name: 'Max' }, { type: 'min', name: 'Min' }] },
+                        },
+                        { type: 'line', showSymbol: false, data: processData(data2), name: 'Current day resting heart rate' },
+                        { type: 'line', showSymbol: false, data: processData(data3), name: 'Total resting heart rate' },
+                    ],
+                    yAxis: { type: 'value', axisLabel: { formatter: "{value} bpm" } },
                 }
-                case "stress": {
-                    let chart = createGraph(main)
-                    monthlyGraph(chart, (monthlyData, processData) => {
-                        const data1 = Object.entries(monthlyData?.monitoring?.stress_level ?? {});
-                        const data2 = Object.entries(monthlyData?.monitoring?.body_battery ?? {});
-                        return {
-                            color: ['red', 'green'],
-                            series: [
-                                { type: 'line', showSymbol: false, data: processData(data1), name: 'Stress rate' },
-                                { type: 'line', showSymbol: false, data: processData(data2), name: 'Body battery' },
-                            ],
-                            yAxis: { type: 'value', axisLabel: { formatter: "{value} %" } },
-                        }
-                    })
-                    break
-                }
-            }
-            break
+            })
         }
-        case "movement": {
-            switch (sub) {
-                case "steps": { break }
-                case "floors": { break }
-                case "intensity-minutes": { break }
-                case "calories": { break }
-                case "altitude": { break }
-            }
-            break
+        else if (sub === "stress") {
+            monthlyGraph(chart, (monthlyData, processData) => {
+                const data1 = Object.entries(monthlyData?.monitoring?.stress_level ?? {});
+                const data2 = Object.entries(monthlyData?.monitoring?.body_battery ?? {});
+                return {
+                    color: ['red', 'green'],
+                    series: [
+                        { type: 'line', showSymbol: false, data: processData(data1), name: 'Stress rate' },
+                        { type: 'line', showSymbol: false, data: processData(data2), name: 'Body battery' },
+                    ],
+                    yAxis: { type: 'value', axisLabel: { formatter: "{value} %" } },
+                }
+            })
         }
     }
 }
