@@ -28,7 +28,6 @@ function renderGraphs(cat, sub) {
                 const data2 = Object.entries(monthlyData?.monitoring?.current_day_resting_heart_rate ?? {});
                 const data3 = Object.entries(monthlyData?.monitoring?.total_resting_heart_rate ?? {});
                 return {
-                    color: ['red', 'green', 'blue'],
                     series: [
                         {
                             type: 'line', showSymbol: false, data: processData(data1), name: 'Heart rate',
@@ -47,7 +46,6 @@ function renderGraphs(cat, sub) {
                 const data1 = Object.entries(monthlyData?.monitoring?.stress_level ?? {});
                 const data2 = Object.entries(monthlyData?.monitoring?.body_battery ?? {});
                 return {
-                    color: ['red', 'green'],
                     series: [
                         { type: 'line', showSymbol: false, data: processData(data1), name: 'Stress rate' },
                         { type: 'line', showSymbol: false, data: processData(data2), name: 'Body battery' },
@@ -98,6 +96,22 @@ function renderGraphs(cat, sub) {
                         },
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} Kcal" } },
+                }
+            })
+        } else if (sub === "floors") {
+            const chart = createGraph(main)
+            monthlyGraph(chart, (monthlyData, processData) => {
+                const data1 = Object.entries(monthlyData?.monitoring?.floors_up ?? {});
+                const data2 = Object.entries(monthlyData?.monitoring?.floors_down ?? {}).map(([date, value]) => [date, value * -1]);
+                return {
+                    series: [
+                        {
+                            type: 'line', showSymbol: false, data: processData(data1, true), name: 'Floors up',
+                            markLine: { data: [{ type: 'max' }, { type: 'min' }] },
+                        },
+                        { type: 'line', showSymbol: false, data: processData(data2, true), name: 'Floors down' },
+                    ],
+                    yAxis: { type: 'value', axisLabel: { formatter: "{value} floors" } },
                 }
             })
         }
