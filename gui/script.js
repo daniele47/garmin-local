@@ -1,4 +1,4 @@
-import { createGraph, destroyAllGraphs, resizeAll } from "/scripts/echarts_utils.js"
+import { createGraph, destroyAllGraphs, resizeAll, dynamicSampling } from "/scripts/echarts_utils.js"
 import { monthlyGraph } from "/scripts/echarts_templates.js"
 import { mergeEntries } from "/scripts/utils_data.js"
 
@@ -47,13 +47,14 @@ function renderGraphs(cat, sub) {
                 return {
                     series: [
                         {
-                            type: 'line', showSymbol: false, data: processData(data1), name: 'Respiration rate',
-                            markLine: { data: [{ type: 'max' }, { type: 'min' }] },
+                            id: "respiration", type: 'line', showSymbol: false, data: processData(data1), name: 'Respiration rate',
+                            markLine: { data: [{ type: 'max' }, { type: 'min' }] }, sampling: 'lttb'
                         }
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} br/min" } },
                 }
             })
+            dynamicSampling(chart, "respiration")
         } else if (sub === "oxygen-saturation") {
             const chart = createGraph(main)
             monthlyGraph(chart, (monthlyData, processData) => {
