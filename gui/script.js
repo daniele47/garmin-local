@@ -27,6 +27,7 @@ function renderGraphs(cat, sub) {
                 const data2 = Object.entries(monthlyData?.monitoring?.current_day_resting_heart_rate ?? {});
                 const data3 = Object.entries(monthlyData?.monitoring?.total_resting_heart_rate ?? {});
                 return {
+                    color: ["red", "blue", "green"],
                     series: [
                         {
                             type: 'line', showSymbol: false, data: processData(data1), name: 'Heart rate',
@@ -64,7 +65,7 @@ function renderGraphs(cat, sub) {
                             markLine: { data: [{ type: 'max' }, { type: 'min' }] },
                         }
                     ],
-                    yAxis: { type: 'value', axisLabel: { formatter: "{value} %" } },
+                    yAxis: { type: 'value', axisLabel: { formatter: "{value} %" }, maxInterval: 10 },
                 }
             })
         } else if (sub === "stress") {
@@ -73,13 +74,15 @@ function renderGraphs(cat, sub) {
                 const data1 = Object.entries(monthlyData?.monitoring?.stress_level ?? {});
                 const data2 = Object.entries(monthlyData?.monitoring?.body_battery ?? {});
                 return {
+                    color: ["red", "blue"],
                     series: [
-                        { type: 'line', showSymbol: false, data: processData(data1), name: 'Stress rate' },
+                        { id: "stress", type: 'line', showSymbol: false, data: processData(data1), name: 'Stress rate', sampling: "lttb" },
                         { type: 'line', showSymbol: false, data: processData(data2), name: 'Body battery' },
                     ],
-                    yAxis: { type: 'value', axisLabel: { formatter: "{value} %" } },
+                    yAxis: { type: 'value', axisLabel: { formatter: "{value} %" }, maxInterval: 10 },
                 }
             })
+            dynamicSampling(chart, "stress")
         }
     } else if (cat === "movement") {
         if (sub === "steps") {
@@ -115,6 +118,7 @@ function renderGraphs(cat, sub) {
             monthlyGraph(chart, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.calories ?? {});
                 return {
+                    color: ["red"],
                     series: [
                         {
                             type: 'line', showSymbol: false, data: processData(data1, true), name: 'Calories',
@@ -150,6 +154,7 @@ function renderGraphs(cat, sub) {
                 const data2 = Object.entries(monthlyData?.monitoring?.vigorous_activity_minutes ?? {});
                 const data3 = mergeEntries(data1, data2.map(([date, value]) => [date, value * 2]))
                 return {
+                    color: ["blue", "orange", "red"],
                     series: [
                         {
                             type: 'line', showSymbol: false, data: processData(data3, true), name: 'Intensity minutes',
