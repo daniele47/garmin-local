@@ -1,6 +1,6 @@
 import { createGraph, destroyAllGraphs, resizeAll, dynamicSampling } from "/scripts/echarts_utils.js"
 import { monthlyGraph } from "/scripts/echarts_templates.js"
-import { mergeEntries } from "/scripts/utils_data.js"
+import { mergeEntries, reduceByDay } from "/scripts/utils_data.js"
 
 // customize categories
 const FRAGMENT_SEP = '@'
@@ -29,10 +29,7 @@ function renderGraphs(cat, sub) {
                 return {
                     color: ["red", "blue", "green"],
                     series: [
-                        {
-                            type: 'line', showSymbol: false, data: processData(data1), name: 'Heart rate',
-                            markLine: { data: [{ type: 'max' }, { type: 'min' }] },
-                        },
+                        { type: 'line', showSymbol: false, data: processData(data1), name: 'Heart rate', markLine: { data: [{ type: 'max' }, { type: 'min' }] } },
                         { type: 'line', showSymbol: false, data: processData(data2), name: 'Current day resting heart rate' },
                         { type: 'line', showSymbol: false, data: processData(data3), name: 'Total resting heart rate' },
                     ],
@@ -45,10 +42,7 @@ function renderGraphs(cat, sub) {
                 const data1 = Object.entries(monthlyData?.monitoring?.respiration_rate ?? {});
                 return {
                     series: [
-                        {
-                            id: "respiration", type: 'line', showSymbol: false, data: processData(data1), name: 'Respiration rate',
-                            markLine: { data: [{ type: 'max' }, { type: 'min' }] }, sampling: 'lttb'
-                        }
+                        { id: "respiration", type: 'line', showSymbol: false, data: processData(data1), name: 'Respiration rate', markLine: { data: [{ type: 'max' }, { type: 'min' }] }, sampling: 'lttb' }
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} br/min" } },
                 }
@@ -60,10 +54,7 @@ function renderGraphs(cat, sub) {
                 const data1 = Object.entries(monthlyData?.monitoring?.oxygen_saturation ?? {});
                 return {
                     series: [
-                        {
-                            type: 'line', showSymbol: false, data: processData(data1), name: 'Oxygen saturation',
-                            markLine: { data: [{ type: 'max' }, { type: 'min' }] },
-                        }
+                        { type: 'line', showSymbol: false, data: processData(data1), name: 'Oxygen saturation', markLine: { data: [{ type: 'max' }, { type: 'min' }] } }
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} %" }, maxInterval: 10 },
                 }
@@ -88,13 +79,13 @@ function renderGraphs(cat, sub) {
         if (sub === "steps") {
             const chart = createGraph(main)
             monthlyGraph(chart, (monthlyData, processData) => {
-                const data1 = Object.entries(monthlyData?.monitoring?.steps ?? {});
+                const data1 = processData(Object.entries(monthlyData?.monitoring?.steps ?? {}), true);
+                const data2 = reduceByDay(data1, Math.max)
                 return {
+                    color: ["blue", "grey"],
                     series: [
-                        {
-                            type: 'line', showSymbol: false, data: processData(data1, true), name: 'Steps',
-                            markLine: { data: [{ type: 'max' }] },
-                        },
+                        { type: 'line', showSymbol: false, data: data1, name: 'Steps', markLine: { data: [{ type: 'max' }] } },
+                        { type: 'bar', data: data2, name: 'Daily steps', label: { show: true, position: "top" }, barWidth: '99%', }
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} steps" } },
                 }
@@ -105,10 +96,7 @@ function renderGraphs(cat, sub) {
                 const data1 = Object.entries(monthlyData?.monitoring?.altitude ?? {});
                 return {
                     series: [
-                        {
-                            type: 'line', showSymbol: false, data: processData(data1), name: 'Altitude',
-                            markLine: { data: [{ type: 'max' }, { type: 'min' }] },
-                        },
+                        { type: 'line', showSymbol: false, data: processData(data1), name: 'Altitude', markLine: { data: [{ type: 'max' }, { type: 'min' }] } },
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} m" } },
                 }
@@ -120,10 +108,7 @@ function renderGraphs(cat, sub) {
                 return {
                     color: ["red"],
                     series: [
-                        {
-                            type: 'line', showSymbol: false, data: processData(data1, true), name: 'Calories',
-                            markLine: { data: [{ type: 'max' }] },
-                        },
+                        { type: 'line', showSymbol: false, data: processData(data1, true), name: 'Calories', markLine: { data: [{ type: 'max' }] } },
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} Kcal" } },
                 }
@@ -135,14 +120,8 @@ function renderGraphs(cat, sub) {
                 const data2 = Object.entries(monthlyData?.monitoring?.floors_down ?? {}).map(([date, value]) => [date, value * -1]);
                 return {
                     series: [
-                        {
-                            type: 'line', showSymbol: false, data: processData(data1, true), name: 'Floors up',
-                            markLine: { data: [{ type: 'max' }] },
-                        },
-                        {
-                            type: 'line', showSymbol: false, data: processData(data2, true), name: 'Floors down',
-                            markLine: { data: [{ type: 'min' }] },
-                        },
+                        { type: 'line', showSymbol: false, data: processData(data1, true), name: 'Floors up', markLine: { data: [{ type: 'max' }] }, },
+                        { type: 'line', showSymbol: false, data: processData(data2, true), name: 'Floors down', markLine: { data: [{ type: 'min' }] }, },
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} floors" } },
                 }
@@ -156,18 +135,9 @@ function renderGraphs(cat, sub) {
                 return {
                     color: ["blue", "orange", "red"],
                     series: [
-                        {
-                            type: 'line', showSymbol: false, data: processData(data3, true), name: 'Intensity minutes',
-                            markLine: { data: [{ type: 'max' }] },
-                        },
-                        {
-                            type: 'line', showSymbol: false, data: processData(data1, true), name: 'Moderate intensity minutes',
-                            markLine: { data: [{ type: 'max' }] },
-                        },
-                        {
-                            type: 'line', showSymbol: false, data: processData(data2, true), name: 'Vigorous intensity minutes',
-                            markLine: { data: [{ type: 'max' }] },
-                        },
+                        { type: 'line', showSymbol: false, data: processData(data3, true), name: 'Intensity minutes', markLine: { data: [{ type: 'max' }] }, },
+                        { type: 'line', showSymbol: false, data: processData(data1, true), name: 'Moderate intensity minutes', markLine: { data: [{ type: 'max' }] }, },
+                        { type: 'line', showSymbol: false, data: processData(data2, true), name: 'Vigorous intensity minutes', markLine: { data: [{ type: 'max' }] }, },
                     ],
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} min" } },
                 }

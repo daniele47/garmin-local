@@ -36,11 +36,11 @@ export function accumulateByDay(data) {
             const midnight = new Date(date);
             midnight.setHours(0, 0, 0, 0);
             if (date.getTime() !== midnight.getTime()) {
-                result.push([midnight.getTime(), 0]);
+                result.push([midnight, 0]);
             }
         }
         sum += value;
-        result.push([timestamp, sum]);
+        result.push([date, sum]);
     }
     return result;
 }
@@ -54,7 +54,7 @@ export function reduceByDay(data, reducer, centerAtNoon = true) {
     return [...byDay.entries()].map(([day, value]) => {
         const d = new Date(day);
         if (centerAtNoon) d.setHours(12, 0, 0, 0);
-        return [d.getTime(), value];
+        return [d, value];
     });
 }
 
