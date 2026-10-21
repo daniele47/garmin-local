@@ -5,13 +5,13 @@ import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 // customize categories
 const FRAGMENT_SEP = '@'
 const CATEGORIES = {
-    "health": ["heart-rate", "stress", "respiration-rate", "oxygen-saturation"],
+    "health": ["heart-rate", "stress", "respiration-rate", "oxygen-saturation", "heart-rate-variancy"],
     "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
 }
 const NAMES = {
-    "health": "Health", "movement": "Movement", "heart-rate": "Heart rate", "stress": "Stress",
+    "health": "Health", "movement": "Movement", "heart-rate": "Heart rate", "heart-rate-variancy": "Heart rate variancy",
     "respiration-rate": "Respiration rate", "steps": "Steps", "floors": "Floors", "oxygen-saturation": "Oxygen Saturation",
-    "intensity-minutes": "Intensity minutes", "calories": "Calories", "altitude": "Altitude",
+    "intensity-minutes": "Intensity minutes", "calories": "Calories", "altitude": "Altitude", "stress": "Stress",
 };
 const COLORS = {
     red: "red",
@@ -83,6 +83,19 @@ function renderGraphs(cat, sub) {
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} %`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} %" } },
+                }
+            })
+        } else if (sub === "heart-rate-variancy") {
+            const chart = createGraph(main)
+            monthlyGraph(chart, (monthlyData, processData) => {
+                const data1 = (monthlyData?.hrv ?? []).flatMap(i => Object.entries(i.values));
+                return {
+                    color: [COLORS.blue],
+                    series: [
+                        { type: 'line', showSymbol: false, data: processData(data1), name: 'Heart rate variancy', markLine: { data: [{ type: 'max' }, { type: 'min' }] } }
+                    ],
+                    tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} ms`, },
+                    yAxis: { type: 'value', axisLabel: { formatter: "{value} ms" } },
                 }
             })
         }
