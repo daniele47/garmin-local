@@ -45,6 +45,11 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
                 },
             },
         );
+        // disabled weeks and days by default
+        opts.legend ??= {};
+        opts.legend.selected ??= {};
+        opts.legend.selected.weeks = true;
+        opts.legend.selected.days = false;
 
         // update chart
         chart.setOption({
