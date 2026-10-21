@@ -96,7 +96,7 @@ function renderGraphs(cat, sub) {
                     color: [COLORS.blue, COLORS.dark_blue],
                     series: [
                         { type: 'line', showSymbol: false, data: data1, name: 'Steps' },
-                        { type: 'bar', data: data2, name: 'Daily steps', label: { show: true, position: "top" }, barWidth: '100%', markLine: { data: [{ type: 'average' }, { type: 'max' }] } }
+                        { ...generateCustomAreaOpts(clampDate), data: data2, name: 'Daily steps', markLine: { data: [{ type: 'average' }, { type: 'max' }] } }
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} steps`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} steps" } },
@@ -109,18 +109,18 @@ function renderGraphs(cat, sub) {
                 const data2 = processData(Object.entries(monthlyData?.monitoring?.floors_down ?? {}).map(([date, value]) => [date, value * -1]), true);
                 const data3 = reduceByDay(data1, Math.max)
                 const data4 = reduceByDay(data2, Math.min)
+                const opts = generateCustomAreaOpts(clampDate);
                 return {
                     color: [COLORS.blue, COLORS.yellow, COLORS.dark_blue, COLORS.orange],
                     series: [
                         { type: 'line', showSymbol: false, data: data1, name: 'Floors up' },
                         { type: 'line', showSymbol: false, data: data2, name: 'Floors down' },
                         {
-                            ...generateCustomAreaOpts(clampDate),
-                            data: data3, name: 'Daily floors up', markLine: { data: [{ type: 'average' }, { type: 'max' }] }
+                            ...opts, data: data3, name: 'Daily floors up', markLine: { data: [{ type: 'average' }, { type: 'max' }] }
                         },
                         {
-                            ...generateCustomAreaOpts(clampDate),
-                            data: data4, name: 'Daily floors down', markLine: { data: [{ type: 'average' }, { type: 'max' }] }
+                            ...opts, label: { ...opts.label, position: "bottom", },
+                            data: data4, name: 'Daily floors down', markLine: { data: [{ type: 'average' }, { type: 'min' }] }
                         },
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} floors`, },
