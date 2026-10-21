@@ -219,7 +219,7 @@ function render() {
 
     // force set hash
     const hash = `#${cat}${FRAGMENT_SEP}${sub}`;
-    if (location.hash !== hash) location.hash = hash;
+    if (location.hash !== hash) history.replaceState(history.state, '', hash)
 
     // render category/subcategory
     renderBars(cat, sub)
