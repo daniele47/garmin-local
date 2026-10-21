@@ -129,7 +129,7 @@ function renderGraphs(cat, sub) {
             })
         } else if (sub === "intensity-minutes") {
             const chart = createGraph(main)
-            monthlyGraph(chart, (monthlyData, processData) => {
+            monthlyGraph(chart, (monthlyData, processData, clampDate) => {
                 const tmp2 = Object.entries(monthlyData?.monitoring?.moderate_activity_minutes ?? {});
                 const tmp3 = Object.entries(monthlyData?.monitoring?.vigorous_activity_minutes ?? {}).map(([date, value]) => [date, value * 2]);
                 const data1 = processData(mergeEntries(tmp2, tmp3), true)
@@ -149,15 +149,16 @@ function renderGraphs(cat, sub) {
                         },
                         {
                             type: 'custom', name: 'Weekly intensity minutes', data: data5, itemStyle: { opacity: 0.25 }, label: { show: true, position: "top" },
+                            tooltip: { trigger: 'none', },
                             renderItem: (_, api) => {
-                                const startDate = api.value(0);
+                                const startDate = new Date(api.value(0))
+                                const endDate = new Date(startDate.getTime() + 7 * 86400000)
+                                const clampedStart = clampDate(startDate)
+                                const clampedEnd = clampDate(endDate)
                                 const value = api.value(1);
-                                const start = api.coord([startDate, value]);
-                                const end = api.coord([
-                                    new Date(new Date(startDate).getTime() + 7 * 86400000),
-                                    value
-                                ]);
-                                const zero = api.coord([startDate, 0]);
+                                const start = api.coord([clampedStart, value]);
+                                const end = api.coord([clampedEnd, value]);
+                                const zero = api.coord([clampedStart, 0]);
                                 return {
                                     type: 'rect',
                                     shape: {
