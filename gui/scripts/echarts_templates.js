@@ -80,11 +80,6 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
                 },
             },
         );
-        // disabled weeks and days by default
-        opts.legend ??= {};
-        opts.legend.selected ??= {};
-        opts.legend.selected.weeks ??= true;
-        opts.legend.selected.days ??= false;
 
         // update chart
         chart.setOption({
@@ -143,7 +138,7 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
             xAxis: { type: 'time', min: start.getTime(), max: end.getTime(), splitLine: { show: true } },
             yAxis: { type: 'value' },
             ...opts,
-        }, { notMerge: true });
+        }, { replaceMerge: ['toolbox', 'dataZoom'] });
     }
 
     finally {
