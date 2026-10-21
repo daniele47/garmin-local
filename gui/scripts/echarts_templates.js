@@ -101,8 +101,8 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
             toolbox: [{
                 right: 0,
                 feature: {
-                    dataZoom: {},
                     restore: {},
+                    dataView: { readOnly: true },
                     saveAsImage: {},
                 }
             },
@@ -138,7 +138,6 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
                             monthlyGraph(chart, optsFn, date);
                         }
                     },
-                    dataView: { readOnly: true },
                     myNext: {
                         title: 'Next month', icon: 'path://M0,0 L15,15 L0,30Z',
                         onclick: () => { monthlyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth() + 1, 1)) }
