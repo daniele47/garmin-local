@@ -108,7 +108,19 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
                 feature: {
                     restore: {},
                     dataView: { readOnly: true },
-                    saveAsImage: {},
+                    myFilterMode: {
+                        title: 'Toggle filter',
+                        icon: 'path://M2,6 L22,6 L14,15 L14,24 L10,21 L10,15 Z',
+                        onclick: () => {
+                            const currentZoom = chart.getOption().dataZoom?.[0];
+                            const isFilter = currentZoom?.filterMode === 'filter';
+                            const newMode = isFilter ? 'none' : 'filter';
+                            chart.setOption({
+                                toolbox: [{ feature: { myFilterMode: { iconStyle: { opacity: newMode === 'filter' ? 0.5 : 1 } } } }],
+                                dataZoom: [{ type: 'inside', filterMode: newMode, ...(currentZoom?.start != null ? { start: currentZoom.start, end: currentZoom.end } : {}) }],
+                            });
+                        }
+                    }
                 }
             },
             {

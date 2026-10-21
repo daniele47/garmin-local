@@ -76,7 +76,7 @@ function renderGraphs(cat, sub) {
                         { type: 'line', showSymbol: false, data: processData(data1), name: 'Oxygen saturation', markLine: { data: [{ type: 'max' }, { type: 'min' }] } }
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} %`, },
-                    yAxis: { type: 'value', axisLabel: { formatter: "{value} %" }, min: Math.floor(Math.min(...data1.map(([, value]) => value)) / 10) * 10, },
+                    yAxis: { type: 'value', axisLabel: { formatter: "{value} %" }, scale: true },
                 }
             })
         } else if (sub === "heart-rate-variancy") {
