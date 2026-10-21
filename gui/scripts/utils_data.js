@@ -75,6 +75,28 @@ export function reduceByDay(data, reducer, centerAtNoon = true, def = 0) {
     return result;
 }
 
+export function reduceByWeek(data, reducer, centerAtThursdayNoon = true, def = 0) {
+    const byWeek = new Map();
+    for (const [timestamp, value] of data) {
+        const week = new Date(timestamp);
+        week.setDate(week.getDate() - (week.getDay() + 6) % 7);
+        const key = week.toDateString();
+        byWeek.set(key, byWeek.has(key) ? reducer(byWeek.get(key), value) : value);
+    }
+    const weeks = [...byWeek.keys()];
+    if (weeks.length === 0) return [];
+    const first = new Date(weeks[0]);
+    const last = new Date(weeks[weeks.length - 1]);
+    const result = [];
+    for (let d = new Date(first); d <= last; d.setDate(d.getDate() + 7)) {
+        const key = d.toDateString();
+        const out = new Date(d);
+        if (centerAtThursdayNoon) out.setHours(84, 0, 0, 0);
+        result.push([out, byWeek.has(key) ? byWeek.get(key) : def]);
+    }
+    return result;
+}
+
 export function mergeEntries(data1, data2) {
     const merged = [];
     let i = 0;

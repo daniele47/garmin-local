@@ -1,6 +1,6 @@
 import { createGraph, destroyAllGraphs, resizeAll } from "/scripts/echarts_utils.js"
 import { monthlyGraph } from "/scripts/echarts_templates.js"
-import { mergeEntries, reduceByDay } from "/scripts/utils_data.js"
+import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 
 // customize categories
 const FRAGMENT_SEP = '@'
@@ -136,6 +136,7 @@ function renderGraphs(cat, sub) {
                 const data2 = processData(tmp2, true)
                 const data3 = processData(tmp3, true)
                 const data4 = reduceByDay(data1, Math.max)
+                const data5 = reduceByWeek(data4, (a, b) => a + b, false)
                 return {
                     color: [COLORS.blue, COLORS.yellow, COLORS.orange, COLORS.dark_blue],
                     series: [
@@ -144,8 +145,31 @@ function renderGraphs(cat, sub) {
                         { type: 'line', showSymbol: false, data: data3, name: 'Vigorous intensity minutes' },
                         {
                             type: 'bar', data: data4, name: 'Daily intensity minutes', label: { show: true, position: "top" }, barWidth: "100%",
-                            markLine: { data: [{ type: 'max' }, { type: 'average' }] },
+                            markLine: { data: [{ type: 'max' }, { type: 'average' }] }, barGap: "-100%"
                         },
+                        {
+                            type: 'custom', name: 'Weekly intensity minutes', data: data5, itemStyle: { opacity: 0.25 }, label: { show: true, position: "top" },
+                            renderItem: (_, api) => {
+                                const startDate = api.value(0);
+                                const value = api.value(1);
+                                const start = api.coord([startDate, value]);
+                                const end = api.coord([
+                                    new Date(new Date(startDate).getTime() + 7 * 86400000),
+                                    value
+                                ]);
+                                const zero = api.coord([startDate, 0]);
+                                return {
+                                    type: 'rect',
+                                    shape: {
+                                        x: start[0],
+                                        y: start[1],
+                                        width: end[0] - start[0],
+                                        height: zero[1] - start[1]
+                                    },
+                                    style: api.style()
+                                };
+                            }
+                        }
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} min`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} min" } },
