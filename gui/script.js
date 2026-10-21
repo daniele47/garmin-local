@@ -1,4 +1,4 @@
-import { createGraph, destroyAllGraphs, resizeAll } from "/scripts/echarts_utils.js"
+import { createGraph, resizeAll } from "/scripts/echarts_utils.js"
 import { monthlyGraph, generateCustomAreaOpts } from "/scripts/echarts_templates.js"
 import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 
@@ -20,16 +20,13 @@ const COLORS = {
     blue: "#5070dd",
     dark_blue: "#505372"
 }
+const MAIN_GRAPH = createGraph(document.getElementById("main"))
 
 // utility methods
 function renderGraphs(cat, sub) {
-    let main = document.getElementById("main")
-    destroyAllGraphs()
-
     if (cat === "health") {
         if (sub === "heart-rate") {
-            const chart = createGraph(main)
-            monthlyGraph(chart, (monthlyData, processData) => {
+            monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.heart_rate ?? {});
                 const data2 = Object.entries(monthlyData?.monitoring?.current_day_resting_heart_rate ?? {});
                 const data3 = Object.entries(monthlyData?.monitoring?.total_resting_heart_rate ?? {});
@@ -45,8 +42,7 @@ function renderGraphs(cat, sub) {
                 }
             })
         } else if (sub === "stress") {
-            const chart = createGraph(main)
-            monthlyGraph(chart, (monthlyData, processData) => {
+            monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.stress_level ?? {});
                 const data2 = Object.entries(monthlyData?.monitoring?.body_battery ?? {});
                 return {
@@ -60,8 +56,7 @@ function renderGraphs(cat, sub) {
                 }
             })
         } else if (sub === "respiration-rate") {
-            const chart = createGraph(main)
-            monthlyGraph(chart, (monthlyData, processData) => {
+            monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.respiration_rate ?? {});
                 return {
                     color: [COLORS.blue],
@@ -73,8 +68,7 @@ function renderGraphs(cat, sub) {
                 }
             })
         } else if (sub === "oxygen-saturation") {
-            const chart = createGraph(main)
-            monthlyGraph(chart, (monthlyData, processData) => {
+            monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.oxygen_saturation ?? {});
                 return {
                     color: [COLORS.blue],
@@ -86,8 +80,7 @@ function renderGraphs(cat, sub) {
                 }
             })
         } else if (sub === "heart-rate-variancy") {
-            const chart = createGraph(main)
-            monthlyGraph(chart, (monthlyData, processData) => {
+            monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 const data1 = (monthlyData?.hrv ?? []);
                 const data2 = processData(data1.flatMap(i => Object.entries(i.values)));
                 const data3 = data1.map(item => {
@@ -113,8 +106,7 @@ function renderGraphs(cat, sub) {
         }
     } else if (cat === "movement") {
         if (sub === "steps") {
-            const chart = createGraph(main)
-            monthlyGraph(chart, (monthlyData, processData, clampDate) => {
+            monthlyGraph(MAIN_GRAPH, (monthlyData, processData, clampDate) => {
                 const data1 = processData(Object.entries(monthlyData?.monitoring?.steps ?? {}), true);
                 const data2 = reduceByDay(data1, Math.max)
                 return {
@@ -128,8 +120,7 @@ function renderGraphs(cat, sub) {
                 }
             })
         } else if (sub === "floors") {
-            const chart = createGraph(main)
-            monthlyGraph(chart, (monthlyData, processData, clampDate) => {
+            monthlyGraph(MAIN_GRAPH, (monthlyData, processData, clampDate) => {
                 const data1 = processData(Object.entries(monthlyData?.monitoring?.floors_up ?? {}), true);
                 const data2 = processData(Object.entries(monthlyData?.monitoring?.floors_down ?? {}).map(([date, value]) => [date, value * -1]), true);
                 const data3 = reduceByDay(data1, Math.max)
@@ -148,8 +139,7 @@ function renderGraphs(cat, sub) {
                 }
             })
         } else if (sub === "intensity-minutes") {
-            const chart = createGraph(main)
-            monthlyGraph(chart, (monthlyData, processData, clampDate) => {
+            monthlyGraph(MAIN_GRAPH, (monthlyData, processData, clampDate) => {
                 const tmp2 = Object.entries(monthlyData?.monitoring?.moderate_activity_minutes ?? {});
                 const tmp3 = Object.entries(monthlyData?.monitoring?.vigorous_activity_minutes ?? {}).map(([date, value]) => [date, value * 2]);
                 const data1 = processData(mergeEntries(tmp2, tmp3), true)
@@ -171,8 +161,7 @@ function renderGraphs(cat, sub) {
                 }
             })
         } else if (sub === "calories") {
-            const chart = createGraph(main)
-            monthlyGraph(chart, (monthlyData, processData, clampDate) => {
+            monthlyGraph(MAIN_GRAPH, (monthlyData, processData, clampDate) => {
                 const data1 = processData(Object.entries(monthlyData?.monitoring?.calories ?? {}), true)
                 const data2 = reduceByDay(data1, Math.max)
                 return {
@@ -186,8 +175,7 @@ function renderGraphs(cat, sub) {
                 }
             })
         } else if (sub === "altitude") {
-            const chart = createGraph(main)
-            monthlyGraph(chart, (monthlyData, processData) => {
+            monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.altitude ?? {});
                 return {
                     color: [COLORS.blue],
