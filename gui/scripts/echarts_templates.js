@@ -29,27 +29,22 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
         opts.series ??= [];
         opts.series.push(
             {
-                type: 'scatter', data: [], silent: true, name: "days", color: ["gray"],
+                type: 'scatter', data: [], silent: true, name: "days", color: ["#5ab0e0"],
                 markLine: {
                     symbol: 'none', label: { show: false },
-                    lineStyle: { width: 2, type: 'dotted', opacity: 1 },
+                    lineStyle: { width: 1.5, type: 'solid', opacity: 0.45 },
                     data: days.map(t => ({ xAxis: t })),
                 },
             },
             {
-                type: 'scatter', data: [], silent: true, name: "weeks", color: ["white"],
+                type: 'scatter', data: [], silent: true, name: "weeks", color: ["#a5d0ea"],
                 markLine: {
                     symbol: 'none', label: { show: false },
-                    lineStyle: { width: 3, type: 'solid', opacity: 1 },
+                    lineStyle: { width: 2, type: 'dashed', opacity: 0.9 },
                     data: mondays.map(t => ({ xAxis: t })),
                 },
             },
         );
-        // disabled weeks and days by default
-        // opts.legend ??= {};
-        // opts.legend.selected ??= {};
-        // opts.legend.selected.weeks = false;
-        // opts.legend.selected.days = false;
 
         // update chart
         chart.setOption({
