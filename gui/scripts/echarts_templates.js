@@ -42,8 +42,16 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
     showLoading(chart)
 
     try {
-        // load monthly data
+        // graph cache
+        chart._monthly_cache ??= { init: false, legendSelected: {} }
+        chart._monthly_cache.loadCache = () => { chart.setOption({ legend: { selected: chart._monthly_cache.legendSelected } }) }
+        if (!chart._monthly_cache.init) {
+            chart.on('legendselectchanged', (e) => { chart._monthly_cache.legendSelected = { ...e.selected } });
+            chart.on('restore', () => { chart._monthly_cache.legendSelected = {}; });
+            chart._monthly_cache.init = true
+        }
 
+        // load monthly data
         const start = new Date(date.getFullYear(), date.getMonth(), 1, 0, 0, 0)
         const end = new Date(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59)
         const fmt_date = `${date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}`
@@ -139,6 +147,9 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
             yAxis: { type: 'value' },
             ...opts,
         }, { notMerge: true });
+
+        // load cached options
+        chart._monthly_cache.loadCache()
     }
 
     finally {
