@@ -218,7 +218,8 @@ function render() {
     render.cache[cat] = sub;
 
     // force set hash
-    location.hash = sub ? cat + FRAGMENT_SEP + sub : cat;
+    const hash = `#${cat}${FRAGMENT_SEP}${sub}`;
+    if (location.hash !== hash) location.hash = hash;
 
     // render category/subcategory
     renderBars(cat, sub)
