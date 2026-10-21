@@ -56,7 +56,7 @@ function renderGraphs(cat, sub) {
                         { type: 'line', showSymbol: false, data: processData(data2), name: 'Body battery' },
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} %`, },
-                    yAxis: { type: 'value', axisLabel: { formatter: "{value} %" }, maxInterval: 10 },
+                    yAxis: { type: 'value', axisLabel: { formatter: "{value} %" } },
                 }
             })
         } else if (sub === "respiration-rate") {
@@ -82,7 +82,7 @@ function renderGraphs(cat, sub) {
                         { type: 'line', showSymbol: false, data: processData(data1), name: 'Oxygen saturation', markLine: { data: [{ type: 'max' }, { type: 'min' }] } }
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} %`, },
-                    yAxis: { type: 'value', axisLabel: { formatter: "{value} %" }, maxInterval: 10 },
+                    yAxis: { type: 'value', axisLabel: { formatter: "{value} %" } },
                 }
             })
         }

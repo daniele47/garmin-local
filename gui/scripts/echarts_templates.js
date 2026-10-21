@@ -72,7 +72,7 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
             },
             ],
             tooltip: { trigger: 'axis' },
-            xAxis: { type: 'time', min: start.getTime(), max: end.getTime(), splitLine: { show: true }, maxInterval: 24 * 60 * 60 * 1000, },
+            xAxis: { type: 'time', min: start.getTime(), max: end.getTime(), splitLine: { show: true } },
             yAxis: { type: 'value' },
             ...opts,
         }, { notMerge: true });
