@@ -212,8 +212,9 @@ function render() {
     render.cache ??= {}
 
     // restore cached subcategory if missing
-    if (!cat) cat = Object.keys(CATEGORIES)[0]
-    if (!sub) sub = render.cache[cat] ?? CATEGORIES[cat][0];
+    if (!cat || !Object.hasOwn(CATEGORIES, cat)) cat = render.cache.cat ?? Object.keys(CATEGORIES)[0]
+    if (!sub || !CATEGORIES[cat].includes(sub)) sub = render.cache[cat] ?? CATEGORIES[cat][0];
+    render.cache.cat = cat;
     render.cache[cat] = sub;
 
     // force set hash
