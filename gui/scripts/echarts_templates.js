@@ -17,6 +17,40 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
             return cumDaily ? accumulateByDay(filtered) : filtered
         })
 
+        // tweaks on input data
+        const days = [];
+        const mondays = [];
+        const d = new Date(start);
+        while (d <= end) {
+            if (d.getDay() === 1) mondays.push(d.getTime());
+            days.push(d.getTime());
+            d.setDate(d.getDate() + 1);
+        }
+        opts.series ??= [];
+        opts.series.push(
+            {
+                type: 'scatter', data: [], silent: true, name: "days", color: ["gray"],
+                markLine: {
+                    symbol: 'none', label: { show: false },
+                    lineStyle: { width: 2, type: 'dotted', opacity: 1 },
+                    data: days.map(t => ({ xAxis: t })),
+                },
+            },
+            {
+                type: 'scatter', data: [], silent: true, name: "weeks", color: ["white"],
+                markLine: {
+                    symbol: 'none', label: { show: false },
+                    lineStyle: { width: 3, type: 'solid', opacity: 1 },
+                    data: mondays.map(t => ({ xAxis: t })),
+                },
+            },
+        );
+        // disabled weeks and days by default
+        // opts.legend ??= {};
+        // opts.legend.selected ??= {};
+        // opts.legend.selected.weeks = false;
+        // opts.legend.selected.days = false;
+
         // update chart
         chart.setOption({
             animation: false,
