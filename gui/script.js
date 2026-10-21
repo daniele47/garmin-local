@@ -1,7 +1,6 @@
 import { createGraph, destroyAllGraphs, resizeAll } from "/scripts/echarts_utils.js"
-import { monthlyGraph } from "/scripts/echarts_templates.js"
+import { monthlyGraph, generateCustomAreaOpts } from "/scripts/echarts_templates.js"
 import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
-import { generateCustomAreaOpts } from "/scripts/echarts_utils.js"
 
 // customize categories
 const FRAGMENT_SEP = '@'
@@ -90,7 +89,7 @@ function renderGraphs(cat, sub) {
     } else if (cat === "movement") {
         if (sub === "steps") {
             const chart = createGraph(main)
-            monthlyGraph(chart, (monthlyData, processData) => {
+            monthlyGraph(chart, (monthlyData, processData, clampDate) => {
                 const data1 = processData(Object.entries(monthlyData?.monitoring?.steps ?? {}), true);
                 const data2 = reduceByDay(data1, Math.max)
                 return {
@@ -105,7 +104,7 @@ function renderGraphs(cat, sub) {
             })
         } else if (sub === "floors") {
             const chart = createGraph(main)
-            monthlyGraph(chart, (monthlyData, processData) => {
+            monthlyGraph(chart, (monthlyData, processData, clampDate) => {
                 const data1 = processData(Object.entries(monthlyData?.monitoring?.floors_up ?? {}), true);
                 const data2 = processData(Object.entries(monthlyData?.monitoring?.floors_down ?? {}).map(([date, value]) => [date, value * -1]), true);
                 const data3 = reduceByDay(data1, Math.max)
@@ -116,12 +115,12 @@ function renderGraphs(cat, sub) {
                         { type: 'line', showSymbol: false, data: data1, name: 'Floors up' },
                         { type: 'line', showSymbol: false, data: data2, name: 'Floors down' },
                         {
-                            type: 'bar', data: data3, name: 'Daily floors up', barWidth: '100%', label: { show: true, position: "top" }, barGap: "-100%",
-                            markLine: { data: [{ type: 'average' }, { type: 'max' }] }
+                            ...generateCustomAreaOpts(clampDate),
+                            data: data3, name: 'Daily floors up', markLine: { data: [{ type: 'average' }, { type: 'max' }] }
                         },
                         {
-                            type: 'bar', data: data4, name: 'Daily floors down', barWidth: '100%', label: { show: true, position: "bottom" }, barGap: '-100%',
-                            markLine: { data: [{ type: 'average' }, { type: 'max' }] }
+                            ...generateCustomAreaOpts(clampDate),
+                            data: data4, name: 'Daily floors down', markLine: { data: [{ type: 'average' }, { type: 'max' }] }
                         },
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} floors`, },
