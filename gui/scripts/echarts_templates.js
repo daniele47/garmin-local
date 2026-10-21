@@ -31,16 +31,16 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
             {
                 type: 'scatter', data: [], silent: true, name: "days", color: ["#5ab0e0"],
                 markLine: {
-                    symbol: 'none', label: { show: false },
-                    lineStyle: { width: 1.5, type: 'solid', opacity: 0.45 },
+                    symbol: 'circle', label: { show: false },
+                    lineStyle: { width: 2, type: 'solid', opacity: 0.45 },
                     data: days.map(t => ({ xAxis: t })),
                 },
             },
             {
                 type: 'scatter', data: [], silent: true, name: "weeks", color: ["#a5d0ea"],
                 markLine: {
-                    symbol: 'none', label: { show: false },
-                    lineStyle: { width: 2, type: 'dashed', opacity: 0.9 },
+                    symbol: 'diamond', label: { show: false },
+                    lineStyle: { width: 2, type: 'solid', opacity: 0.9 },
                     data: mondays.map(t => ({ xAxis: t })),
                 },
             },
@@ -48,8 +48,8 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
         // disabled weeks and days by default
         opts.legend ??= {};
         opts.legend.selected ??= {};
-        opts.legend.selected.weeks = true;
-        opts.legend.selected.days = false;
+        opts.legend.selected.weeks ??= true;
+        opts.legend.selected.days ??= false;
 
         // update chart
         chart.setOption({
