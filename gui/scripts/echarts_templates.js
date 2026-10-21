@@ -13,13 +13,7 @@ export function showLoading(chart) {
 
 export function generateCustomAreaOpts(clampDateFn, timeRange = 1000 * 60 * 60 * 24) {
     return {
-        type: 'custom',
-        label: {
-            show: true,
-            position: "top",
-            color: "#ccc"
-        },
-        tooltip: { trigger: 'none', },
+        type: 'custom', clip: true, label: { show: true, position: "top", color: "#ccc" }, tooltip: { trigger: 'none', },
         renderItem: (_, api) => {
             const startDate = new Date(api.value(0))
             const endDate = new Date(startDate.getTime() + timeRange)
