@@ -43,11 +43,19 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
 
     try {
         // graph cache
-        chart._monthly_cache ??= { init: false, legendSelected: {} }
-        chart._monthly_cache.loadCache = () => { chart.setOption({ legend: { selected: chart._monthly_cache.legendSelected } }) }
+        const DEFAULT_LEGEND_SELECTED = { days: false }
+        chart._monthly_cache ??= { init: false, legendSelected: { ...DEFAULT_LEGEND_SELECTED } }
+        chart._monthly_cache.loadCache = () => {
+            chart.setOption({ legend: { selected: { ...chart._monthly_cache.legendSelected } } })
+        }
         if (!chart._monthly_cache.init) {
-            chart.on('legendselectchanged', (e) => { chart._monthly_cache.legendSelected = { ...e.selected } });
-            chart.on('restore', () => { chart._monthly_cache.legendSelected = {}; });
+            chart.on('legendselectchanged', (e) => {
+                chart._monthly_cache.legendSelected = { ...e.selected }
+            });
+            chart.on('restore', () => {
+                chart._monthly_cache.legendSelected = { ...DEFAULT_LEGEND_SELECTED };
+                chart._monthly_cache.loadCache()
+            });
             chart._monthly_cache.init = true
         }
 
