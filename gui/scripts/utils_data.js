@@ -54,7 +54,7 @@ export function accumulateByDay(data) {
     return result;
 }
 
-export function reduceByDay(data, reducer, centerAtNoon = true, def = 0) {
+export function reduceByDay(data, reducer, centerAtNoon = false, def = 0) {
     const byDay = new Map();
     for (const [timestamp, value] of data) {
         const day = new Date(timestamp).toDateString();
@@ -75,7 +75,7 @@ export function reduceByDay(data, reducer, centerAtNoon = true, def = 0) {
     return result;
 }
 
-export function reduceByWeek(data, reducer, centerAtThursdayNoon = true, def = 0) {
+export function reduceByWeek(data, reducer, centerAtThursdayNoon = false, def = 0) {
     const byWeek = new Map();
     for (const [timestamp, value] of data) {
         const week = new Date(timestamp);

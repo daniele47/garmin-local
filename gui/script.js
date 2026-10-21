@@ -136,8 +136,8 @@ function renderGraphs(cat, sub) {
                 const data1 = processData(mergeEntries(tmp2, tmp3), true)
                 const data2 = processData(tmp2, true)
                 const data3 = processData(tmp3, true)
-                const data4 = reduceByDay(data1, Math.max, false)
-                const data5 = reduceByWeek(data4, (a, b) => a + b, false)
+                const data4 = reduceByDay(data1, Math.max)
+                const data5 = reduceByWeek(data4, (a, b) => a + b)
                 return {
                     color: [COLORS.blue, COLORS.yellow, COLORS.orange, COLORS.dark_blue],
                     series: [
@@ -159,14 +159,17 @@ function renderGraphs(cat, sub) {
             })
         } else if (sub === "calories") {
             const chart = createGraph(main)
-            monthlyGraph(chart, (monthlyData, processData) => {
+            monthlyGraph(chart, (monthlyData, processData, clampDate) => {
                 const data1 = processData(Object.entries(monthlyData?.monitoring?.calories ?? {}), true)
                 const data2 = reduceByDay(data1, Math.max)
                 return {
                     color: [COLORS.yellow, COLORS.orange],
                     series: [
                         { type: 'line', showSymbol: false, data: data1, name: 'Calories' },
-                        { type: 'bar', data: data2, name: 'Daily calories', label: { show: true, position: "top" }, barWidth: '100%', markLine: { data: [{ type: 'average' }, { type: 'max' }] } }
+                        {
+                            ...generateCustomAreaOpts(clampDate),
+                            data: data2, name: 'Daily calories', markLine: { data: [{ type: 'average' }, { type: 'max' }] }
+                        },
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} Kcal`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} Kcal" } },
