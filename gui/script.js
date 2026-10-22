@@ -161,7 +161,7 @@ function renderGraphs(cat, sub) {
                         },
                         {
                             ...generateCustomAreaOpts(clampDate, 1000 * 60 * 60 * 24 * 7), name: 'Weekly intensity minutes', data: data5, itemStyle: { opacity: 0.2 },
-                            markLine: { data: [{ type: 'max' }] }
+                            markLine: { data: [{ type: 'max' }, { type: 'average' }] }
                         },
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} min`, },
