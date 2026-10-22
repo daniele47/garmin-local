@@ -134,25 +134,78 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
                     myPickDate: {
                         show: true, title: `Pick Month`, icon: 'path://M2,4 L28,4 L28,28 L2,28 Z M2,10 L28,10 M8,2 L8,6 M22,2 L22,6',
                         onclick: () => {
-                            const s = prompt('Month (YYYY-MM)', `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`)
-                            if (s === null) return;
+                            const currentStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 
-                            if (s == "") {
-                                const now = new Date()
-                                if (now.getFullYear() == date.getFullYear() && now.getMonth() == date.getMonth()) return
-                                date = now
-                            } else {
-                                const parts = s.split('-').map(Number);
-                                const [y, m] = parts;
-                                if (!y || !m || m < 1 || m > 12) {
-                                    console.warn(`Invalid month: "${s}"`);
-                                    return;
-                                }
-                                if (y === date.getFullYear() && m - 1 === date.getMonth()) return;
-                                date = new Date(y, m - 1, 1);
+                            // build overlay
+                            const overlay = document.createElement('div');
+                            overlay.className = 'gprompt-overlay';
+                            const box = document.createElement('div');
+                            box.className = 'gprompt';
+                            const label = document.createElement('div');
+                            label.className = 'gprompt-label';
+                            label.textContent = 'Month (YYYY-MM)';
+                            const input = document.createElement('input');
+                            input.type = 'text';
+                            input.className = 'gprompt-input';
+                            input.value = currentStr;
+                            input.placeholder = 'YYYY-MM (empty = now)';
+                            const row = document.createElement('div');
+                            row.className = 'gprompt-row';
+                            const ok = document.createElement('button');
+                            ok.className = 'gprompt-btn gprompt-ok';
+                            ok.textContent = 'OK';
+                            const cancel = document.createElement('button');
+                            cancel.className = 'gprompt-btn';
+                            cancel.textContent = 'Cancel';
+                            row.append(ok, cancel);
+                            const err = document.createElement('div');
+                            err.className = 'gprompt-err';
+                            box.append(label, input, err, row);
+                            overlay.append(box);
+                            document.body.append(overlay);
+
+                            let done = false;
+                            function cleanup() {
+                                if (done) return;
+                                done = true;
+                                document.removeEventListener('keydown', onKey, true);
+                                overlay.remove();
                             }
 
-                            monthlyGraph(chart, optsFn, date);
+                            function onKey(e) {
+                                if (e.key === 'Escape') { e.stopPropagation(); cleanup(); }
+                                if (e.key === 'Enter') { e.stopPropagation(); submit(); }
+                            }
+
+                            function submit() {
+                                const s = input.value;
+                                if (s === null) return;
+                                let newDate;
+                                if (s == "") {
+                                    newDate = new Date();
+                                } else {
+                                    const parts = s.split('-').map(Number);
+                                    const [y, m] = parts;
+                                    if (!y || !m || m < 1 || m > 12) {
+                                        err.textContent = `Invalid month: "${s}"`;
+                                        return;
+                                    }
+                                    newDate = new Date(y, m - 1, 1);
+                                }
+                                if (newDate.getFullYear() === date.getFullYear() && newDate.getMonth() === date.getMonth()) {
+                                    cleanup();
+                                    return;
+                                }
+                                cleanup();
+                                monthlyGraph(chart, optsFn, newDate);
+                            }
+
+                            ok.onclick = submit;
+                            cancel.onclick = cleanup;
+                            overlay.onclick = (e) => { if (e.target === overlay) cleanup(); };
+                            document.addEventListener('keydown', onKey, true);
+                            input.focus();
+                            input.select();
                         }
                     },
                     myNext: {
