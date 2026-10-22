@@ -1,4 +1,10 @@
 export function filterByDate(data, start, end, { includeNeighbors = false, spanLeft = 0, spanRight = 0 }) {
+    if (start >= end) {
+        throw new Error("start must be < end");
+    }
+    if (spanLeft < 0 || spanRight < 0){
+            throw new Error("spanLeft and spanRight must be positive");
+    }
     const s = new Date(start).getTime();
     const e = new Date(end).getTime();
     let lo = -1, hi = -1;
