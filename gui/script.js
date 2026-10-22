@@ -5,7 +5,7 @@ import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 // customize categories
 const FRAGMENT_SEP = '@'
 const CATEGORIES = {
-    "health": ["heart-rate", "stress", "respiration-rate", "oxygen-saturation", "heart-rate-variancy"],
+    "health": ["heart-rate", "stress", "respiration-rate", "oxygen-saturation"],
     "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
 }
 const NAMES = {
@@ -79,20 +79,6 @@ function renderGraphs(cat, sub) {
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} %" }, scale: true },
                 }
             })
-        } else if (sub === "heart-rate-variancy") {
-            monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
-                const data1 = (monthlyData?.hrv ?? []);
-                const data2 = processData(data1.flatMap(i => Object.entries(i.values)));
-                return {
-                    color: [COLORS.blue, COLORS.orange],
-                    series: [
-                        { type: 'line', showSymbol: false, data: data2, name: 'Heart rate variancy', markLine: { data: [{ type: 'max' }, { type: 'min' }] } },
-                    ],
-                    tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} ms`, },
-                    yAxis: { type: 'value', axisLabel: { formatter: "{value} ms" } },
-                }
-            })
-        }
     } else if (cat === "movement") {
         if (sub === "steps") {
             monthlyGraph(MAIN_GRAPH, (monthlyData, processData, clampDate) => {
