@@ -75,7 +75,7 @@ export async function monthlyGraph(chart, optsFn, date = null) {
         const end = new Date(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59)
         const fmt_date = `${date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}`
         const opts = optsFn(await loadMonth(date), (arr, cumDaily = false) => {
-            const filtered = filterByDate(arr, start, end, !cumDaily)
+            const filtered = filterByDate(arr, start, end)
             return cumDaily ? accumulateByDay(filtered) : filtered
         }, (date) => new Date(Math.max(start.getTime(), Math.min(end.getTime(), new Date(date).getTime()))))
 

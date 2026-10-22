@@ -1,4 +1,4 @@
-export function filterByDate(data, start, end, includeNeighbors = true) {
+export function filterByDate(data, start, end, includeNeighbors = false) {
     const s = new Date(start).getTime();
     const e = new Date(end).getTime();
     let lo = -1, hi = -1;

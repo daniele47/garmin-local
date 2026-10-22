@@ -14,8 +14,8 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## IDEAS
 
+- [ ] add a 'daily'/'weekly'/'delta' indicator to `processData` such that it handles it based on the data type (otherwise max/min/avg are broken for daily/weekly data)
 - [ ] make `backup-parse` use a json file to track what 
-- [ ] find a way to make current month persist when changing graph
 - [ ] when parsing files create a `activity.json.gz` with ALL ACTIVITIES ever, with the most basic info (distance, time, type,...) ONLY
 
 - Use a very simple html static server as GUI visualizer
