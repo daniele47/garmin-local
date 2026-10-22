@@ -46,7 +46,7 @@ export function generateCustomAreaOpts(clampDateFn, timeRange = 1000 * 60 * 60 *
     }
 }
 
-export async function monthlyGraph(chart, optsFn, date = new Date()) {
+export async function monthlyGraph(chart, optsFn, date = null) {
     // show loading animation
     showLoading(chart)
 
@@ -67,6 +67,8 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
             });
             chart._monthly_cache.init = true
         }
+        date ??= chart._monthly_cache.date ?? new Date();
+        chart._monthly_cache.date = date;
 
         // load monthly data
         const start = new Date(date.getFullYear(), date.getMonth(), 1, 0, 0, 0)
