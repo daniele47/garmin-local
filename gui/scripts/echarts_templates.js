@@ -144,6 +144,8 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
                         show: true, title: `Pick Month`, icon: 'path://M2,4 L28,4 L28,28 L2,28 Z M2,10 L28,10 M8,2 L8,6 M22,2 L22,6',
                         onclick: () => {
                             const currentStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+                            const now = new Date()
+                            const nowStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
                             // build overlay
                             const overlay = document.createElement('div');
@@ -157,7 +159,7 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
                             input.type = 'text';
                             input.className = 'gprompt-input';
                             input.value = currentStr;
-                            input.placeholder = 'YYYY-MM (empty = now)';
+                            input.placeholder = `${nowStr}`;
                             const row = document.createElement('div');
                             row.className = 'gprompt-row';
                             const ok = document.createElement('button');
@@ -191,7 +193,7 @@ export async function monthlyGraph(chart, optsFn, date = new Date()) {
                                 if (s === null) return;
                                 let newDate;
                                 if (s == "") {
-                                    newDate = new Date();
+                                    newDate = now;
                                 } else {
                                     const parts = s.split('-').map(Number);
                                     const [y, m] = parts;
