@@ -14,7 +14,6 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## IDEAS
 
-- [ ] add a parameter to `processData` that says how many ms of difference to consider if first and last are within month, or if to add neightbors instead
 - [ ] make `backup-parse` use a json file to track what 
 - [ ] when parsing files create a `activity.json.gz` with ALL ACTIVITIES ever, with the most basic info (distance, time, type,...) ONLY
 

@@ -1,4 +1,4 @@
-export function filterByDate(data, start, end, includeNeighbors = false) {
+export function filterByDate(data, start, end, { includeNeighbors = false, spanLeft = 0, spanRight = 0 }) {
     const s = new Date(start).getTime();
     const e = new Date(end).getTime();
     let lo = -1, hi = -1;
@@ -10,7 +10,7 @@ export function filterByDate(data, start, end, includeNeighbors = false) {
             throw new Error(`Data not strictly ordered at index ${i}: ${data[i - 1][0]} >= ${data[i][0]}`);
         }
         prev = t;
-        if (t >= s && t <= e) {
+        if (s <= t + spanRight && e >= t - spanLeft) {
             if (lo === -1) lo = i;
             hi = i;
         }

@@ -24,6 +24,7 @@ const MAIN_GRAPH = createGraph(document.getElementById("main"))
 
 // utility methods
 function renderGraphs(cat, sub) {
+    const WEEK_MS = 1000 * 60 * 60 * 24 * 7
     if (cat === "health") {
         if (sub === "heart-rate") {
             monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
@@ -127,7 +128,7 @@ function renderGraphs(cat, sub) {
                 const data2 = processData(tmp2, true)
                 const data3 = processData(tmp3, true)
                 const data4 = processData(tmpDaily)
-                const data5 = processData(reduceByWeek(tmpDaily, (a, b) => a + b))
+                const data5 = processData(reduceByWeek(tmpDaily, (a, b) => a + b), false, { spanRight: WEEK_MS - 1 })
                 return {
                     color: [COLORS.blue, COLORS.yellow, COLORS.orange, COLORS.dark_blue],
                     series: [
@@ -139,7 +140,7 @@ function renderGraphs(cat, sub) {
                             markLine: { data: [{ type: 'max' }, { type: 'average' }] }
                         },
                         {
-                            ...generateCustomAreaOpts(clampDate, 1000 * 60 * 60 * 24 * 7), name: 'Weekly intensity minutes', data: data5, itemStyle: { opacity: 0.2 },
+                            ...generateCustomAreaOpts(clampDate, WEEK_MS), name: 'Weekly intensity minutes', data: data5, itemStyle: { opacity: 0.2 },
                             markLine: { data: [{ type: 'max' }, { type: 'average' }] }
                         },
                     ],
