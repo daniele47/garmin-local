@@ -83,21 +83,10 @@ function renderGraphs(cat, sub) {
             monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 const data1 = (monthlyData?.hrv ?? []);
                 const data2 = processData(data1.flatMap(i => Object.entries(i.values)));
-                const data3 = data1.map(item => {
-                    const entries = Object.entries(item.values ?? {});
-                    if (!entries.length) return null;
-                    const timestamps = entries.map(([ts]) => new Date(ts).getTime());
-                    const values = entries.map(([, value]) => Number(value));
-                    return [
-                        (Math.min(...timestamps) + Math.max(...timestamps)) / 2,
-                        values.reduce((sum, v) => sum + v, 0) / values.length
-                    ];
-                }).filter(Boolean);
                 return {
                     color: [COLORS.blue, COLORS.orange],
                     series: [
                         { type: 'line', showSymbol: false, data: data2, name: 'Heart rate variancy', markLine: { data: [{ type: 'max' }, { type: 'min' }] } },
-                        { type: 'line', showSymbol: false, data: data3, name: 'Heart rate variancy averages' }
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} ms`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} ms" } },
