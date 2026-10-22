@@ -48,7 +48,7 @@ function renderGraphs(cat, sub) {
                 return {
                     color: [COLORS.orange, COLORS.blue],
                     series: [
-                        { id: "stress", type: 'line', showSymbol: false, data: processData(data1), name: 'Stress rate', large: true },
+                        { id: "stress", type: 'line', showSymbol: false, data: processData(data1), name: 'Stress rate', sampling: 'lttb' },
                         { type: 'line', showSymbol: false, data: processData(data2), name: 'Body battery' },
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} %`, },
@@ -61,7 +61,10 @@ function renderGraphs(cat, sub) {
                 return {
                     color: [COLORS.blue],
                     series: [
-                        { id: "respiration", type: 'line', showSymbol: false, data: processData(data1), name: 'Respiration rate', markLine: { data: [{ type: 'max' }, { type: 'min' }] }, large: true }
+                        {
+                            id: "respiration", type: 'line', showSymbol: false, data: processData(data1), name: 'Respiration rate',
+                            markLine: { data: [{ type: 'max' }, { type: 'min' }] }, sampling: 'lttb',
+                        }
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} br/min`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} br/min" } },
@@ -79,6 +82,7 @@ function renderGraphs(cat, sub) {
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} %" }, scale: true },
                 }
             })
+        }
     } else if (cat === "movement") {
         if (sub === "steps") {
             monthlyGraph(MAIN_GRAPH, (monthlyData, processData, clampDate) => {
