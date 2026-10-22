@@ -13,8 +13,8 @@ export function showLoading(chart) {
 
 export function generateCustomAreaOpts(clampDateFn, timeRange = 1000 * 60 * 60 * 24) {
     return {
-        type: 'custom', clip: true, label: { show: true, position: "top", color: "#ccc" }, tooltip: { trigger: 'none', },
-        renderItem: (_, api) => {
+        type: 'custom', clip: false, label: { show: true, position: "top", color: "#ccc" }, tooltip: { trigger: 'none', },
+        renderItem: (params, api) => {
             const startDate = new Date(api.value(0))
             const endDate = new Date(startDate.getTime() + timeRange)
             const clampedStart = clampDateFn(startDate)
@@ -23,12 +23,21 @@ export function generateCustomAreaOpts(clampDateFn, timeRange = 1000 * 60 * 60 *
             const start = api.coord([clampedStart, value]);
             const end = api.coord([clampedEnd, value]);
             const zero = api.coord([clampedStart, 0]);
+
+            // manually handle clipping (so it clips only horizontally, not the labels as well!)
+            const { x, width } = params.coordSys;
+            const left = Math.max(start[0], x);
+            const right = Math.min(end[0], x + width);
+            if (right <= left) {
+                return null;
+            }
+
             return {
                 type: 'rect',
                 shape: {
-                    x: start[0],
+                    x: left,
                     y: start[1],
-                    width: end[0] - start[0],
+                    width: right - left,
                     height: zero[1] - start[1]
                 },
                 style: api.style()
