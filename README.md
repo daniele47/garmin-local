@@ -14,20 +14,9 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## IDEAS
 
-- [ ] add a 'daily'/'weekly'/'delta' indicator to `processData` such that it handles it based on the data type (otherwise max/min/avg are broken for daily/weekly data)
+- [ ] add a parameter to `processData` that says how many ms of difference to consider if first and last are within month, or if to add neightbors instead
 - [ ] make `backup-parse` use a json file to track what 
 - [ ] when parsing files create a `activity.json.gz` with ALL ACTIVITIES ever, with the most basic info (distance, time, type,...) ONLY
-
-- Use a very simple html static server as GUI visualizer
-    - use `Map Libre JS` to render activity maps (or `leaflet` i still have to decide!)
-    - use `Echarts` to render graphs
-    - NOTE: download all libs locally, such as to limit net requests as much as possible
-
-graphs spacing:
-    - 1 minute: `heart_rate`, `respiration_rate`, `oxygen_saturation`, `stress_level`, `body_battery`
-    - 2 minutes: `altitude`
-    - whenever: `current_day_resting_heart_rate`, `total_resting_heart_rate`
-    - whenever + cumulative: `floors_up`, `floors_down`, `steps`, `calories`, `moderate_activity_minutes`, `vigorous_activity_minutes`
 
 special handling:
     - [HARD] `timeline` with everything at once! (yes, i am this insane!)
