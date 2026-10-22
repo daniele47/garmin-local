@@ -1,4 +1,3 @@
-import gzip
 import logging
 import shutil
 import sys
@@ -10,7 +9,7 @@ from pathlib import Path
 from ..api.fit.wellness import WellnessPayload, merge_wellness_payloads
 from ..cli.prompt import Prompt
 from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
-from .utils import DIRS, JSON_INDENT, PARSED_DIR, PARSED_MONTH_FILE_NAME, PARSED_MONTHLY_DIR, read_maybe_compressed_text
+from .utils import *
 
 _LOG = logging.getLogger(__name__)
 
@@ -38,6 +37,7 @@ def _find_files(base_dir: Path) -> list[Path]:
 def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool):
     parsed_dir = src_dir / Path(PARSED_DIR)
     parsed_monthly_dir = src_dir / Path(PARSED_MONTHLY_DIR)
+    parsed_month_metadata_file = parsed_monthly_dir / PARSED_MONTH_METADATA_FILE
 
     # find files to parse
     files = [i for i in _find_files(src_dir)]
@@ -52,16 +52,14 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool)
     if (clear_parsed or clear_parsed_monthly) and parsed_monthly_dir.exists():
         _LOG.info("Cleaning up parsed directory: %s", parsed_monthly_dir)
         shutil.rmtree(parsed_monthly_dir)
-    for directory in DIRS:
-        subdir = parsed_dir / directory
-        if not subdir.exists():
-            _LOG.info("Creating missing parser directory: %s", subdir)
-            subdir.mkdir(parents=True, exist_ok=True)
+    for directory in [*[parsed_dir / d for d in DIRS], parsed_monthly_dir]:
+        if not directory.exists():
+            _LOG.info("Creating missing parser directory: %s", directory)
+            directory.mkdir(parents=True, exist_ok=True)
 
     # parse file by file, if parsed file is missing
-    cumulated_wellnesses = []
-    files_to_parse = ((src_dir / f, src_dir / PARSED_DIR / Path(str(f) + ".json.gz")) for f in _find_files(src_dir))
-    files_to_parse = [(i, f) for (i, f) in files_to_parse if clear_parsed_monthly or not f.exists()]
+    files_to_parse = ((src_dir / f, parsed_dir / Path(str(f) + ".json.gz")) for f in _find_files(src_dir))
+    files_to_parse = [(i, f) for (i, f) in files_to_parse if not f.exists()]
     nfiles_to_parse = len(files_to_parse)
     if len(files_to_parse) == 0:
         _LOG.info("All files are already parsed!")
@@ -72,19 +70,36 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool)
                 parsed = parse_garmin_fit_into_payload_wellness(source_file, validate=True)
             else:
                 parsed = WellnessPayload.model_validate_json(read_maybe_compressed_text(parsed_file))
-            cumulated_wellnesses.append((source_file, parsed))
             _LOG.debug("(%d/%d) Parsed file: %s", i, nfiles_to_parse, source_file)
-            if len(cumulated_wellnesses) >= 250:
-                _parse_monthly_wellness(cumulated_wellnesses, parsed_monthly_dir)
             for activity in parsed.activity:
                 activity.derive_missing()
             if not parsed_file.is_file():
                 data = parsed.model_dump_json(indent=JSON_INDENT) + "\n"
-                parsed_file.write_bytes(gzip.compress(data.encode("utf-8"), mtime=0, compresslevel=9))
-        _parse_monthly_wellness(cumulated_wellnesses, parsed_monthly_dir)
+                write_compressed(parsed_file, data)
+
+    # parse files to cumulate into monthly wellness
+    CHUNK_SIZE = 250
+    already_parsed = []
+    if parsed_month_metadata_file.is_file():
+        try:
+            already_parsed = loads(read_maybe_compressed_text(parsed_month_metadata_file))["collected_files"]
+            _LOG.info("Loading already parsed file names from '%s'...", parsed_month_metadata_file)
+        except Exception as e:
+            _LOG.warn("Ignored invalid metadata file (%s) for error: '%s'", parsed_month_metadata_file, e)
+    files_to_parse = sorted(set(_find_files(parsed_dir)) - {Path(f) for f in already_parsed})
+    nfiles_to_parse = len(files_to_parse)
+    if nfiles_to_parse > 0:
+        _LOG.info("%d files to collect into monthly data...", nfiles_to_parse)
+        for i in range(0, nfiles_to_parse, CHUNK_SIZE):
+            _parse_monthly_wellness(files_to_parse[i : i + CHUNK_SIZE], parsed_dir, parsed_monthly_dir)
+    else:
+        _LOG.info("All files are already collected!")
+    all_files = sorted({str(s) for s in already_parsed} | {str(s) for s in files_to_parse})
+    json_metadata = {"collected_files": [str(f) for f in all_files]}
+    parsed_month_metadata_file.write_text(dumps(json_metadata))
 
 
-def _parse_monthly_wellness(wellnesses: list, parsed_monthly_dir: Path):
+def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_dir: Path):
     monthly_wellnesses = {}
 
     # create parsed monthly dir if missing
@@ -95,7 +110,8 @@ def _parse_monthly_wellness(wellnesses: list, parsed_monthly_dir: Path):
     # put all wellnesses in their month
     wellength = len(wellnesses)
     _LOG.info("Collecting %d files into monthly data...", wellength)
-    for i, (fname, wellness) in enumerate(wellnesses, start=1):
+    for i, wellness_file in enumerate(wellnesses, start=1):
+        wellness = WellnessPayload.model_validate_json(read_maybe_compressed_text(parsed_dir / wellness_file))
         if (tr := wellness.time_range()) is None:
             continue
         start = tr.start - timedelta(days=8)
@@ -120,7 +136,7 @@ def _parse_monthly_wellness(wellnesses: list, parsed_monthly_dir: Path):
         # write to monthly file
         _LOG.info("Month %s parsed and written to file: %s", month, monthly_path)
         json = WellnessPayload.model_validate(month_well).model_dump_json(indent=JSON_INDENT)
-        monthly_path.write_bytes(gzip.compress(json.encode("utf-8"), mtime=0, compresslevel=9))
+        write_compressed(monthly_path, json)
 
     wellnesses.clear()
 

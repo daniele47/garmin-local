@@ -14,9 +14,6 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## IDEAS
 
-- [ ] make `backup-parse` use a json file to track what 
-- [ ] when parsing files create a `activity.json.gz` with ALL ACTIVITIES ever, with the most basic info (distance, time, type,...) ONLY
-
 special handling:
     - [HARD] `timeline` with everything at once! (yes, i am this insane!)
         - activities and sleep should just be colored bars at the bottom or smt

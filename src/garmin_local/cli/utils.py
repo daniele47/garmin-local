@@ -8,6 +8,7 @@ DIRS = ["Activity", "Sleep", "HRVStatus", "Monitor"]
 PARSED_DIR = ".parsed_files"
 PARSED_MONTHLY_DIR = ".parsed_monthly"
 PARSED_MONTH_FILE_NAME = "%Y_%m"
+PARSED_MONTH_METADATA_FILE = "metadata.json"
 GUI_DIR = "gui"
 
 _LOG = logging.getLogger(__name__)
@@ -32,3 +33,9 @@ def read_maybe_compressed_bytes(path: Path) -> bytes:
 
 def read_maybe_compressed_text(path: Path) -> str:
     return read_maybe_compressed_bytes(path).decode("utf-8")
+
+
+def write_compressed(path: Path, content: str | bytes):
+    if isinstance(content, str):
+        content = content.encode("utf-8")
+    path.write_bytes(gzip.compress(content, mtime=0, compresslevel=9))
