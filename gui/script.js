@@ -142,19 +142,27 @@ function renderGraphs(cat, sub) {
             monthlyGraph(MAIN_GRAPH, (monthlyData, processData, clampDate) => {
                 const tmp2 = Object.entries(monthlyData?.monitoring?.moderate_activity_minutes ?? {});
                 const tmp3 = Object.entries(monthlyData?.monitoring?.vigorous_activity_minutes ?? {}).map(([date, value]) => [date, value * 2]);
-                const data1 = processData(mergeEntries(tmp2, tmp3), true)
+                const tmpMerged = mergeEntries(tmp2, tmp3)
+                const tmpDaily = reduceByDay(tmpMerged, (a, b) => a + b)
+                const data1 = processData(tmpMerged, true)
                 const data2 = processData(tmp2, true)
                 const data3 = processData(tmp3, true)
-                const data4 = reduceByDay(data1, Math.max)
-                const data5 = reduceByWeek(data4, (a, b) => a + b)
+                const data4 = processData(tmpDaily)
+                const data5 = processData(reduceByWeek(tmpDaily, (a, b) => a + b))
                 return {
                     color: [COLORS.blue, COLORS.yellow, COLORS.orange, COLORS.dark_blue],
                     series: [
                         { type: 'line', showSymbol: false, data: data1, name: 'Intensity minutes' },
                         { type: 'line', showSymbol: false, data: data2, name: 'Moderate intensity minutes' },
                         { type: 'line', showSymbol: false, data: data3, name: 'Vigorous intensity minutes' },
-                        { ...generateCustomAreaOpts(clampDate), data: data4, name: 'Daily intensity minutes', markLine: { data: [{ type: 'max' }, { type: 'average' }] } },
-                        { ...generateCustomAreaOpts(clampDate, 1000 * 60 * 60 * 24 * 7), name: 'Weekly intensity minutes', data: data5, itemStyle: { opacity: 0.2 } },
+                        {
+                            ...generateCustomAreaOpts(clampDate), data: data4, name: 'Daily intensity minutes',
+                            markLine: { data: [{ type: 'max' }, { type: 'average' }] }
+                        },
+                        {
+                            ...generateCustomAreaOpts(clampDate, 1000 * 60 * 60 * 24 * 7), name: 'Weekly intensity minutes', data: data5, itemStyle: { opacity: 0.2 },
+                            markLine: { data: [{ type: 'max' }] }
+                        },
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} min`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} min" } },
