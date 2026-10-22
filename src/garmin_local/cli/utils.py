@@ -26,7 +26,6 @@ def setup_logging(verbosity: int) -> None:
 def read_maybe_compressed_bytes(path: Path) -> bytes:
     content = path.read_bytes()
     if content[:2] == b"\x1f\x8b":
-        _LOG.debug("Decompressing gzip compressed file: %s", path)
         return gzip.decompress(content)
     return content
 

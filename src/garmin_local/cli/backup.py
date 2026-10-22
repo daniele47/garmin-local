@@ -94,13 +94,13 @@ def _parse_monthly_wellness(wellnesses: list, parsed_monthly_dir: Path):
 
     # put all wellnesses in their month
     wellength = len(wellnesses)
+    _LOG.info("Collecting %d files into monthly data...", wellength)
     for i, (fname, wellness) in enumerate(wellnesses, start=1):
         if (tr := wellness.time_range()) is None:
             continue
         start = tr.start - timedelta(days=8)
         end = tr.end + timedelta(days=8)
         months = {start.strftime(PARSED_MONTH_FILE_NAME), end.strftime(PARSED_MONTH_FILE_NAME)}
-        _LOG.debug("(%d/%d) Adding to months %s, file: %s", i, wellength, ", ".join(sorted(months)), fname)
         for month in months:
             monthly_list = monthly_wellnesses.setdefault(month, {})
             merge_wellness_payloads(monthly_list, wellness.model_dump())
