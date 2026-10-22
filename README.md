@@ -14,9 +14,9 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## IDEAS
 
-- find a proper way to properly cumulate weekly data! currently it only counts weekly FOR A SPECIFIC MONTH. it breaks at month boundaries
-
-- when parsing files create a `activity.json.gz` with ALL ACTIVITIES ever, with the most basic info (distance, time, type,...) ONLY
+- [ ] make `backup-parse` use a json file to track what 
+- [ ] find a way to make current month persist when changing graph
+- [ ] when parsing files create a `activity.json.gz` with ALL ACTIVITIES ever, with the most basic info (distance, time, type,...) ONLY
 
 - Use a very simple html static server as GUI visualizer
     - use `Map Libre JS` to render activity maps (or `leaflet` i still have to decide!)
