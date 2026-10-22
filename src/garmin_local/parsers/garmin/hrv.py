@@ -15,7 +15,7 @@ def parse_garmin_fit_into_payload_hrv(fit_input: FitInput, validate: bool = Fals
     if mesgs:
         assert len(mesgs) == 1
         msg = mesgs[0]
-        result["status"] = msg["status"]
+        result["stats"] = msg
 
     # hrv values
     mesgs = fit_input.get("hrv_value_mesgs")

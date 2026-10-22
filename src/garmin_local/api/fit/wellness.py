@@ -32,7 +32,7 @@ class WellnessPayload(BaseModel):
             items = list(group)
             if not isinstance(items[0], HrvPayload):
                 return items[-1]
-            statuses = {item.status for item in items if item.status is not None and item.status != "none"}
+            statuses = {item.stats.status for item in items if item.stats.status is not None and item.stats.status != "none"}
             if len(statuses) > 1:
                 raise ValueError(f"conflicting hrv statuses: {statuses}")
             status = next(iter(statuses), "none")
