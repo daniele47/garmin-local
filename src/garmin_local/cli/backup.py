@@ -112,8 +112,8 @@ def _parse_all_activities(wellnesses: list, parsed_dir: Path, parsed_monthly_dir
     # parse all activities file
     all_activities = []
     if activities_file.is_file():
-        all_activities = WellnessPayload.model_validate_json(read_maybe_compressed_text(activities_file)).model_dump()["activities"]
-        _LOG.info("Current '%s' all activities file was parsed (%d activities found)!", activities_file, len(all_activities.activity))
+        all_activities = WellnessPayload.model_validate_json(read_maybe_compressed_text(activities_file)).activity
+        _LOG.info("Current '%s' all activities file was parsed (%d activities found)!", activities_file, len(all_activities))
 
     # parse all wellness files
     for wellness_file in wellnesses:
@@ -122,8 +122,9 @@ def _parse_all_activities(wellnesses: list, parsed_dir: Path, parsed_monthly_dir
             all_activities.append(ActivityPayload(sessions=activity.sessions))
 
     # update all activities file
-    _LOG.info("Updated '%s' all activities file (%d activities total)!", activities_file, len(all_activities))
-    write_compressed(activities_file, WellnessPayload(activity=all_activities).model_dump_json(indent=JSON_INDENT))
+    model_activities = WellnessPayload(activity=all_activities)
+    _LOG.info("Updated '%s' all activities file (%d activities total)!", activities_file, len(model_activities.activity))
+    write_compressed(activities_file, model_activities.model_dump_json(indent=JSON_INDENT))
 
 
 def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_dir: Path):
