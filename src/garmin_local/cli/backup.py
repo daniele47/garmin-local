@@ -78,7 +78,7 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool)
                 write_compressed(parsed_file, data)
 
     # parse files to cumulate into monthly wellness
-    CHUNK_SIZE = 250
+    CHUNK_SIZE = 1000
     already_parsed = []
     if parsed_month_metadata_file.is_file():
         try:
@@ -96,7 +96,7 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool)
         _LOG.info("All files are already collected!")
     all_files = sorted({str(s) for s in already_parsed} | {str(s) for s in files_to_parse})
     json_metadata = {"collected_files": [str(f) for f in all_files]}
-    parsed_month_metadata_file.write_text(dumps(json_metadata))
+    write_compressed(parsed_month_metadata_file, dumps(json_metadata))
 
 
 def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_dir: Path):

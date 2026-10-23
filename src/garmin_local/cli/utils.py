@@ -8,7 +8,7 @@ DIRS = ["Activity", "Sleep", "HRVStatus", "Monitor"]
 PARSED_DIR = ".parsed_files"
 PARSED_MONTHLY_DIR = ".parsed_monthly"
 PARSED_MONTH_FILE_NAME = "%Y_%m"
-PARSED_MONTH_METADATA_FILE = "metadata.json"
+PARSED_MONTH_METADATA_FILE = "metadata.json.gz"
 GUI_DIR = "gui"
 
 _LOG = logging.getLogger(__name__)
