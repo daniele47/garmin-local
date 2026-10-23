@@ -47,14 +47,14 @@ def main():
     backup_update_parser.add_argument("-d", "--delete-src", help="delete source directory", action="store_true")
     backup_update_parser.add_argument("-p", "--parse", help="parse files in destination directory", action="store_true")
     backup_update_parser.add_argument("-c", "--clear", help="clear parsed files", action="store_true")
-    backup_update_parser.add_argument("-C", "--clear-months", help="clear monthly parsed files", action="store_true")
+    backup_update_parser.add_argument("-C", "--clear-aggregated", help="clear aggregated data", action="store_true")
     backup_update_parser.set_defaults(func=backup_update, command="backup_update")
 
     # command 'backup-parse'
     backup_parse_parser = subparsers.add_parser("backup-parse", help="parse wellness files inside a directory", aliases=["bp"])
     backup_parse_parser.add_argument("dir", help="path to the backup directory")
     backup_parse_parser.add_argument("-c", "--clear", help="clear parsed files", action="store_true")
-    backup_parse_parser.add_argument("-C", "--clear-months", help="clear monthly parsed files", action="store_true")
+    backup_parse_parser.add_argument("-C", "--clear-aggregated", help="clear aggregated data", action="store_true")
     backup_parse_parser.set_defaults(func=backup_parse, command="backup_parse")
 
     # parse args
@@ -85,13 +85,13 @@ def main():
                     backup_update_parser.error(f"Not a directory: {f}")
             if Path(args.src).resolve() == Path(args.dst).resolve():
                 backup_update_parser.error("Source and Destination directories cannot be the same")
-            if args.clear and args.clear_months:
-                backup_update_parser.error("--clear and --clear-months are conflicting flags!")
+            if args.clear and args.clear_aggregated:
+                backup_update_parser.error("--clear and --clear-aggregated are conflicting flags!")
         case "backup_parse":
             if not Path(args.dir).is_dir():
                 backup_parse_parser.error(f"Not a dir: {args.dir}")
-            if args.clear and args.clear_months:
-                backup_parse_parser.error("--clear and --clear-months are conflicting flags!")
+            if args.clear and args.clear_aggregated:
+                backup_parse_parser.error("--clear and --clear-aggregated are conflicting flags!")
 
     # initialize prompt
     Prompt._PROMPT = Prompt(args.assume_yes, args.assume_no)

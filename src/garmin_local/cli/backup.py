@@ -19,11 +19,11 @@ _LOG = logging.getLogger(__name__)
 def backup_update(args):
     _backup_update(Path(args.src), Path(args.dst), args.delete_src)
     if args.parse or Prompt._PROMPT.question(f"Do you want to parse '{args.dst}' files"):
-        _backup_parse(Path(args.dst), args.clear, args.clear_months)
+        _backup_parse(Path(args.dst), args.clear, args.clear_aggregated)
 
 
 def backup_parse(args):
-    _backup_parse(Path(args.dir), args.clear, args.clear_months)
+    _backup_parse(Path(args.dir), args.clear, args.clear_aggregated)
 
 
 def _find_files(base_dir: Path) -> list[Path]:
@@ -38,7 +38,7 @@ def _find_files(base_dir: Path) -> list[Path]:
 
 def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool):
     parsed_dir = src_dir / Path(PARSED_DIR)
-    parsed_monthly_dir = src_dir / Path(PARSED_MONTHLY_DIR)
+    parsed_monthly_dir = src_dir / Path(PARSED_AGGREGATED)
     parsed_month_metadata_file = parsed_monthly_dir / PARSED_MONTH_METADATA_FILE
 
     # find files to parse
