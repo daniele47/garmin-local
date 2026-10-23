@@ -19,7 +19,7 @@ class HrvStats(BaseModel):
 
 class HrvPayload(BaseModel):
     values: SortedDict[datetime, HrvValue] = SortedDict()
-    stats: HrvStats
+    stats: HrvStats = HrvStats()
 
     def time_range(self) -> TimeRange | None:
         if len(self.values) == 0:
