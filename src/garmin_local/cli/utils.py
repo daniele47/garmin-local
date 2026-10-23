@@ -9,6 +9,7 @@ PARSED_DIR = ".parsed_files"
 PARSED_MONTHLY_DIR = ".parsed_monthly"
 PARSED_MONTH_FILE_NAME = "%Y_%m"
 PARSED_MONTH_METADATA_FILE = "metadata.json.gz"
+PARSED_ACTIVITY_FILE = "all_activities.json.gz"
 GUI_DIR = "gui"
 
 _LOG = logging.getLogger(__name__)

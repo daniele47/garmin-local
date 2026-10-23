@@ -6,6 +6,8 @@ from filecmp import cmp
 from json import dumps, loads
 from pathlib import Path
 
+from garmin_local.api.fit.activity import ActivityPayload
+
 from ..api.fit.wellness import WellnessPayload, merge_wellness_payloads
 from ..cli.prompt import Prompt
 from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
@@ -89,14 +91,39 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool)
     files_to_parse = sorted(set(_find_files(parsed_dir)) - {Path(f) for f in already_parsed})
     nfiles_to_parse = len(files_to_parse)
     if nfiles_to_parse > 0:
-        _LOG.info("%d files to collect into monthly data...", nfiles_to_parse)
+        _LOG.info("Collecting %d files into aggregated data...", nfiles_to_parse)
         for i in range(0, nfiles_to_parse, CHUNK_SIZE):
-            _parse_monthly_wellness(files_to_parse[i : i + CHUNK_SIZE], parsed_dir, parsed_monthly_dir)
+            to_parse = files_to_parse[i : i + CHUNK_SIZE]
+            _parse_all_activities(to_parse, parsed_dir, parsed_monthly_dir)
+            _parse_monthly_wellness(to_parse, parsed_dir, parsed_monthly_dir)
     else:
         _LOG.info("All files are already collected!")
     all_files = sorted({str(s) for s in already_parsed} | {str(s) for s in files_to_parse})
     json_metadata = {"collected_files": [str(f) for f in all_files]}
-    write_compressed(parsed_month_metadata_file, dumps(json_metadata))
+    write_compressed(parsed_month_metadata_file, dumps(json_metadata, indent=JSON_INDENT))
+
+
+def _parse_all_activities(wellnesses: list, parsed_dir: Path, parsed_monthly_dir: Path):
+    activities_file = parsed_monthly_dir / PARSED_ACTIVITY_FILE
+
+    wellength = len(wellnesses)
+    _LOG.info("Collecting %d files into all activities data...", wellength)
+
+    # parse all activities file
+    all_activities = []
+    if activities_file.is_file():
+        all_activities = WellnessPayload.model_validate_json(read_maybe_compressed_text(activities_file)).model_dump()["activities"]
+        _LOG.info("Current '%s' all activities file was parsed (%d activities found)!", activities_file, len(all_activities.activity))
+
+    # parse all wellness files
+    for wellness_file in wellnesses:
+        wellness = WellnessPayload.model_validate_json(read_maybe_compressed_text(parsed_dir / wellness_file))
+        for activity in wellness.activity:
+            all_activities.append(ActivityPayload(sessions=activity.sessions))
+
+    # update all activities file
+    _LOG.info("Updated '%s' all activities file (%d activities total)!", activities_file, len(all_activities))
+    write_compressed(activities_file, WellnessPayload(activity=all_activities).model_dump_json(indent=JSON_INDENT))
 
 
 def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_dir: Path):
@@ -110,7 +137,7 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
     # put all wellnesses in their month
     wellength = len(wellnesses)
     _LOG.info("Collecting %d files into monthly data...", wellength)
-    for i, wellness_file in enumerate(wellnesses, start=1):
+    for wellness_file in wellnesses:
         wellness = WellnessPayload.model_validate_json(read_maybe_compressed_text(parsed_dir / wellness_file))
         if (tr := wellness.time_range()) is None:
             continue

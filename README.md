@@ -15,7 +15,6 @@ This project aims to replace garmin connect for data visualization, using garmin
 ## IDEAS
 
 - [ ] renamed everything `monthly` related into `aggregated`/`stats`/... instead (i will have monthly data, BUT also all other useful view on my data!)
-- [ ] add `all_activities.json.gz` file with stats from ALL activities ever!
 
 special handling:
     - [HARD] `timeline` with everything at once! (yes, i am this insane!)
