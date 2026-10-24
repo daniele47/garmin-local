@@ -17,7 +17,7 @@ PARSED_MONTH_METADATA_FILE = "metadata.json.gz"
 PARSED_ACTIVITY_FILE = "all_activities.json.gz"
 GUI_DIR = "gui"
 DATA_DIR = "data"
-CITY_DB_FILE = "rg_cities1000.csv"
+CITY_DB_FILE = "rg_cities1000.csv.gz"
 CITY_DB_PATH = TOP_DIR / DATA_DIR / CITY_DB_FILE
 
 _LOG = logging.getLogger(__name__)
@@ -36,7 +36,7 @@ def setup_logging(verbosity: int) -> None:
 @cache
 def _geo() -> rg.RGeocoder:
     _LOG.info("Setting up reverse geocoder database...")
-    return rg.RGeocoder(mode=2, verbose=True, stream=io.StringIO(CITY_DB_PATH.read_text()))
+    return rg.RGeocoder(mode=2, verbose=True, stream=io.StringIO(read_maybe_compressed_text(CITY_DB_PATH)))
 
 
 def query_reverse_geocoder(coordinates):
