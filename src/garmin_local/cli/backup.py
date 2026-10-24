@@ -116,10 +116,27 @@ def _parse_all_activities(wellnesses: list, parsed_dir: Path, parsed_monthly_dir
         _LOG.info("Current '%s' all activities file was parsed (%d activities found)!", activities_file, len(all_activities))
 
     # parse all wellness files
+    coords = []
     for wellness_file in wellnesses:
         wellness = WellnessPayload.model_validate_json(read_maybe_compressed_text(parsed_dir / wellness_file))
         for activity in wellness.activity:
-            all_activities.append(ActivityPayload(sessions=activity.sessions))
+            extra_name = "-".join(session.sport for session in activity.sessions)
+            for point in activity.points.values():
+                if point.latitude is not None and point.longitude is not None:
+                    coords.append((point.latitude, point.longitude))
+                    break
+            all_activities.append(ActivityPayload(sessions=activity.sessions, extras={"name": f"{extra_name}"}))
+    filtered_coords = [i for i in coords if i is not None]
+    _LOG.info("Querying %d coordinates to get closest cities...", len(filtered_coords))
+    cities = query_reverse_geocoder(filtered_coords) if filtered_coords else []
+
+    # set activity names (a mix of city + sport)
+    i = -1
+    for city in cities:
+        i += 1
+        if coords[i] is None:
+            continue
+        all_activities[i].extras.name = f"{city['name']} ({city['cc']}) {all_activities[i].extras.name}"
 
     # update all activities file
     model_activities = WellnessPayload(activity=all_activities)

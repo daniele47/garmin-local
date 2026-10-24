@@ -9,6 +9,10 @@ from ..shared.time_range import TimeRange
 from ..shared.values import *
 
 
+class ActivityExtras(BaseModel):
+    name: str | None = None
+
+
 class TimeInZone(BaseModel):
     upper_bound: HeartRateValue | Watts
     time_in_zone: Seconds
@@ -104,6 +108,7 @@ class ActivityPayload(BaseModel):
     splits_stats: dict[SplitKind, Seconds] = {}
     pauses: list[Pause] = []
     points: SortedDict[datetime, TrackPoint] = SortedDict()
+    extras: ActivityExtras = ActivityExtras()
 
     @field_validator("sessions", "laps", "splits", "pauses", mode="after")
     def _check_time_ranges(cls, v):
