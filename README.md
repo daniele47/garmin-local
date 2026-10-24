@@ -14,6 +14,8 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## IDEAS
 
+- [ ] add svg icon to `all_activities` aggregated file (probably data should be sample, to shrink svg size)
+
 special handling:
     - [HARD] `timeline` with everything at once! (yes, i am this insane!)
         - activities and sleep should just be colored bars at the bottom or smt
