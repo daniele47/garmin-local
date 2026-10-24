@@ -125,7 +125,7 @@ def _parse_all_activities(wellnesses: list, parsed_dir: Path, parsed_monthly_dir
                 if point.latitude is not None and point.longitude is not None:
                     coords.append((point.latitude, point.longitude))
                     break
-            all_activities.append(ActivityPayload(sessions=activity.sessions, extras={"name": f"{extra_name}"}))
+            all_activities.append(ActivityPayload(sessions=activity.sessions, extras={"name": extra_name, "svg_breadcumbs": "TODO"}))
     filtered_coords = [i for i in coords if i is not None]
     _LOG.info("Querying %d coordinates to get closest cities...", len(filtered_coords))
     cities = query_reverse_geocoder(filtered_coords) if filtered_coords else []

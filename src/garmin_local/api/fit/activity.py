@@ -11,6 +11,7 @@ from ..shared.values import *
 
 class ActivityExtras(BaseModel):
     name: str | None = None
+    svg_breadcumbs: str | None = None
 
 
 class TimeInZone(BaseModel):
