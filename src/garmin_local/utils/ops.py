@@ -26,7 +26,3 @@ def call_field_or_method(obj, attr_name):
     if ismethod(attr) or isfunction(attr):
         return attr()
     return attr
-
-
-# coordinates into svg breadcumb
-def coords_into_svg_breadcumb(coords: list, points=100): ...
