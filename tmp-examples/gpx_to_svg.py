@@ -4,6 +4,20 @@ from pathlib import Path
 import gpxpy
 
 
+def sample_equidistant(items: list, count: int) -> list:
+    n = len(items)
+    if count >= n:
+        return list(items)
+    if count <= 0:
+        return []
+    if count == 1:
+        return [items[0]]
+
+    # indexes from 0..n-1 mapped evenly across count slots, ends inclusive
+    indexes = [round(i * (n - 1) / (count - 1)) for i in range(count)]
+    return [items[i] for i in indexes]
+
+
 def coords_into_svg_breadcumb(coords: list, points=100, width=100, height=100):
     if not coords:
         return f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}"></svg>'
@@ -54,7 +68,7 @@ def main():
         for x, y in gps_points
     ]
 
-    Path("/tmp/test.svg").write_text(coords_into_svg_breadcumb(points, width=500))
+    Path("/tmp/test.svg").write_text(coords_into_svg_breadcumb(sample_equidistant(points, 100), width=500))
 
 
 if __name__ == "__main__":
