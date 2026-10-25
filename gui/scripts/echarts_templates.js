@@ -78,7 +78,8 @@ export async function monthlyGraph(chart, optsFn, date = null, onDataZoomFn = nu
             chart.on('restore', () => {
                 chart._monthly_cache.legendSelected = { ...DEFAULT_LEGEND_SELECTED };
                 chart._monthly_cache.loadCache()
-                chart._monthly_cache.onDataZoom()
+                const dz = chart.getOption().dataZoom[0];
+                chart._monthly_cache.onDataZoom({ batch: [{ start: dz.start, end: dz.end }] });
             });
             chart.on('dataZoom', (evt) => chart._monthly_cache.onDataZoom(evt));
             chart._monthly_cache.onDataZoom = onDataZoomFn ?? (() => { })
