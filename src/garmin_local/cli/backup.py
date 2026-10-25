@@ -140,9 +140,15 @@ def _parse_all_activities(wellnesses: list, parsed_dir: Path, parsed_monthly_dir
 
     # parse all wellness files
     coords = []
+    dups = 0
+    new = 0
     for wellness_file in wellnesses:
         wellness = WellnessPayload.model_validate_json(read_maybe_compressed_text(parsed_dir / wellness_file))
         for activity in wellness.activity:
+            if activity.time_range().start in (i.time_range().start for i in all_activities):
+                dups += 1
+                continue
+            new += 1
             extra_name = "-".join(session.sport for session in activity.sessions)
             act_coords = []
             first_coord_found = False
@@ -168,7 +174,9 @@ def _parse_all_activities(wellnesses: list, parsed_dir: Path, parsed_monthly_dir
 
     # update all activities file
     model_activities = WellnessPayload(activity=all_activities)
-    _LOG.info("Updated '%s' all activities file (%d activities total)!", activities_file, len(model_activities.activity))
+    _LOG.info(
+        "Updated '%s' all activities file (%d activities total, %d new, %d duplicates)!", activities_file, len(model_activities.activity), new, dups
+    )
     write_compressed(activities_file, model_activities.model_dump_json(indent=JSON_INDENT))
 
 
