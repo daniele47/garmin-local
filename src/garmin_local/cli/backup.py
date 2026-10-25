@@ -7,6 +7,7 @@ from json import dumps, loads
 from pathlib import Path
 
 from garmin_local.api.fit.activity import ActivityPayload
+from garmin_local.utils.compute import coords_into_svg_breadcumb, sample_equidistant
 
 from ..api.fit.wellness import WellnessPayload, merge_wellness_payloads
 from ..cli.prompt import Prompt
@@ -121,11 +122,16 @@ def _parse_all_activities(wellnesses: list, parsed_dir: Path, parsed_monthly_dir
         wellness = WellnessPayload.model_validate_json(read_maybe_compressed_text(parsed_dir / wellness_file))
         for activity in wellness.activity:
             extra_name = "-".join(session.sport for session in activity.sessions)
+            act_coords = []
+            first_coord_found = False
             for point in activity.points.values():
                 if point.latitude is not None and point.longitude is not None:
-                    coords.append((point.latitude, point.longitude))
-                    break
-            all_activities.append(ActivityPayload(sessions=activity.sessions, extras={"name": extra_name, "svg_breadcumbs": "TODO"}))
+                    act_coords.append([point.longitude, point.latitude])
+                    if not first_coord_found:
+                        coords.append((point.latitude, point.longitude))
+                        first_coord_found = True
+            svg_breadcumb = coords_into_svg_breadcumb(act_coords)
+            all_activities.append(ActivityPayload(sessions=activity.sessions, extras={"name": extra_name, "svg_breadcumbs": svg_breadcumb}))
     filtered_coords = [i for i in coords if i is not None]
     _LOG.info("Querying %d coordinates to get closest cities...", len(filtered_coords))
     cities = query_reverse_geocoder(filtered_coords) if filtered_coords else []
