@@ -34,14 +34,31 @@ def coords_into_svg_breadcumb(coords: list, points=100, width=100, height=100):
     if not coords:
         return f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}"></svg>'
 
-    # coords are normalized into 0..100 on both axes (from main()), but that already
-    # used a single shared `span`, so proportions are preserved. Remap that 100x100
-    # square into a width x height box using ONE scale factor = min(width, height)/100,
-    # centered, so 1px horizontal == 1px vertical in real-world terms.
+    # normalize raw coords so the longer axis spans exactly 0..100, shorter axis
+    # is proportionally smaller and centered (single shared span = no distortion)
+    min_x = min(x for x, y in coords)
+    max_x = max(x for x, y in coords)
+    min_y = min(y for x, y in coords)
+    max_y = max(y for x, y in coords)
+    span = max(max_x - min_x, max_y - min_y) or 1
+
+    norm = [
+        (
+            (x - min_x) / span * 100 + (100 - (max_x - min_x) / span * 100) / 2,
+            (y - min_y) / span * 100 + (100 - (max_y - min_y) / span * 100) / 2,
+        )
+        for x, y in coords
+    ]
+
+    # y-flip (SVG y grows downward, lat grows upward), then sample
+    flipped = [(x, 100 - y) for x, y in norm]
+    sampled = sample_equidistant(flipped, points)
+
+    # remap 0..100 square into width x height with ONE scale factor, centered
     scale = min(width, height) / 100
     off_x = (width - 100 * scale) / 2
     off_y = (height - 100 * scale) / 2
-    pts = " ".join(f"{x * scale + off_x:.2f},{y * scale + off_y:.2f}" for x, y in sample_equidistant(coords, points))
+    pts = " ".join(f"{x * scale + off_x:.2f},{y * scale + off_y:.2f}" for x, y in sampled)
 
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
