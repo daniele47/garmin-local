@@ -30,9 +30,14 @@ def sample_equidistant(items: list, count: int) -> list:
 
 # coordinates into svg breadcumb
 # NOTE: coords needs to be list[list[Longitude, Latitude]]
-def coords_into_svg_breadcumb(coords: list, points=100, width=100, height=100):
+def coords_into_svg_breadcumb(coords: list, points=100):
     if not coords:
-        return f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}"></svg>'
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"></svg>'
+
+    # stable marker radius; reserve this much space on every side so the
+    # start/end circles never get clipped by the viewport edge
+    R = 3
+    MARGIN = R
 
     # normalize raw coords so the longer axis spans exactly 0..100, shorter axis
     # is proportionally smaller and centered (single shared span = no distortion)
@@ -54,13 +59,15 @@ def coords_into_svg_breadcumb(coords: list, points=100, width=100, height=100):
     flipped = [(x, 100 - y) for x, y in norm]
     sampled = sample_equidistant(flipped, points)
 
-    # remap 0..100 square into width x height with ONE scale factor, centered
-    scale = min(width, height) / 100
-    off_x = (width - 100 * scale) / 2
-    off_y = (height - 100 * scale) / 2
+    # remap the 0..100 square into the inner box (100-2M) x (100-2M),
+    # keeping a single shared scale factor so there's no distortion.
+    # The viewport is always 100x100; we just inset the content.
+    inner = 100 - 2 * MARGIN
+    scale = inner / 100
+    off = MARGIN + (inner - 100 * scale) / 2  # == MARGIN, kept explicit for clarity
 
     def to_px(p):
-        return p[0] * scale + off_x, p[1] * scale + off_y
+        return p[0] * scale + off, p[1] * scale + off
 
     pts = " ".join(f"{x:.2f},{y:.2f}" for x, y in (to_px(p) for p in sampled))
 
@@ -68,13 +75,10 @@ def coords_into_svg_breadcumb(coords: list, points=100, width=100, height=100):
     start_x, start_y = to_px(flipped[0])
     end_x, end_y = to_px(flipped[-1])
 
-    # marker size scaled with the drawing, with a sensible floor
-    r = max(1, 100 * scale * 0.04)
-
     return (
-        f'<svg class="svg-breadcumb" xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">'
+        f'<svg class="svg-breadcumb" xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">'
         f'<polyline class="svg-breadcumb-points" points="{pts}" fill="none" stroke="black" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>'
-        f'<circle class="svg-breadcumb-start-point" cx="{start_x:.2f}" cy="{start_y:.2f}" r="{r:.2f}" fill="#22c55e" stroke="black" stroke-width="0.5"/>'
-        f'<circle class="svg-breadcumb-end-point" cx="{end_x:.2f}" cy="{end_y:.2f}" r="{r:.2f}" fill="#ef4444" stroke="black" stroke-width="0.5"/>'
+        f'<circle class="svg-breadcumb-start-point" cx="{start_x:.2f}" cy="{start_y:.2f}" r="{R}" fill="#22c55e" stroke="black" stroke-width="0.5"/>'
+        f'<circle class="svg-breadcumb-end-point" cx="{end_x:.2f}" cy="{end_y:.2f}" r="{R}" fill="#ef4444" stroke="black" stroke-width="0.5"/>'
         "</svg>"
     )

@@ -7,7 +7,7 @@ from json import dumps, loads
 from pathlib import Path
 
 from garmin_local.api.fit.activity import ActivityPayload
-from garmin_local.utils.compute import coords_into_svg_breadcumb, sample_equidistant
+from garmin_local.utils.compute import coords_into_svg_breadcumb
 
 from ..api.fit.wellness import WellnessPayload, merge_wellness_payloads
 from ..cli.prompt import Prompt
