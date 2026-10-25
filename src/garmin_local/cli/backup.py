@@ -83,24 +83,46 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool)
     # parse files to cumulate into monthly wellness
     CHUNK_SIZE = 1000
     already_parsed = []
+    collected_monthly = []
+    collected_allact = []
     if parsed_month_metadata_file.is_file():
         try:
-            already_parsed = loads(read_maybe_compressed_text(parsed_month_metadata_file))["collected_files"]
+            already_parsed = loads(read_maybe_compressed_text(parsed_month_metadata_file))["collected_files_monthly"]
             _LOG.info("Loading already parsed file names from '%s'...", parsed_month_metadata_file)
         except Exception as e:
             _LOG.warn("Ignored invalid metadata file (%s) for error: '%s'", parsed_month_metadata_file, e)
     files_to_parse = sorted(set(_find_files(parsed_dir)) - {Path(f) for f in already_parsed})
     nfiles_to_parse = len(files_to_parse)
     if nfiles_to_parse > 0:
-        _LOG.info("Collecting %d files into aggregated data...", nfiles_to_parse)
         for i in range(0, nfiles_to_parse, CHUNK_SIZE):
             to_parse = files_to_parse[i : i + CHUNK_SIZE]
-            _parse_all_activities(to_parse, parsed_dir, parsed_monthly_dir)
             _parse_monthly_wellness(to_parse, parsed_dir, parsed_monthly_dir)
     else:
         _LOG.info("All files are already collected!")
-    all_files = sorted({str(s) for s in already_parsed} | {str(s) for s in files_to_parse})
-    json_metadata = {"collected_files": [str(f) for f in all_files]}
+    collected_monthly = sorted({str(s) for s in already_parsed} | {str(s) for s in files_to_parse})
+
+    # parse all_activities
+    already_parsed = []
+    if parsed_month_metadata_file.is_file():
+        try:
+            already_parsed = loads(read_maybe_compressed_text(parsed_month_metadata_file))["collected_files_all_activities"]
+            _LOG.info("Loading already parsed file names from '%s'...", parsed_month_metadata_file)
+        except Exception as e:
+            _LOG.warn("Ignored invalid metadata file (%s) for error: '%s'", parsed_month_metadata_file, e)
+    files_to_parse = sorted(set(_find_files(parsed_dir)) - {Path(f) for f in already_parsed})
+    nfiles_to_parse = len(files_to_parse)
+    if nfiles_to_parse > 0:
+        for i in range(0, nfiles_to_parse, CHUNK_SIZE):
+            to_parse = files_to_parse[i : i + CHUNK_SIZE]
+            _parse_all_activities(to_parse, parsed_dir, parsed_monthly_dir)
+    else:
+        _LOG.info("All files are already collected!")
+    collected_allact = sorted({str(s) for s in already_parsed} | {str(s) for s in files_to_parse})
+
+    json_metadata = {
+        "collected_files_monthly": collected_monthly,
+        "collected_files_all_activities": collected_allact,
+    }
     write_compressed(parsed_month_metadata_file, dumps(json_metadata, indent=JSON_INDENT))
 
 
