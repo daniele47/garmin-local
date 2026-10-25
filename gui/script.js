@@ -1,5 +1,5 @@
 import { createGraph, resizeAll } from "/scripts/echarts_utils.js"
-import { monthlyGraph, generateCustomAreaOpts } from "/scripts/echarts_templates.js"
+import { monthlyGraph, generateCustomAreaOpts, toggleSamplingFnGen } from "/scripts/echarts_templates.js"
 import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 
 // customize categories
@@ -34,14 +34,14 @@ function renderGraphs(cat, sub) {
                 return {
                     color: [COLORS.orange, COLORS.blue, COLORS.dark_blue],
                     series: [
-                        { type: 'line', showSymbol: false, data: processData(data1), name: 'Heart rate', markLine: { data: [{ type: 'max' }, { type: 'min' }] } },
+                        { id: "heart_rate", type: 'line', showSymbol: false, data: processData(data1), name: 'Heart rate', markLine: { data: [{ type: 'max' }, { type: 'min' }] }, sampling: 'lttb' },
                         { type: 'line', showSymbol: false, data: processData(data2), name: 'Current day resting heart rate' },
                         { type: 'line', showSymbol: false, data: processData(data3), name: 'Total resting heart rate' },
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} bpm`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} bpm" } },
                 }
-            })
+            }, null, toggleSamplingFnGen(MAIN_GRAPH, "heart_rate"))
         } else if (sub === "stress") {
             monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.stress_level ?? {});
@@ -55,7 +55,7 @@ function renderGraphs(cat, sub) {
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} %`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} %" } },
                 }
-            })
+            }, null, toggleSamplingFnGen(MAIN_GRAPH, "stress"))
         } else if (sub === "respiration-rate") {
             monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.respiration_rate ?? {});
@@ -70,7 +70,7 @@ function renderGraphs(cat, sub) {
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} br/min`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} br/min" } },
                 }
-            })
+            }, null, toggleSamplingFnGen(MAIN_GRAPH, "respiration"))
         } else if (sub === "oxygen-saturation") {
             monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.oxygen_saturation ?? {});
