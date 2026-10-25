@@ -1,16 +1,29 @@
 import sys
+from pathlib import Path
+
 import gpxpy
 
 
-def breadcrumb_svg(points, size=100):
-    coords = " ".join(f"{x:.2f},{y:.2f}" for x, y in points)
+def coords_into_svg_breadcumb(coords: list, points=100, width=100, height=100):
+    if not coords:
+        return f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}"></svg>'
+
+    # coords are normalized into 0..100 on both axes (from main()), but that already
+    # used a single shared `span`, so proportions are preserved. Remap that 100x100
+    # square into a width x height box using ONE scale factor = min(width, height)/100,
+    # centered, so 1px horizontal == 1px vertical in real-world terms.
+    scale = min(width, height) / 100
+    off_x = (width - 100 * scale) / 2
+    off_y = (height - 100 * scale) / 2
+
+    pts = " ".join(f"{x * scale + off_x:.2f},{y * scale + off_y:.2f}" for x, y in coords)
+
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" '
-        f'viewBox="0 0 {size} {size}" width="{size}" height="{size}">'
-        f'<polyline points="{coords}" fill="none" '
-        f'stroke="black" stroke-width="1.5" '
-        f'stroke-linecap="round" stroke-linejoin="round"/>'
-        f"</svg>"
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}">'
+        f'<polyline points="{pts}" fill="none" stroke="black" '
+        'stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>'
+        "</svg>"
     )
 
 
@@ -41,7 +54,7 @@ def main():
         for x, y in gps_points
     ]
 
-    print(breadcrumb_svg(points))
+    Path("/tmp/test.svg").write_text(coords_into_svg_breadcumb(points, width=500))
 
 
 if __name__ == "__main__":
