@@ -27,9 +27,9 @@ def backup_parse(args):
     _backup_parse(Path(args.dir), args.clear, args.clear_aggregated)
 
 
-def _find_files(base_dir: Path) -> list[Path]:
+def _find_files(base_dir: Path, dirs=DIRS) -> list[Path]:
     files = []
-    for directory in DIRS:
+    for directory in dirs:
         path = Path(base_dir) / directory
         if not path.is_dir():
             continue
@@ -80,7 +80,7 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool)
                 data = parsed.model_dump_json(indent=JSON_INDENT) + "\n"
                 write_compressed(parsed_file, data)
 
-    # parse files to cumulate into monthly wellness
+    # (1) parse files to cumulate into monthly wellness
     CHUNK_SIZE = 1000
     already_parsed = []
     collected_monthly = []
@@ -101,7 +101,7 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool)
         _LOG.info("All files are already collected!")
     collected_monthly = sorted({str(s) for s in already_parsed} | {str(s) for s in files_to_parse})
 
-    # parse all_activities
+    # (2) parse all_activities
     already_parsed = []
     if parsed_month_metadata_file.is_file():
         try:
@@ -109,7 +109,7 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool)
             _LOG.info("Loading already parsed file names from '%s'...", parsed_month_metadata_file)
         except Exception as e:
             _LOG.warn("Ignored invalid metadata file (%s) for error: '%s'", parsed_month_metadata_file, e)
-    files_to_parse = sorted(set(_find_files(parsed_dir)) - {Path(f) for f in already_parsed})
+    files_to_parse = sorted(set(_find_files(parsed_dir, dirs=ACTIVITY_DIRS)) - {Path(f) for f in already_parsed})
     nfiles_to_parse = len(files_to_parse)
     if nfiles_to_parse > 0:
         for i in range(0, nfiles_to_parse, CHUNK_SIZE):
@@ -119,6 +119,7 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool)
         _LOG.info("All files are already collected!")
     collected_allact = sorted({str(s) for s in already_parsed} | {str(s) for s in files_to_parse})
 
+    # write metadata json file
     json_metadata = {
         "collected_files_monthly": collected_monthly,
         "collected_files_all_activities": collected_allact,
