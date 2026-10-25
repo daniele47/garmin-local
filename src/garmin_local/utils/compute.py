@@ -58,12 +58,23 @@ def coords_into_svg_breadcumb(coords: list, points=100, width=100, height=100):
     scale = min(width, height) / 100
     off_x = (width - 100 * scale) / 2
     off_y = (height - 100 * scale) / 2
-    pts = " ".join(f"{x * scale + off_x:.2f},{y * scale + off_y:.2f}" for x, y in sampled)
+
+    def to_px(p):
+        return p[0] * scale + off_x, p[1] * scale + off_y
+
+    pts = " ".join(f"{x:.2f},{y:.2f}" for x, y in (to_px(p) for p in sampled))
+
+    # start / end markers use raw (unsampled) endpoints so they're exact
+    start_x, start_y = to_px(flipped[0])
+    end_x, end_y = to_px(flipped[-1])
+
+    # marker size scaled with the drawing, with a sensible floor
+    r = max(1, 100 * scale * 0.04)
 
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-        f'viewBox="0 0 {width} {height}">'
-        f'<polyline points="{pts}" fill="none" stroke="black" '
-        'stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>'
+        f'<svg class="svg-breadcumb" xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">'
+        f'<polyline class="svg-breadcumb-points" points="{pts}" fill="none" stroke="black" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>'
+        f'<circle class="svg-breadcumb-start-point" cx="{start_x:.2f}" cy="{start_y:.2f}" r="{r:.2f}" fill="#22c55e" stroke="black" stroke-width="0.5"/>'
+        f'<circle class="svg-breadcumb-end-point" cx="{end_x:.2f}" cy="{end_y:.2f}" r="{r:.2f}" fill="#ef4444" stroke="black" stroke-width="0.5"/>'
         "</svg>"
     )
