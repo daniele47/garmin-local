@@ -9,7 +9,7 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ### run gui visualizer
 
-- execute `uv run gl visualize`
+- execute `uv run gui`
 - NOTE: link monthly data to `./gui/data` otherwise the gui won't see any data!
 
 ## IDEAS
