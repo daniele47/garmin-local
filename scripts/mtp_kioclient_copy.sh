@@ -79,3 +79,9 @@ done
 
 # cleanup progress and print final stats
 echo "Copied $COUNT_MISSING out of $COUNT_TOTAL files found!"
+
+# run parser if requested
+if [[ -n "$PARSE_DATA" ]]; then
+    cd "$SCRIPT_DIR"
+    uv run gl bp "$DST_DIR"
+fi
