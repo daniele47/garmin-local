@@ -14,6 +14,8 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## IDEAS
 
+- add a bash script to get files directly from mtp via `kioclient`
+
 special handling:
     - [HARD] `timeline` with everything at once! (yes, i am this insane!)
         - activities and sleep should just be colored bars at the bottom or smt

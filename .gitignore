@@ -6,3 +6,5 @@ build/
 *.spec
 
 /gui/data
+
+/scripts/.env
