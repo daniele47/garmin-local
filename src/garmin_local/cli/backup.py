@@ -20,11 +20,11 @@ _LOG = logging.getLogger(__name__)
 def backup_update(args):
     _backup_update(Path(args.src), Path(args.dst), args.delete_src)
     if args.parse or Prompt._PROMPT.question(f"Do you want to parse '{args.dst}' files"):
-        _backup_parse(Path(args.dst), args.clear, args.clear_aggregated, args.only_files, args.only_aggregated)
+        _backup_parse(Path(args.dst), args.clear, args.clear_aggregated, args.skip_files, args.skip_aggregated)
 
 
 def backup_parse(args):
-    _backup_parse(Path(args.dir), args.clear, args.clear_aggregated, args.only_files, args.only_aggregated)
+    _backup_parse(Path(args.dir), args.clear, args.clear_aggregated, args.skip_files, args.skip_aggregated)
 
 
 def _find_files(base_dir: Path, dirs=DIRS) -> list[Path]:
@@ -37,14 +37,10 @@ def _find_files(base_dir: Path, dirs=DIRS) -> list[Path]:
     return files
 
 
-def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool, only_files: bool, only_aggregated: bool):
+def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool, skip_files: bool, skip_aggregated: bool):
     parsed_dir = src_dir / Path(PARSED_DIR)
     parsed_monthly_dir = src_dir / Path(PARSED_AGGREGATED)
     parsed_month_metadata_file = parsed_monthly_dir / PARSED_MONTH_METADATA_FILE
-
-    if not only_files and not only_aggregated:
-        only_files = True
-        only_aggregated = True
 
     # find files to parse
     files = [i for i in _find_files(src_dir)]
@@ -97,7 +93,7 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool,
             _LOG.warn("Ignored invalid metadata file (%s) for error: '%s'", parsed_month_metadata_file, e)
     files_to_parse = sorted(set(_find_files(parsed_dir)) - {Path(f) for f in already_parsed})
     nfiles_to_parse = len(files_to_parse)
-    if not only_files:
+    if skip_files:
         _LOG.info("Not parsing files, as specified via flag!")
     elif nfiles_to_parse > 0:
         for i in range(0, nfiles_to_parse, CHUNK_SIZE):
@@ -117,7 +113,7 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool,
             _LOG.warn("Ignored invalid metadata file (%s) for error: '%s'", parsed_month_metadata_file, e)
     files_to_parse = sorted(set(_find_files(parsed_dir, dirs=ACTIVITY_DIRS)) - {Path(f) for f in already_parsed})
     nfiles_to_parse = len(files_to_parse)
-    if not only_aggregated:
+    if skip_aggregated:
         _LOG.info("Not parsing aggregated files, as specified via flag!")
     elif nfiles_to_parse > 0:
         for i in range(0, nfiles_to_parse, CHUNK_SIZE):
