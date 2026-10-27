@@ -37,31 +37,36 @@ COUNT_MISSING=0
 COUNT_TOTAL=0
 
 for dir in "${DATA_DIRS[@]}"; do
-    echo -ne "\r\033[K" >&2
     echo "Working on directory '$dir'..."
     mtpdir="$MTP_DIR/$dir"
     dstdir="$DST_DIR/$dir"
     mkdir -p "$dstdir"
 
     # work on individual files
+    FILES=()
     while IFS= read -r file; do
         # skip not files
         case "$file" in
         "" | .) continue ;;
         esac
-        id="$dir/$file"
         mtpfile="$mtpdir/$file"
         dstfile="$dstdir/$file"
-        echo -ne "\r\033[KCoping file '$id' ($COUNT_MISSING/$COUNT_TOTAL)..." >&2
         ((COUNT_TOTAL += 1))
         if [[ -f "$dstfile" ]]; then continue; fi
         ((COUNT_MISSING += 1))
-
-        # copy missing files
-        kioclient cp "$mtpfile" "$dstfile"
+        FILES+=("$mtpfile")
     done < <(kioclient ls "$mtpdir")
+
+    # copy missing files in batches (1 batch x dir)
+    if [[ "${#FILES[@]}" -gt 0 ]]; then
+        echo "Copying ${#FILES[@]} missing files from directory '$dir'"
+        kioclient cp "${FILES[@]}" "$dstdir"
+    else
+        echo "Nothing to copy from directory '$dir'!"
+    fi
+    echo "--------------------------------------------------------------------------------"
+    echo
 done
 
 # cleanup progress and print final stats
-echo -ne "\r\033[K" >&2
 echo "Copied $COUNT_MISSING out of $COUNT_TOTAL files found!"
