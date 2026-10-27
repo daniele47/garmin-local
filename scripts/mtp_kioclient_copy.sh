@@ -10,7 +10,6 @@ for c in kioclient jq; do command -v "$c" >/dev/null || {
 
 # get script path and directory
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
-SCRIPT_PATH="${SCRIPT_DIR}/$(basename -- "${BASH_SOURCE[0]}")"
 SCRIPT_ENV="$SCRIPT_DIR/.env"
 MTP_DIR="${MTP_DIR:-$1}"
 DST_DIR="${DST_DIR:-$2}"
@@ -19,7 +18,7 @@ DST_DIR="${DST_DIR:-$2}"
 if [[ -f "$SCRIPT_ENV" ]]; then source "$SCRIPT_ENV"; fi
 
 # assert all required variables were specified
-for v in MTP_DIR DATA_DIRS; do
+for v in MTP_DIR DST_DIR; do
     [ -n "${!v}" ] || {
         echo "missing: $v" >&2
         exit 1
@@ -33,7 +32,36 @@ echo "- (2) DST_DIR = '$DST_DIR'"
 echo
 
 # needed values
-DATA_DIRS=("Activity", "Sleep", "HRVStatus", "Monitor")
-PARSED_FILES_DIR="$DST_DIR/parsed_files"
+DATA_DIRS=("Activity" "Sleep" "HRVStatus" "Monitor")
+COUNT_MISSING=0
+COUNT_TOTAL=0
 
-kioclient ls "$MTP_DIR"
+for dir in "${DATA_DIRS[@]}"; do
+    echo -ne "\r\033[K" >&2
+    echo "Working on directory '$dir'..."
+    mtpdir="$MTP_DIR/$dir"
+    dstdir="$DST_DIR/$dir"
+    mkdir -p "$dstdir"
+
+    # work on individual files
+    while IFS= read -r file; do
+        # skip not files
+        case "$file" in
+        "" | .) continue ;;
+        esac
+        id="$dir/$file"
+        mtpfile="$mtpdir/$file"
+        dstfile="$dstdir/$file"
+        echo -ne "\r\033[KCoping file '$id' ($COUNT_MISSING/$COUNT_TOTAL)..." >&2
+        ((COUNT_TOTAL += 1))
+        if [[ -f "$dstfile" ]]; then continue; fi
+        ((COUNT_MISSING += 1))
+
+        # copy missing files
+        kioclient cp "$mtpfile" "$dstfile"
+    done < <(kioclient ls "$mtpdir")
+done
+
+# cleanup progress and print final stats
+echo -ne "\r\033[K" >&2
+echo "Copied $COUNT_MISSING out of $COUNT_TOTAL files found!"
