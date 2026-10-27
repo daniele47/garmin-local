@@ -1,5 +1,14 @@
 #!/bin/bash
 
+# configuration variables
+# NOTE: can be set in .env file, exported in working shell or a few passed as parameters
+# NOTE: env file is sourced, thus it overrides shell env, unless via VAR="${VAR:-fallback}" syntax!
+# NOTE: empty variables are treated as missing variables. thus setting variable to be empty is enough to unset it!
+#
+# - MTP_DIR ($1) ---> url of the mtp directory to read from (in reality it can be ANY url `kioclient` understands!)
+# - DST_DIR ($2) ---> url of the directory to copy files into
+# - PARSE_DATA   ---> set to anything to automatically parse files once they are copied into place
+
 set -e
 
 # assert required deps are available
