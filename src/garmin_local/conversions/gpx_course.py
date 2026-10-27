@@ -16,7 +16,7 @@ _LOG = logging.getLogger(__name__)
 @validate_call(validate_return=True)
 def convert_course_into_gpx(course: CoursePayload) -> GpxPayload:
     points = [GpxPoint(latitude=p.latitude, longitude=p.longitude, altitude=p.altitude) for p in course.points]
-    waypoints = [GpxWayPoint(name=w.name, kind=w.kind, latitude=w.latitude, longitude=w.longitude) for w in course.waypoints]
+    waypoints = [GpxWayPoint(name=w.name, kind=str(w.kind), latitude=w.latitude, longitude=w.longitude) for w in course.waypoints]
     return GpxPayload(name=course.name, points=points, waypoints=waypoints)
 
 
@@ -96,7 +96,11 @@ def convert_gpx_into_course(gpx: GpxPayload, sport: Sport, sub_sport: SubSport, 
 
         if dist_m > 1000.0:
             _LOG.warning("Waypoint %r moved %.0fm to reach the path", wp.name, dist_m)
-        waypoints.append(TrackWaypoint(latitude=snapped_lat, longitude=snapped_lon, cum_distance=wp_cum, name=wp.name, kind=wp.kind))
+        try:
+            kind = int(wp.kind)
+        except ValueError:
+            kind = wp.kind
+        waypoints.append(TrackWaypoint(latitude=snapped_lat, longitude=snapped_lon, cum_distance=wp_cum, name=wp.name, kind=kind))
 
     waypoints.sort(key=lambda w: w.cum_distance)
     for prev_wp, curr_wp in zip(waypoints, waypoints[1:]):

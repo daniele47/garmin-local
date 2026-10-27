@@ -29,7 +29,7 @@ class TrackWaypoint(BaseModel):
     longitude: Longitude
     cum_distance: Meters
     name: str
-    kind: str
+    kind: str | int
 
 
 class CoursePayload(BaseModel):
