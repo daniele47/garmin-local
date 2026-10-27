@@ -48,6 +48,8 @@ def main():
     backup_update_parser.add_argument("-p", "--parse", help="parse files in destination directory", action="store_true")
     backup_update_parser.add_argument("-c", "--clear", help="clear parsed files", action="store_true")
     backup_update_parser.add_argument("-C", "--clear-aggregated", help="clear aggregated data", action="store_true")
+    backup_update_parser.add_argument("-f", "--only-files", help="parse only files", action="store_true")
+    backup_update_parser.add_argument("-a", "--only-aggregated", help="parse only aggregated files", action="store_true")
     backup_update_parser.set_defaults(func=backup_update, command="backup_update")
 
     # command 'backup-parse'
@@ -55,6 +57,8 @@ def main():
     backup_parse_parser.add_argument("dir", help="path to the backup directory")
     backup_parse_parser.add_argument("-c", "--clear", help="clear parsed files", action="store_true")
     backup_parse_parser.add_argument("-C", "--clear-aggregated", help="clear aggregated data", action="store_true")
+    backup_parse_parser.add_argument("-f", "--only-files", help="parse only files", action="store_true")
+    backup_parse_parser.add_argument("-a", "--only-aggregated", help="parse only aggregated files", action="store_true")
     backup_parse_parser.set_defaults(func=backup_parse, command="backup_parse")
 
     # parse args
