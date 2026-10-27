@@ -1,6 +1,10 @@
 #!/bin/bash
 
-# configuration variables
+# This script fills in the gap of `gl backup-update` command being unable to copy from any url other then local filesystem.
+# For example mtp wouldn't work normally. But this relies on `kioclient` which is a kde tool, thus it doesn't universally work on linux!
+# BUT THAT DOESN'T MATTER. I AM A KDE SUPREMACIST ;-)
+
+# Configuration variables
 # NOTE: can be set in .env file, exported in working shell or a few passed as parameters
 # NOTE: env file is sourced, thus it overrides shell env, unless via VAR="${VAR:-fallback}" syntax!
 # NOTE: empty variables are treated as missing variables. thus setting variable to be empty is enough to unset it!
