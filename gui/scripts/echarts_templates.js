@@ -67,9 +67,12 @@ export async function monthlyGraph(chart, optsFn, date = null, onDataZoomFn = nu
     try {
         // graph cache
         const DEFAULT_LEGEND_SELECTED = { days: false }
-        chart._monthly_cache ??= { init: false, legendSelected: { ...DEFAULT_LEGEND_SELECTED } }
+        chart._monthly_cache ??= { init: false, legendSelected: { ...DEFAULT_LEGEND_SELECTED }, zoom: { start: 0, end: 100 } }
         chart._monthly_cache.loadCache = () => {
-            chart.setOption({ legend: { selected: { ...chart._monthly_cache.legendSelected } } })
+            chart.setOption({
+                legend: { selected: { ...chart._monthly_cache.legendSelected } },
+                dataZoom: { start: chart._monthly_cache.zoom.start, end: chart._monthly_cache.zoom.end }
+            })
         }
         if (!chart._monthly_cache.init) {
             chart.on('legendselectchanged', (e) => {
@@ -77,11 +80,16 @@ export async function monthlyGraph(chart, optsFn, date = null, onDataZoomFn = nu
             });
             chart.on('restore', () => {
                 chart._monthly_cache.legendSelected = { ...DEFAULT_LEGEND_SELECTED };
+                chart._monthly_cache.zoom = { start: 0, end: 100 }
                 chart._monthly_cache.loadCache()
                 const dz = chart.getOption().dataZoom[0];
                 chart._monthly_cache.onDataZoom({ batch: [{ start: dz.start, end: dz.end }] });
             });
-            chart.on('dataZoom', (evt) => chart._monthly_cache.onDataZoom(evt));
+            chart.on('dataZoom', (evt) => {
+                chart._monthly_cache.onDataZoom(evt)
+                const opts = chart.getOption()
+                chart._monthly_cache.zoom = { start: opts.dataZoom[0].start, end: opts.dataZoom[0].end }
+            })
             chart._monthly_cache.onDataZoom = onDataZoomFn ?? (() => { })
             chart._monthly_cache.init = true
         }
