@@ -46,7 +46,7 @@ export function generateCustomAreaOpts(clampDateFn, timeRange = 1000 * 60 * 60 *
     }
 }
 
-export function toggleSamplingFnGen(chart, serieIds, zoomBoundary = 5) {
+export function toggleSamplingFnGen(chart, serieIds, zoomBoundary = 10) {
     let sampling = 'lttb'
     const ids = Array.isArray(serieIds) ? serieIds : [serieIds];
     return function(evt) {
@@ -73,6 +73,8 @@ export async function monthlyGraph(chart, optsFn, date = null, onDataZoomFn = nu
                 legend: { selected: { ...chart._monthly_cache.legendSelected } },
                 dataZoom: { start: chart._monthly_cache.zoom.start, end: chart._monthly_cache.zoom.end }
             })
+            const opts = chart.getOption()
+            chart._monthly_cache.onDataZoom({ batch: [{ start: opts.dataZoom[0].start, end: opts.dataZoom[0].end }] })
         }
         if (!chart._monthly_cache.init) {
             chart.on('legendselectchanged', (e) => {
@@ -82,8 +84,6 @@ export async function monthlyGraph(chart, optsFn, date = null, onDataZoomFn = nu
                 chart._monthly_cache.legendSelected = { ...DEFAULT_LEGEND_SELECTED };
                 chart._monthly_cache.zoom = { start: 0, end: 100 }
                 chart._monthly_cache.loadCache()
-                const dz = chart.getOption().dataZoom[0];
-                chart._monthly_cache.onDataZoom({ batch: [{ start: dz.start, end: dz.end }] });
             });
             chart.on('dataZoom', (evt) => {
                 chart._monthly_cache.onDataZoom(evt)
