@@ -167,7 +167,10 @@ export async function monthlyGraph(chart, optsFn, date = null, onDataZoomFn = nu
                     myPrev: {
                         title: 'Prev month',
                         icon: 'path://M15,0 L0,15 L15,30 Z',
-                        onclick: () => { monthlyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth() - 1, 1)) }
+                        onclick: () => {
+                            chart._monthly_cache.zoom = { start: 0, end: 100 }
+                            monthlyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth() - 1, 1))
+                        }
                     },
                     myPickDate: {
                         show: true, title: `Pick Month`, icon: 'path://M2,4 L28,4 L28,28 L2,28 Z M2,10 L28,10 M8,2 L8,6 M22,2 L22,6',
@@ -237,6 +240,8 @@ export async function monthlyGraph(chart, optsFn, date = null, onDataZoomFn = nu
                                     return;
                                 }
                                 cleanup();
+
+                                chart._monthly_cache.zoom = { start: 0, end: 100 }
                                 monthlyGraph(chart, optsFn, newDate);
                             }
 
@@ -250,7 +255,10 @@ export async function monthlyGraph(chart, optsFn, date = null, onDataZoomFn = nu
                     },
                     myNext: {
                         title: 'Next month', icon: 'path://M0,0 L15,15 L0,30Z',
-                        onclick: () => { monthlyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth() + 1, 1)) }
+                        onclick: () => {
+                            chart._monthly_cache.zoom = { start: 0, end: 100 }
+                            monthlyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth() + 1, 1))
+                        }
                     },
                 },
             },
