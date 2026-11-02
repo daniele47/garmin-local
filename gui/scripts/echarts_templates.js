@@ -11,27 +11,39 @@ export function showLoading(chart) {
     });
 }
 
-export function generateCustomAreaOpts(clampDateFn, timeRange = 1000 * 60 * 60 * 24) {
+export function generateCustomAreaOpts(
+    clampDateFn,
+    timeRange = 1000 * 60 * 60 * 24
+) {
     return {
-        type: 'custom', clip: false, label: { show: true, position: "top", color: "#ccc" }, tooltip: { trigger: 'none', },
+        type: 'custom',
+        clip: false,
+        label: { show: true, position: "top", color: "#ccc" },
+        tooltip: { trigger: 'none' },
         renderItem: (params, api) => {
-            const startDate = new Date(api.value(0))
-            const endDate = new Date(startDate.getTime() + timeRange)
-            const clampedStart = clampDateFn(startDate)
-            const clampedEnd = clampDateFn(endDate)
+            const startDate = new Date(api.value(0));
+            let endDate;
+            if (timeRange === "toNext") {
+                const nextValue = api.value(0, params.dataIndex + 1);
+                endDate = nextValue != null
+                    ? new Date(nextValue)
+                    : startDate;
+            } else {
+                endDate = new Date(startDate.getTime() + timeRange);
+            }
+            const clampedStart = clampDateFn(startDate);
+            const clampedEnd = clampDateFn(endDate);
             const value = api.value(1);
             const start = api.coord([clampedStart, value]);
             const end = api.coord([clampedEnd, value]);
             const zero = api.coord([clampedStart, 0]);
-
-            // manually handle clipping (so it clips only horizontally, not the labels as well!)
+            // Manually handle horizontal clipping
             const { x, width } = params.coordSys;
             const left = Math.max(start[0], x);
             const right = Math.min(end[0], x + width);
             if (right <= left) {
                 return null;
             }
-
             return {
                 type: 'rect',
                 shape: {
@@ -43,7 +55,7 @@ export function generateCustomAreaOpts(clampDateFn, timeRange = 1000 * 60 * 60 *
                 style: api.style()
             };
         }
-    }
+    };
 }
 
 export function toggleSamplingFnGen(chart, serieIds, zoomBoundary = 10) {

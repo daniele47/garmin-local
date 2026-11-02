@@ -85,7 +85,7 @@ function renderGraphs(cat, sub) {
                 }
             }, null, toggleSamplingFnGen(MAIN_GRAPH, "spo2"))
         } else if (sub === "sleep") {
-            monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
+            monthlyGraph(MAIN_GRAPH, (monthlyData, processData, clampDate) => {
                 let data1 = [];
                 const mapLevelStrToInt = { "awake": 0, "rem": 1, "light": 2, "deep": 3 }
                 const mapLevelIntToStr = ["awake", "rem", "light", "deep"]
@@ -98,7 +98,7 @@ function renderGraphs(cat, sub) {
                 return {
                     color: [COLORS.blue],
                     series: [
-                        { id: "sleep", type: 'line', showSymbol: false, data: processData(data1), name: 'Sleep level' }
+                        { ...generateCustomAreaOpts(clampDate, "toNext"), id: "sleep", data: processData(data1), name: 'Sleep level', label: { show: false } }
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${mapLevelIntToStr[v]}`, },
                     yAxis: { type: 'value', axisLabel: { formatter: v => mapLevelIntToStr[v] ?? "" }, scale: true, minInterval: 1, min: 0, max: 3 },
