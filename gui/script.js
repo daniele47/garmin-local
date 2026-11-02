@@ -5,13 +5,14 @@ import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 // customize categories
 const FRAGMENT_SEP = '@'
 const CATEGORIES = {
-    "health": ["heart-rate", "stress", "respiration-rate", "oxygen-saturation"],
+    "health": ["heart-rate", "stress", "respiration-rate", "oxygen-saturation", "sleep"],
     "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
 }
 const NAMES = {
     "health": "Health", "movement": "Movement", "heart-rate": "Heart rate", "heart-rate-variancy": "Heart rate variancy",
     "respiration-rate": "Respiration rate", "steps": "Steps", "floors": "Floors", "oxygen-saturation": "Oxygen Saturation",
     "intensity-minutes": "Intensity minutes", "calories": "Calories", "altitude": "Altitude", "stress": "Stress",
+    "sleep": "Sleep"
 };
 const COLORS = {
     red: "red",
@@ -81,6 +82,25 @@ function renderGraphs(cat, sub) {
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} %`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} %" }, scale: true },
+                }
+            }, null, toggleSamplingFnGen(MAIN_GRAPH, "spo2"))
+        } else if (sub === "sleep") {
+            monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
+                let data1 = [];
+                const mapLevelStrToInt = { "awake": 0, "rem": 1, "light": 2, "deep": 3 }
+                const mapLevelIntToStr = ["awake", "rem", "light", "deep"]
+                for (const sleep of monthlyData?.sleep ?? []) {
+                    for (const sleepLevel of sleep.levels) {
+                        data1.push([sleepLevel.time_range.start, mapLevelStrToInt[sleepLevel.value]])
+                    }
+                }
+                return {
+                    color: [COLORS.blue],
+                    series: [
+                        { id: "spo2", type: 'line', showSymbol: false, data: processData(data1), name: 'Oxygen saturation', markLine: { data: [{ type: 'max' }, { type: 'min' }] }, sampling: 'lttb' }
+                    ],
+                    tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${mapLevelIntToStr[v]}`, },
+                    yAxis: { type: 'value', axisLabel: { formatter: v => v == null ? '—' : `${mapLevelIntToStr[v]}` }, scale: true, minInterval: 1, min:0, max:3 },
                 }
             }, null, toggleSamplingFnGen(MAIN_GRAPH, "spo2"))
         }
