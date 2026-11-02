@@ -93,16 +93,17 @@ function renderGraphs(cat, sub) {
                     for (const sleepLevel of sleep.levels) {
                         data1.push([sleepLevel.time_range.start, mapLevelStrToInt[sleepLevel.value]])
                     }
+                    data1.push([sleep.levels.at(-1).time_range.end, 0])
                 }
                 return {
                     color: [COLORS.blue],
                     series: [
-                        { id: "spo2", type: 'line', showSymbol: false, data: processData(data1), name: 'Oxygen saturation', markLine: { data: [{ type: 'max' }, { type: 'min' }] }, sampling: 'lttb' }
+                        { id: "sleep", type: 'line', showSymbol: false, data: processData(data1), name: 'Sleep level' }
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${mapLevelIntToStr[v]}`, },
-                    yAxis: { type: 'value', axisLabel: { formatter: v => v == null ? '—' : `${mapLevelIntToStr[v]}` }, scale: true, minInterval: 1, min:0, max:3 },
+                    yAxis: { type: 'value', axisLabel: { formatter: v => mapLevelIntToStr[v] ?? "" }, scale: true, minInterval: 1, min: 0, max: 3 },
                 }
-            }, null, toggleSamplingFnGen(MAIN_GRAPH, "spo2"))
+            })
         }
     } else if (cat === "movement") {
         if (sub === "steps") {
