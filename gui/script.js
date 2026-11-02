@@ -87,8 +87,8 @@ function renderGraphs(cat, sub) {
         } else if (sub === "sleep") {
             monthlyGraph(MAIN_GRAPH, (monthlyData, processData, clampDate) => {
                 let data1 = [];
-                const mapLevelStrToInt = { "awake": 0, "rem": 1, "light": 2, "deep": 3 }
-                const mapLevelIntToStr = ["awake", "rem", "light", "deep"]
+                const mapLevelStrToInt = { "awake": 1, "rem": 2, "light": 3, "deep": 4 }
+                const mapLevelIntToStr = ["", "awake", "rem", "light", "deep"]
                 for (const sleep of monthlyData?.sleep ?? []) {
                     for (const sleepLevel of sleep.levels) {
                         data1.push([sleepLevel.time_range.start, mapLevelStrToInt[sleepLevel.value]])
@@ -98,10 +98,13 @@ function renderGraphs(cat, sub) {
                 return {
                     color: [COLORS.blue],
                     series: [
-                        { ...generateCustomAreaOpts(clampDate, "toNext"), id: "sleep", data: processData(data1), name: 'Sleep level', label: { show: false } }
+                        {
+                            ...generateCustomAreaOpts(clampDate, "toNext"), id: "sleep", data: processData(data1), name: 'Sleep level', label: { show: false },
+                            itemStyle: { color: (params) => { const colors = ["", COLORS["yellow"], COLORS["orange"], COLORS["dark_blue"], COLORS["blue"]]; return colors[params.value[1]]; } }
+                        }
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${mapLevelIntToStr[v]}`, },
-                    yAxis: { type: 'value', axisLabel: { formatter: v => mapLevelIntToStr[v] ?? "" }, scale: true, minInterval: 1, min: 0, max: 3 },
+                    yAxis: { type: 'value', axisLabel: { formatter: v => mapLevelIntToStr[v] ?? "" }, scale: true, minInterval: 1, min: 0, max: 4 },
                 }
             })
         }
