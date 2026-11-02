@@ -99,7 +99,7 @@ function renderGraphs(cat, sub) {
                     color: [COLORS.blue],
                     series: [
                         {
-                            ...generateCustomAreaOpts(clampDate, "toNext"), id: "sleep", data: processData(data1), name: 'Sleep level', label: { show: false },
+                            ...generateCustomAreaOpts(clampDate, "toNext"), id: "sleep", data: processData(data1, null, { includeNeighbors: true }), name: 'Sleep level', label: { show: false },
                             itemStyle: { color: (params) => { const colors = ["", COLORS["yellow"], COLORS["orange"], COLORS["dark_blue"], COLORS["blue"]]; return colors[params.value[1]]; } }
                         }
                     ],
