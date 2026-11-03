@@ -143,14 +143,31 @@ function renderGraphs(cat, sub) {
                         data5.push([end, hrv.stats.baseline_low_upper])
                     }
                 }
+                data1 = processData(data1)
+                data2 = processData(data2)
+                data3 = processData(data3)
+                data4 = processData(data4)
+                data5 = processData(data5)
                 return {
                     color: [COLORS.dark_blue, COLORS.orange, COLORS.green, COLORS.red],
                     series: [
-                        { id: "hrv", type: "line", showSymbol: false, data: processData(data1), name: "Heart rate variancy" },
-                        { id: "hrv_weekly_avg", type: "line", showSymbol: false, data: processData(data2), name: "Heart rate variancy weekly average" },
-                        { id: "hrv_bal_lower", type: "line", showSymbol: false, data: processData(data3), name: "Hrv balanced" },
-                        { id: "hrv_bal_upper", type: "line", showSymbol: false, data: processData(data4), name: "Hrv balanced" },
-                        { id: "hrv_low_upper", type: "line", showSymbol: false, data: processData(data5), name: "Hrv low" },
+                        { id: "hrv", type: "line", showSymbol: false, data: data1, name: "Heart rate variancy" },
+                        { id: "hrv_weekly_avg", type: "line", showSymbol: false, data: data2, name: "Heart rate variancy weekly average" },
+                        { id: "hrv_bal_lower", type: "line", showSymbol: false, data: data3, name: "Hrv balanced" },
+                        { id: "hrv_bal_upper", type: "line", showSymbol: false, data: data4, name: "Hrv balanced" },
+                        { id: "hrv_low_upper", type: "line", showSymbol: false, data: data5, name: "Hrv low", areaStyle: { opacity: 0.1 } },
+                        {
+                            id: "hrv_balanced_fill", type: "custom", data: [0], silent: true, z: 1,
+                            renderItem: (_, api) => {
+                                const lower = data3;
+                                const upper = data4;
+                                const points = [
+                                    ...upper.map(item => api.coord([item[0], item[1]])),
+                                    ...lower.slice().reverse().map(item => api.coord([item[0], item[1]]))
+                                ];
+                                return { type: "polygon", shape: { points }, style: { fill: COLORS.green, opacity: 0.1 } };
+                            },
+                        }
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} ms`, },
                     yAxis: [
