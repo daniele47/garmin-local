@@ -87,6 +87,7 @@ function renderGraphs(cat, sub) {
         } else if (sub === "sleep") {
             monthlyGraph(MAIN_GRAPH, (monthlyData, processData, clampDate) => {
                 let data1 = [];
+                let data2 = [];
                 const mapLevelStrToInt = { "awake": 1, "rem": 2, "light": 3, "deep": 4 }
                 const mapLevelIntToStr = ["", "awake", "rem", "light", "deep"]
                 for (const sleep of monthlyData?.sleep ?? []) {
@@ -94,17 +95,22 @@ function renderGraphs(cat, sub) {
                         data1.push([sleepLevel.time_range.start, mapLevelStrToInt[sleepLevel.value]])
                     }
                     data1.push([sleep.levels.at(-1).time_range.end, 0])
+                    console.log([sleep.levels.at(0).time_range.start, sleep.stats.overall_sleep_score])
+                    data2.push([sleep.levels.at(0).time_range.start, sleep.stats.overall_sleep_score])
                 }
                 return {
-                    color: [COLORS.blue],
+                    color: [COLORS.blue, COLORS.yellow],
                     series: [
                         {
                             ...generateCustomAreaOpts(clampDate, "toNext"), id: "sleep", data: processData(data1, null, { includeNeighbors: true }), name: 'Sleep level', label: { show: false },
-                            itemStyle: { color: (params) => { const colors = ["", COLORS["yellow"], COLORS["orange"], COLORS["dark_blue"], COLORS["blue"]]; return colors[params.value[1]]; } }
-                        }
+                            itemStyle: { color: (params) => { const colors = ["", COLORS["yellow"], COLORS["orange"], COLORS["dark_blue"], COLORS["blue"]]; return colors[params.value[1]]; } }, yAxisIndex: 0,
+                        },
+                        { id: "sleep_score", type: "line", data: processData(data2), name: "Sleep score", yAxisIndex: 1 }
                     ],
-                    tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${mapLevelIntToStr[v]}`, },
-                    yAxis: { type: 'value', axisLabel: { formatter: v => mapLevelIntToStr[v] ?? "" }, scale: true, minInterval: 1, min: 0, max: 4 },
+                    yAxis: [
+                        { type: 'value', alignTicks: true, axisLabel: { formatter: v => mapLevelIntToStr[v] ?? "" }, scale: true, minInterval: 1, min: 0, max: 4 },
+                        { type: 'value', alignTicks: true, axisLabel: { formatter: "{value} %" }, scale: true, min: 0, max: 100 },
+                    ]
                 }
             })
         }
