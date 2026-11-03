@@ -24,7 +24,7 @@ export function generateCustomAreaOpts(
             const startDate = new Date(api.value(0));
             let endDate;
             if (timeRange === "toNext") {
-                const nextValue = api.value(0, params.dataIndex + 1);
+                const nextValue = api.value(0, params.dataIndexInside + 1);
                 endDate = nextValue != null
                     ? new Date(nextValue)
                     : startDate;
