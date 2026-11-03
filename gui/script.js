@@ -120,20 +120,36 @@ function renderGraphs(cat, sub) {
         } else if (sub === "hrv") {
             monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 let data1 = [];
+                let data2 = [];
+                let data3 = [];
+                let data4 = [];
                 for (const hrv of monthlyData?.hrv ?? []) {
-                    for (const [time, value] of Object.entries(hrv.values)) {
+                    let values = Object.entries(hrv.values)
+                    for (const [time, value] of values) {
                         data1.push([time, value])
                     }
-                    console.log(data1)
+                    let start = values.at(0)[0]
+                    let end = values.at(-1)[0]
+                    data2.push([start, hrv.stats.weekly_average])
+                    data3.push([start, hrv.stats.baseline_balanced_lower])
+                    data4.push([start, hrv.stats.baseline_balanced_upper])
+                    if (start !== end) {
+                        data2.push([end, hrv.stats.weekly_average])
+                        data3.push([end, hrv.stats.baseline_balanced_lower])
+                        data4.push([end, hrv.stats.baseline_balanced_upper])
+                    }
                 }
                 return {
-                    color: [COLORS.dark_blue, COLORS.orange],
+                    color: [COLORS.dark_blue, COLORS.orange, COLORS.red, COLORS.red],
                     series: [
-                        { id: "hrv", type: "line", showSymbol: false, data: processData(data1), name: "Heart rate variancy", markLine: { data: [{ type: 'max' }, { type: 'min' }, { type: 'average' }] } }
+                        { id: "hrv", type: "line", showSymbol: false, data: processData(data1), name: "Heart rate variancy" },
+                        { id: "hrv_weekly_avg", type: "line", showSymbol: false, data: processData(data2), name: "Heart rate variancy weekly average" },
+                        { id: "hrv_bal_lower", type: "line", showSymbol: false, data: processData(data3), name: "Hrv balanced lower" },
+                        { id: "hrv_bal_upper", type: "line", showSymbol: false, data: processData(data4), name: "Hrv balanced upper" },
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} ms`, },
                     yAxis: [
-                        { type: 'value', alignTicks: true, axisLabel: { formatter: "{value} ms" }, scale: true, min: 0, max: 100 },
+                        { type: 'value', alignTicks: true, axisLabel: { formatter: "{value} ms" } },
                     ]
                 }
             })
