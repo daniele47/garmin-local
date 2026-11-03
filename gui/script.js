@@ -5,7 +5,7 @@ import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 // customize categories
 const FRAGMENT_SEP = '@'
 const CATEGORIES = {
-    "health": ["heart-rate", "stress", "respiration", "spo2", "hrv", "sleep"],
+    "health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
     "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
 }
 const NAMES = {
@@ -108,11 +108,32 @@ function renderGraphs(cat, sub) {
                     color: [COLORS.dark_blue, COLORS.orange],
                     series: [
                         { ...generateCustomAreaOpts(clampDate, "toNext"), id: "sleep", data: processData(data1, null, { includeNeighbors: true }), name: 'Sleep level', label: { show: false }, yAxisIndex: 0, },
-                        { id: "sleep_score", type: "line", data: processData(data2), name: "Sleep score", yAxisIndex: 1, markLine: { data: [{ type: 'max' }, { type: 'min' }, { type: 'average' }] } }
+                        { id: "sleep_score", type: "line", showSymbol: false, data: processData(data2), name: "Sleep score", yAxisIndex: 1, markLine: { data: [{ type: 'max' }, { type: 'min' }, { type: 'average' }] } }
                     ],
+                    tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} %`, },
                     yAxis: [
                         { type: 'value', alignTicks: true, axisLabel: { formatter: v => mapLevelIntToStr[v] ?? "" }, scale: true, minInterval: 1, min: 0, max: 4 },
                         { type: 'value', alignTicks: true, axisLabel: { formatter: "{value} %" }, scale: true, min: 0, max: 100 },
+                    ]
+                }
+            })
+        } else if (sub === "hrv") {
+            monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
+                let data1 = [];
+                for (const hrv of monthlyData?.hrv ?? []) {
+                    for (const [time, value] of Object.entries(hrv.values)) {
+                        data1.push([time, value])
+                    }
+                    console.log(data1)
+                }
+                return {
+                    color: [COLORS.dark_blue, COLORS.orange],
+                    series: [
+                        { id: "hrv", type: "line", showSymbol: false, data: processData(data1), name: "Heart rate variancy", markLine: { data: [{ type: 'max' }, { type: 'min' }, { type: 'average' }] } }
+                    ],
+                    tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} ms`, },
+                    yAxis: [
+                        { type: 'value', alignTicks: true, axisLabel: { formatter: "{value} ms" }, scale: true, min: 0, max: 100 },
                     ]
                 }
             })
