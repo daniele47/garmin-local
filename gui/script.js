@@ -95,7 +95,6 @@ function renderGraphs(cat, sub) {
                         data1.push([sleepLevel.time_range.start, mapLevelStrToInt[sleepLevel.value]])
                     }
                     data1.push([sleep.levels.at(-1).time_range.end, 0])
-                    console.log([sleep.levels.at(0).time_range.start, sleep.stats.overall_sleep_score])
                     data2.push([sleep.levels.at(0).time_range.start, sleep.stats.overall_sleep_score])
                 }
                 return {
