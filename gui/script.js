@@ -104,12 +104,9 @@ function renderGraphs(cat, sub) {
                     data2.push([sleep.levels.at(0).time_range.start, sleep.stats.overall_sleep_score])
                 }
                 return {
-                    color: [COLORS.blue, COLORS.yellow],
+                    color: [COLORS.dark_blue, COLORS.orange],
                     series: [
-                        {
-                            ...generateCustomAreaOpts(clampDate, "toNext"), id: "sleep", data: processData(data1, null, { includeNeighbors: true }), name: 'Sleep level', label: { show: false },
-                            itemStyle: { color: (params) => { const colors = ["", COLORS["yellow"], COLORS["orange"], COLORS["dark_blue"], COLORS["blue"]]; return colors[params.value[1]]; } }, yAxisIndex: 0,
-                        },
+                        { ...generateCustomAreaOpts(clampDate, "toNext"), id: "sleep", data: processData(data1, null, { includeNeighbors: true }), name: 'Sleep level', label: { show: false }, yAxisIndex: 0, },
                         { id: "sleep_score", type: "line", data: processData(data2), name: "Sleep score", yAxisIndex: 1, markLine: { data: [{ type: 'max' }, { type: 'min' }, { type: 'average' }] } }
                     ],
                     yAxis: [
