@@ -15,9 +15,7 @@ This project aims to replace garmin connect for data visualization, using garmin
 ## IDEAS
 
 special handling:
-    - [HARD] `timeline` with everything at once! (yes, i am this insane!)
-        - activities and sleep should just be colored bars at the bottom or smt
-    - `sleep`, `hrv` (overlap days, idk how to handle them really)
+    - `hrv` 
     - `activity` (NOTE: for maps, allow toggling the tiles, to see path/heat map better)
         - single activity visualization with maps and all sort of stats and graphs
         - list of ALL `activities` -> when parsing store needed stats about each activity into a global `activity.json.gz` file
@@ -25,3 +23,9 @@ special handling:
             - aggregated stats for periods (distance, records,...)
             - name them based on city of origin for easier discovery
             - [HARD] heat map for cycling/running/walking/hiking and all togheter?
+    - add some tabular data:
+        - `sleep` and `hrv` 
+        - `steps`, `floors up/down`, `intensity minutes`, `calories`
+        - `activities` (allow clicking each to view in details)
+    - [HARD] `timeline` with everything at once! (yes, i am this insane!)
+        - activities and sleep should just be colored bars at the bottom or smt
