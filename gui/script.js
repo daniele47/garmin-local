@@ -5,12 +5,12 @@ import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 // customize categories
 const FRAGMENT_SEP = '@'
 const CATEGORIES = {
-    "health": ["heart-rate", "stress", "respiration-rate", "oxygen-saturation", "sleep"],
+    "health": ["heart-rate", "stress", "respiration", "spo2", "hrv", "sleep"],
     "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
 }
 const NAMES = {
-    "health": "Health", "movement": "Movement", "heart-rate": "Heart rate", "heart-rate-variancy": "Heart rate variancy",
-    "respiration-rate": "Respiration rate", "steps": "Steps", "floors": "Floors", "oxygen-saturation": "Oxygen Saturation",
+    "health": "Health", "movement": "Movement", "heart-rate": "Heart rate", "hrv": "Heart rate variancy",
+    "respiration": "Respiration rate", "steps": "Steps", "floors": "Floors", "spo2": "Oxygen Saturation",
     "intensity-minutes": "Intensity minutes", "calories": "Calories", "altitude": "Altitude", "stress": "Stress",
     "sleep": "Sleep"
 };
@@ -63,7 +63,7 @@ function renderGraphs(cat, sub) {
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} %" } },
                 }
             }, null, toggleSamplingFnGen(MAIN_GRAPH, "stress"))
-        } else if (sub === "respiration-rate") {
+        } else if (sub === "respiration") {
             monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.respiration_rate ?? {});
                 return {
@@ -78,7 +78,7 @@ function renderGraphs(cat, sub) {
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} br/min" } },
                 }
             }, null, toggleSamplingFnGen(MAIN_GRAPH, "respiration"))
-        } else if (sub === "oxygen-saturation") {
+        } else if (sub === "spo2") {
             monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.oxygen_saturation ?? {});
                 return {
