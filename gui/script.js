@@ -102,6 +102,7 @@ function renderGraphs(cat, sub) {
                     }
                     data1.push([sleep.levels.at(-1).time_range.end, 0])
                     data2.push([sleep.levels.at(0).time_range.start, sleep.stats.overall_sleep_score])
+                    data2.push([sleep.levels.at(-1).time_range.end, sleep.stats.overall_sleep_score])
                 }
                 return {
                     color: [COLORS.dark_blue, COLORS.orange],
