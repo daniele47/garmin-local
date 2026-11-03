@@ -35,7 +35,10 @@ function renderGraphs(cat, sub) {
                 return {
                     color: [COLORS.orange, COLORS.blue, COLORS.dark_blue],
                     series: [
-                        { id: "heart_rate", type: 'line', showSymbol: false, data: processData(data1), name: 'Heart rate', markLine: { data: [{ type: 'max' }, { type: 'min' }] }, sampling: 'lttb' },
+                        {
+                            id: "heart_rate", type: 'line', showSymbol: false, data: processData(data1), name: 'Heart rate',
+                            markLine: { data: [{ type: 'max' }, { type: 'min' }, { type: "average" }] }, sampling: 'lttb'
+                        },
                         { type: 'line', showSymbol: false, data: processData(data2), name: 'Current day resting heart rate' },
                         { type: 'line', showSymbol: false, data: processData(data3), name: 'Total resting heart rate' },
                     ],
@@ -50,7 +53,10 @@ function renderGraphs(cat, sub) {
                 return {
                     color: [COLORS.orange, COLORS.blue],
                     series: [
-                        { id: "stress", type: 'line', showSymbol: false, data: processData(data1), name: 'Stress rate', sampling: 'lttb' },
+                        {
+                            id: "stress", type: 'line', showSymbol: false, data: processData(data1), name: 'Stress rate', sampling: 'lttb',
+                            markLine: { data: [{ type: "average" }, { type: "min" }, { type: "max" }] }
+                        },
                         { type: 'line', showSymbol: false, data: processData(data2), name: 'Body battery' },
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} %`, },
@@ -65,7 +71,7 @@ function renderGraphs(cat, sub) {
                     series: [
                         {
                             id: "respiration", type: 'line', showSymbol: false, data: processData(data1), name: 'Respiration rate',
-                            markLine: { data: [{ type: 'max' }, { type: 'min' }] }, sampling: 'lttb',
+                            markLine: { data: [{ type: 'max' }, { type: 'min' }, { type: "average" }] }, sampling: 'lttb',
                         }
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} br/min`, },
@@ -78,7 +84,7 @@ function renderGraphs(cat, sub) {
                 return {
                     color: [COLORS.blue],
                     series: [
-                        { id: "spo2", type: 'line', showSymbol: false, data: processData(data1), name: 'Oxygen saturation', markLine: { data: [{ type: 'max' }, { type: 'min' }] }, sampling: 'lttb' }
+                        { id: "spo2", type: 'line', showSymbol: false, data: processData(data1), name: 'Oxygen saturation', markLine: { data: [{ type: 'max' }, { type: 'min' }, { type: 'average' }] }, sampling: 'lttb' }
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} %`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} %" }, scale: true },
@@ -104,7 +110,7 @@ function renderGraphs(cat, sub) {
                             ...generateCustomAreaOpts(clampDate, "toNext"), id: "sleep", data: processData(data1, null, { includeNeighbors: true }), name: 'Sleep level', label: { show: false },
                             itemStyle: { color: (params) => { const colors = ["", COLORS["yellow"], COLORS["orange"], COLORS["dark_blue"], COLORS["blue"]]; return colors[params.value[1]]; } }, yAxisIndex: 0,
                         },
-                        { id: "sleep_score", type: "line", data: processData(data2), name: "Sleep score", yAxisIndex: 1 }
+                        { id: "sleep_score", type: "line", data: processData(data2), name: "Sleep score", yAxisIndex: 1, markLine: { data: [{ type: 'max' }, { type: 'min' }, { type: 'average' }] } }
                     ],
                     yAxis: [
                         { type: 'value', alignTicks: true, axisLabel: { formatter: v => mapLevelIntToStr[v] ?? "" }, scale: true, minInterval: 1, min: 0, max: 4 },
