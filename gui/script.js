@@ -149,7 +149,7 @@ function renderGraphs(cat, sub) {
                 data4 = processData(data4)
                 data5 = processData(data5)
                 return {
-                    color: [COLORS.dark_blue, COLORS.orange, COLORS.green, COLORS.red],
+                    color: [COLORS.dark_blue, COLORS.blue, COLORS.green, COLORS.red],
                     series: [
                         { id: "hrv", type: "line", showSymbol: false, data: data1, name: "Heart rate variancy" },
                         { id: "hrv_weekly_avg", type: "line", showSymbol: false, data: data2, name: "Heart rate variancy weekly average" },
@@ -157,7 +157,7 @@ function renderGraphs(cat, sub) {
                         { id: "hrv_bal_upper", type: "line", showSymbol: false, data: data4, name: "Hrv balanced" },
                         { id: "hrv_low_upper", type: "line", showSymbol: false, data: data5, name: "Hrv low", areaStyle: { opacity: 0.1 } },
                         {
-                            id: "hrv_balanced_fill", type: "custom", data: [0], silent: true, z: 1,
+                            id: "hrv_balanced_fill", name: "Hrv balanced", type: "custom", data: [0], silent: true, z: 1,
                             renderItem: (_, api) => {
                                 const lower = data3;
                                 const upper = data4;
