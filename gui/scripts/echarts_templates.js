@@ -108,7 +108,7 @@ export async function monthlyGraph(chart, optsFn, date = null) {
         chart.setOption({
             animation: false,
             dataZoom: [{ type: 'inside', filterMode: 'none' }],
-            legend: {},
+            legend: { selected: { days: false }, },
             title: { text: `${fmt_date}` },
             toolbox: [{
                 right: 0,
