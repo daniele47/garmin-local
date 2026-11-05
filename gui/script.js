@@ -2,6 +2,7 @@ import { createGraph, resizeAll, destroyAllGraphs } from "/scripts/echarts_utils
 import { monthlyGraph, generateCustomAreaOpts } from "/scripts/echarts_templates.js"
 import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 import { createTable, destroyAllTables } from "./scripts/tabulator_utils.js";
+import { monthlyTable } from "./scripts/tabulator_templates.js";
 
 // customize categories
 const HASH_SEPARATOR = "@"
@@ -282,6 +283,57 @@ function renderGraphs(cat, sub) {
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} m`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} m" } },
+                }
+            })
+        }
+    } else if (cat === "tables") {
+        if (sub === "movement") {
+            monthlyTable("#main", (monthlyData, processData) => {
+                const metrics = {
+                    steps: reduceByDay(processData(Object.entries(monthlyData?.monitoring?.steps ?? {}), true), Math.max),
+                    floors_up: reduceByDay(processData(Object.entries(monthlyData?.monitoring?.floors_up ?? {}), true), Math.max),
+                    floors_down: reduceByDay(processData(Object.entries(monthlyData?.monitoring?.floors_down ?? {}), true), Math.max),
+                    mod_intensity_min: reduceByDay(processData(Object.entries(monthlyData?.monitoring?.moderate_activity_minutes ?? {}), true), Math.max),
+                    vig_intensity_min: reduceByDay(processData(Object.entries(monthlyData?.monitoring?.vigorous_activity_minutes ?? {}), true), Math.max),
+                    calories: reduceByDay(processData(Object.entries(monthlyData?.monitoring?.calories ?? {}), true), Math.max),
+                };
+                const dataMap = new Map();
+                for (const [metric, entries] of Object.entries(metrics)) {
+                    for (const [date, value] of entries) {
+                        const key = date.toISOString().slice(0, 10);
+                        if (!dataMap.has(key)) {
+                            dataMap.set(key, { date });
+                        }
+                        dataMap.get(key)[metric] = value;
+                    }
+                }
+                const data = [...dataMap.values()].sort((a, b) => a.date - b.date);
+                for (const row of dataMap.values()) {
+                    for (const metric of Object.keys(metrics)) {
+                        row[metric] ??= 0;
+                    }
+                    row.intensity_min = row.mod_intensity_min + 2 * row.vig_intensity_min;
+                }
+
+                return {
+                    layout: "fitColumns",
+                    columns: [
+                        {
+                            title: "Date", field: "date", sorter: (a, b) => a.getTime() - b.getTime(),
+                            formatter: cell => {
+                                const d = cell.getValue();
+                                return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
+                            }
+                        },
+                        { title: "Steps", field: "steps" },
+                        { title: "Floors up", field: "floors_up" },
+                        { title: "Floors down", field: "floors_down" },
+                        { title: "Moderate Intensity minutes", field: "mod_intensity_min" },
+                        { title: "Vigorous Intensity minutes", field: "vig_intensity_min" },
+                        { title: "Intensity minutes", field: "intensity_min" },
+                        { title: "Calories", field: "calories" },
+                    ],
+                    data
                 }
             })
         }
