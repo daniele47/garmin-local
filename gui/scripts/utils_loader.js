@@ -1,4 +1,5 @@
 import { LruCache } from "./utils_cache.js"
+import { dateToYearMonth } from "./utils_time.js"
 
 const base_url = "/data/"
 
@@ -7,9 +8,7 @@ const missing = new LruCache(1000)
 
 export async function loadMonth(time) {
     // get year and month
-    const ym_str = typeof time === "string"
-        ? time
-        : `${time.getFullYear()}_${String(time.getMonth() + 1).padStart(2, "0")}`;
+    const ym_str = typeof time === "string" ? time : dateToYearMonth(time);
 
     // load json.gzip file
     const url = base_url + "/" + ym_str + ".json.gz"
