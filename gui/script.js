@@ -348,7 +348,8 @@ function renderGraphs(cat, sub) {
                     start: e[1].start,
                     end: e[1].end,
                     duration: secondsToHourMinuteSecond((e[1].end - e[1].start) / 1000),
-                    uptime: secondsToHourMinuteSecond(e[1].uptime/1000),
+                    uptime: secondsToHourMinuteSecond(e[1].uptime / 1000),
+                    score: e[1].stats.overall_sleep_score,
                 }))
                 return {
                     layout: "fitColumns",
@@ -363,6 +364,7 @@ function renderGraphs(cat, sub) {
                         },
                         { title: "Duration", field: "duration" },
                         { title: "Uptime", field: "uptime" },
+                        { title: "Score", field: "score" },
                     ],
                     data,
                 }
