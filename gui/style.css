@@ -140,6 +140,18 @@ body.ready {
     flex: 1;
     padding: 0;
     overflow-y: auto;
+    position: relative;
+}
+
+#graph,
+#table {
+    position: absolute;
+    inset: 0;
+}
+
+#graph.active,
+#table.active {
+    display: block;
 }
 
 @media (max-width: 600px) {

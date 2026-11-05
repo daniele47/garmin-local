@@ -24,7 +24,8 @@ const COLORS = {
     dark_blue: "#505372",
     green: "#22c55e",
 }
-const MAIN_DIV = document.getElementById("main")
+const GRAPH_DIV = document.getElementById("graph")
+const TABLE_DIV = document.getElementById("table")
 let MAIN_GRAPH = null
 let MAIN_TABLE = null
 
@@ -32,13 +33,13 @@ let MAIN_TABLE = null
 function renderGraphs(cat, sub) {
     if (cat === "health" || cat === "movement") {
         if (MAIN_GRAPH === null) {
-            MAIN_GRAPH = createGraph(MAIN_DIV)
+            MAIN_GRAPH = createGraph(GRAPH_DIV)
         }
         destroyAllTables()
         MAIN_TABLE = null
     } else if (cat === "tables") {
         if (MAIN_TABLE === null) {
-            MAIN_TABLE = createTable(MAIN_DIV)
+            MAIN_TABLE = createTable(TABLE_DIV)
         }
         destroyAllGraphs()
         MAIN_GRAPH = null
