@@ -3,6 +3,7 @@ import { monthlyGraph, generateCustomAreaOpts } from "/scripts/echarts_templates
 import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 import { createTable, destroyAllTables } from "./scripts/tabulator_utils.js";
 import { monthlyTable } from "./scripts/tabulator_templates.js";
+import { dateToHourMinuteSecond, dateToYearMonthDay } from "./scripts/utils_time.js";
 
 // customize categories
 const HASH_SEPARATOR = "@"
@@ -320,10 +321,7 @@ function renderGraphs(cat, sub) {
                     columns: [
                         {
                             title: "Date", field: "date", sorter: (a, b) => a.getTime() - b.getTime(),
-                            formatter: cell => {
-                                const d = cell.getValue();
-                                return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
-                            }
+                            formatter: cell => { return dateToYearMonthDay(cell.getValue()) }
                         },
                         { title: "Steps", field: "steps" },
                         { title: "Floors up", field: "floors_up" },
@@ -334,6 +332,34 @@ function renderGraphs(cat, sub) {
                         { title: "Calories", field: "calories" },
                     ],
                     data
+                }
+            })
+        } else if (sub === "sleep") {
+            monthlyTable("#main", (monthlyData, processData) => {
+                const sleeps = processData((monthlyData?.sleep ?? [])
+                    .filter(s => s.levels.length)
+                    .map(e => {
+                        e.start = new Date(e.levels.at(0).time_range.start)
+                        e.end = new Date(e.levels.at(-1).time_range.end)
+                        return [new Date(e.start), e]
+                    }))
+                const data = sleeps.map(e => ({
+                    start: e[1].start,
+                    end: e[1].end,
+                }))
+                return {
+                    layout: "fitColumns",
+                    columns: [
+                        {
+                            title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(),
+                            formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
+                        },
+                        {
+                            title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(),
+                            formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
+                        },
+                    ],
+                    data,
                 }
             })
         }

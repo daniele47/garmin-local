@@ -12,6 +12,16 @@ export function yearMonthToDate(str) {
     return new Date(y, m - 1, 1);
 }
 
+export function dateToYearMonthDay(date) {
+    const d = new Date(date)
+    return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
+}
+
+export function dateToHourMinuteSecond(date) {
+    const d = new Date(date);
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
+}
+
 let month = new Date();
 export function globalMonth(update = null) {
     if (update != null) month = update;
