@@ -3,7 +3,7 @@ import { monthlyGraph, generateCustomAreaOpts } from "/scripts/echarts_templates
 import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 
 // customize categories
-const FRAGMENT_SEP = '@'
+const ALLOWED_PARAMS = ["cat", "sub", "month"];
 const CATEGORIES = {
     "health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
     "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
@@ -288,6 +288,7 @@ function renderBars(cat, sub) {
     });
 }
 
+
 function render() {
     const params = new URLSearchParams(location.search);
 
@@ -301,11 +302,14 @@ function render() {
     render.cache.cat = cat;
     render.cache[cat] = sub;
 
-    // force set params
-    if (params.get("cat") !== cat || params.get("sub") !== sub) {
-        params.set("cat", cat);
-        params.set("sub", sub);
-        history.replaceState(history.state, '', `?${params}`);
+    // rebuild with only the allowed params
+    const clean = new URLSearchParams();
+    for (const key of ALLOWED_PARAMS) {
+        const value = params.get(key);
+        if (value != null) clean.set(key, value);
+    }
+    if (clean.toString() !== params.toString()) {
+        history.replaceState(history.state, '', `?${clean}`);
     }
 
     // render category/subcategory
