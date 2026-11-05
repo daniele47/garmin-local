@@ -24,21 +24,29 @@ const COLORS = {
     dark_blue: "#505372",
     green: "#22c55e",
 }
-const MAIN_DIV = document.getElementById("main")
 let MAIN_GRAPH = null
 let MAIN_TABLE = null
+
+function clean_main_div() {
+    const old = document.getElementById("main");
+    const fresh = document.createElement("div");
+    fresh.id = "main";
+    old.replaceWith(fresh);
+}
 
 // utility methods
 function renderGraphs(cat, sub) {
     if (cat === "health" || cat === "movement") {
         if (MAIN_GRAPH === null) {
-            MAIN_GRAPH = createGraph(MAIN_DIV)
+            clean_main_div()
+            MAIN_GRAPH = createGraph(document.getElementById("main"))
         }
         destroyAllTables()
         MAIN_TABLE = null
     } else if (cat === "tables") {
         if (MAIN_TABLE === null) {
-            MAIN_TABLE = createTable(MAIN_DIV)
+            clean_main_div()
+            MAIN_TABLE = createTable(document.getElementById("main"))
         }
         destroyAllGraphs()
         MAIN_GRAPH = null
