@@ -7,12 +7,13 @@ const FRAGMENT_SEP = '@'
 const CATEGORIES = {
     "health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
     "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
+    "tables": ["movement", "sleep", "hrv", "activity"]
 }
 const NAMES = {
     "health": "Health", "movement": "Movement", "heart-rate": "Heart rate", "hrv": "Heart rate variancy",
     "respiration": "Respiration rate", "steps": "Steps", "floors": "Floors", "spo2": "Oxygen Saturation",
     "intensity-minutes": "Intensity minutes", "calories": "Calories", "altitude": "Altitude", "stress": "Stress",
-    "sleep": "Sleep"
+    "sleep": "Sleep", "tables": "Tables", "activity": "Activity",
 };
 const COLORS = {
     red: "red",
