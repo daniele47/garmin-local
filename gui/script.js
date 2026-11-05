@@ -1,6 +1,7 @@
 import { createGraph, resizeAll, destroyAllGraphs } from "/scripts/echarts_utils.js"
 import { monthlyGraph, generateCustomAreaOpts } from "/scripts/echarts_templates.js"
 import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
+import { createTable, destroyAllTables } from "./scripts/tabulator_utils.js";
 
 // customize categories
 const ALLOWED_PARAMS = ["cat", "sub", "month"];
@@ -23,15 +24,22 @@ const COLORS = {
     dark_blue: "#505372",
     green: "#22c55e",
 }
+const MAIN_DIV = document.getElementById("main")
 let MAIN_GRAPH = null
+let MAIN_TABLE = null
 
 // utility methods
 function renderGraphs(cat, sub) {
     if (cat === "health" || cat === "movement") {
         if (MAIN_GRAPH === null) {
-            MAIN_GRAPH = createGraph(document.getElementById("main"))
+            MAIN_GRAPH = createGraph(MAIN_DIV)
         }
+        destroyAllTables()
+        MAIN_TABLE = null
     } else if (cat === "tables") {
+        if (MAIN_TABLE === null) {
+            MAIN_TABLE = createTable(MAIN_DIV)
+        }
         destroyAllGraphs()
         MAIN_GRAPH = null
     }
