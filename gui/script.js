@@ -135,12 +135,12 @@ function renderGraphs(cat, sub) {
                     let end = values.at(-1)[0]
                     data2.push([start, hrv.stats.weekly_average])
                     data3.push([start, hrv.stats.baseline_balanced_lower])
-                    data4.push([start, hrv.stats.baseline_balanced_upper])
+                    data4.push([start, hrv.stats.baseline_balanced_upper - hrv.stats.baseline_balanced_lower])
                     data5.push([start, hrv.stats.baseline_low_upper])
                     if (start !== end) {
                         data2.push([end, hrv.stats.weekly_average])
                         data3.push([end, hrv.stats.baseline_balanced_lower])
-                        data4.push([end, hrv.stats.baseline_balanced_upper])
+                        data4.push([end, hrv.stats.baseline_balanced_upper - hrv.stats.baseline_balanced_lower])
                         data5.push([end, hrv.stats.baseline_low_upper])
                     }
                 }
@@ -154,21 +154,9 @@ function renderGraphs(cat, sub) {
                     series: [
                         { id: "hrv", type: "line", showSymbol: false, data: data1, name: "Heart rate variancy" },
                         { id: "hrv_weekly_avg", type: "line", showSymbol: false, data: data2, name: "Heart rate variancy weekly average" },
-                        { id: "hrv_bal_lower", type: "line", showSymbol: false, data: data3, name: "Hrv balanced" },
-                        { id: "hrv_bal_upper", type: "line", showSymbol: false, data: data4, name: "Hrv balanced" },
+                        { id: "hrv_bal_lower", type: "line", stack: "bal", showSymbol: false, data: data3, name: "Hrv balanced", tooltip: { show: false } },
+                        { id: "hrv_bal_upper", type: "line", stack: "bal", showSymbol: false, data: data4, name: "Hrv balanced", areaStyle: { opacity: 0.1 }, tooltip: { show: false } },
                         { id: "hrv_low_upper", type: "line", showSymbol: false, data: data5, name: "Hrv low", areaStyle: { opacity: 0.1 } },
-                        {
-                            id: "hrv_balanced_fill", name: "Hrv balanced", type: "custom", data: [0], silent: true, z: 1,
-                            renderItem: (_, api) => {
-                                const lower = data3;
-                                const upper = data4;
-                                const points = [
-                                    ...upper.map(item => api.coord([item[0], item[1]])),
-                                    ...lower.slice().reverse().map(item => api.coord([item[0], item[1]]))
-                                ];
-                                return { type: "polygon", shape: { points }, style: { fill: COLORS.green, opacity: 0.1 } };
-                            },
-                        }
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} ms`, },
                     yAxis: [
