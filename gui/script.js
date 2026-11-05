@@ -272,7 +272,7 @@ function renderBars(cat, sub) {
     for (const c in CATEGORIES) {
         const a = document.createElement('a');
         a.className = 'item' + (c === cat ? ' active' : '');
-        a.href = '#' + c;
+        a.href = '?' + new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(location.search)), cat: c, sub: '' });
         a.textContent = NAMES[c];
         catBar.appendChild(a);
     }
@@ -282,14 +282,17 @@ function renderBars(cat, sub) {
     (CATEGORIES[cat] || []).forEach(s => {
         const a = document.createElement('a');
         a.className = 'item' + (s === sub ? ' active' : '');
-        a.href = '#' + cat + FRAGMENT_SEP + s;
+        a.href = '?' + new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(location.search)), cat, sub: s });
         a.textContent = NAMES[s];
         subBar.appendChild(a);
     });
 }
 
 function render() {
-    let [cat, sub] = location.hash.slice(1).split(FRAGMENT_SEP);
+    const params = new URLSearchParams(location.search);
+
+    let cat = params.get("cat");
+    let sub = params.get("sub");
     render.cache ??= {}
 
     // restore cached subcategory if missing
@@ -298,9 +301,12 @@ function render() {
     render.cache.cat = cat;
     render.cache[cat] = sub;
 
-    // force set hash
-    const hash = `#${cat}${FRAGMENT_SEP}${sub}`;
-    if (location.hash !== hash) history.replaceState(history.state, '', hash)
+    // force set params
+    if (params.get("cat") !== cat || params.get("sub") !== sub) {
+        params.set("cat", cat);
+        params.set("sub", sub);
+        history.replaceState(history.state, '', `?${params}`);
+    }
 
     // render category/subcategory
     renderBars(cat, sub)
@@ -310,8 +316,7 @@ function render() {
     document.body.style.visibility = "";
 }
 
-// use fragments as the hook to set categories
+// use params as the hook to set categories
 window.addEventListener('resize', resizeAll);
-window.addEventListener('hashchange', render);
-window.dispatchEvent(new HashChangeEvent('hashchange'));
-
+window.addEventListener('popstate', render);
+render();
