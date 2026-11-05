@@ -1,6 +1,5 @@
 import { loadMonth } from "./utils_loader.js"
 import { filterByDate, accumulateByDay } from "./utils_data.js"
-import { dateToYearMonth, yearMonthToDate } from "./utils_time.js";
 
 export function showLoading(chart) {
     chart.showLoading({
@@ -59,20 +58,13 @@ export function generateCustomAreaOpts(
     };
 }
 
-function setMonthParam(date) {
-    const params = new URLSearchParams(location.search)
-    params.set("month", dateToYearMonth(date))
-    history.replaceState(history.state, '', `?${params}`);
-}
-
-export async function monthlyGraph(chart, optsFn) {
+export async function monthlyGraph(chart, optsFn, date = null) {
     // show loading animation
     showLoading(chart)
 
     try {
         // default date to current date
-        const date = yearMonthToDate(new URLSearchParams(location.search).get("month")) ?? new Date()
-        setMonthParam(date)
+        date ??= new Date()
 
         // load monthly data
         const start = new Date(date.getFullYear(), date.getMonth(), 1, 0, 0, 0)
@@ -145,8 +137,7 @@ export async function monthlyGraph(chart, optsFn) {
                         title: 'Prev month',
                         icon: 'path://M15,0 L0,15 L15,30 Z',
                         onclick: () => {
-                            setMonthParam(new Date(date.getFullYear(), date.getMonth() - 1, 1))
-                            monthlyGraph(chart, optsFn)
+                            monthlyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth() - 1, 1))
                         }
                     },
                     myPickDate: {
@@ -218,8 +209,7 @@ export async function monthlyGraph(chart, optsFn) {
                                 }
                                 cleanup();
 
-                                setMonthParam(newDate)
-                                monthlyGraph(chart, optsFn);
+                                monthlyGraph(chart, optsFn, newDate);
                             }
 
                             ok.onclick = submit;
@@ -233,8 +223,7 @@ export async function monthlyGraph(chart, optsFn) {
                     myNext: {
                         title: 'Next month', icon: 'path://M0,0 L15,15 L0,30Z',
                         onclick: () => {
-                            setMonthParam(new Date(date.getFullYear(), date.getMonth() + 1, 1))
-                            monthlyGraph(chart, optsFn)
+                            monthlyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth() + 1, 1))
                         }
                     },
                 },

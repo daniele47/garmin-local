@@ -143,12 +143,6 @@ body.ready {
     position: relative;
 }
 
-#graph,
-#table {
-    position: absolute;
-    inset: 0;
-}
-
 #graph.active,
 #table.active {
     display: block;
