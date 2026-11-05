@@ -1,4 +1,4 @@
-import { createGraph, resizeAll } from "/scripts/echarts_utils.js"
+import { createGraph, resizeAll, destroyAllGraphs } from "/scripts/echarts_utils.js"
 import { monthlyGraph, generateCustomAreaOpts } from "/scripts/echarts_templates.js"
 import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 
@@ -23,11 +23,19 @@ const COLORS = {
     dark_blue: "#505372",
     green: "#22c55e",
 }
-const MAIN_GRAPH = createGraph(document.getElementById("main"))
+let MAIN_GRAPH = null
 
 // utility methods
 function renderGraphs(cat, sub) {
-    const WEEK_MS = 1000 * 60 * 60 * 24 * 7
+    if (cat === "health" || cat === "movement") {
+        if (MAIN_GRAPH === null) {
+            MAIN_GRAPH = createGraph(document.getElementById("main"))
+        }
+    } else if (cat === "tables") {
+        destroyAllGraphs()
+        MAIN_GRAPH = null
+    }
+
     if (cat === "health") {
         if (sub === "heart-rate") {
             monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
@@ -214,7 +222,8 @@ function renderGraphs(cat, sub) {
                 const data2 = processData(tmp2, true)
                 const data3 = processData(tmp3, true)
                 const data4 = processData(tmpDaily)
-                const data5 = processData(reduceByWeek(tmpDaily, (a, b) => a + b), false, { spanRight: WEEK_MS - 1 })
+                const week_ms = 1000 * 60 * 60 * 24 * 7
+                const data5 = processData(reduceByWeek(tmpDaily, (a, b) => a + b), false, { spanRight: week_ms - 1 })
                 return {
                     color: [COLORS.blue, COLORS.yellow, COLORS.orange, COLORS.dark_blue],
                     series: [
@@ -226,7 +235,7 @@ function renderGraphs(cat, sub) {
                             markLine: { data: [{ type: 'max' }, { type: 'average' }] }
                         },
                         {
-                            ...generateCustomAreaOpts(clampDate, WEEK_MS), name: 'Weekly intensity minutes', data: data5, itemStyle: { opacity: 0.2 },
+                            ...generateCustomAreaOpts(clampDate, week_ms), name: 'Weekly intensity minutes', data: data5, itemStyle: { opacity: 0.2 },
                             markLine: { data: [{ type: 'max' }, { type: 'average' }] }
                         },
                     ],
@@ -322,6 +331,7 @@ function render() {
 
 // avoid reloading page on button click
 document.addEventListener('click', (e) => {
+    const a = e.target.closest('a');
     if (!a) return;
     e.preventDefault();
     history.pushState(null, '', a.href);
