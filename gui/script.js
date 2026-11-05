@@ -4,7 +4,7 @@ import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 import { createTable, destroyAllTables } from "./scripts/tabulator_utils.js";
 
 // customize categories
-const ALLOWED_PARAMS = ["cat", "sub", "month"];
+const HASH_SEPARATOR = "@"
 const CATEGORIES = {
     "health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
     "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
@@ -290,7 +290,7 @@ function renderBars(cat, sub) {
     for (const c in CATEGORIES) {
         const a = document.createElement('a');
         a.className = 'item' + (c === cat ? ' active' : '');
-        a.href = '?' + new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(location.search)), cat: c, sub: '' });
+        a.href = '#' + [c, '' || ''].join(HASH_SEPARATOR);
         a.textContent = NAMES[c];
         catBar.appendChild(a);
     }
@@ -300,7 +300,7 @@ function renderBars(cat, sub) {
     (CATEGORIES[cat] || []).forEach(s => {
         const a = document.createElement('a');
         a.className = 'item' + (s === sub ? ' active' : '');
-        a.href = '?' + new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(location.search)), cat, sub: s });
+        a.href = '#' + [cat, s || ''].join(HASH_SEPARATOR);
         a.textContent = NAMES[s];
         subBar.appendChild(a);
     });
@@ -308,10 +308,9 @@ function renderBars(cat, sub) {
 
 
 function render() {
-    const params = new URLSearchParams(location.search);
+    const parts = location.hash.slice(1).split(HASH_SEPARATOR);
+    let [cat, sub, state] = parts;
 
-    let cat = params.get("cat");
-    let sub = params.get("sub");
     render.cache ??= {}
 
     // restore cached subcategory if missing
@@ -320,34 +319,19 @@ function render() {
     render.cache.cat = cat;
     render.cache[cat] = sub;
 
-    // rebuild with only the allowed params
-    const clean = new URLSearchParams();
-    for (const key of ALLOWED_PARAMS) {
-        const value = params.get(key);
-        if (value != null) clean.set(key, value);
-    }
-    if (clean.toString() !== params.toString()) {
-        history.replaceState(history.state, '', `?${clean}`);
-    }
+    // force set hash
+    const hash = '#' + (state ? [cat, sub, state] : [cat, sub]).join(HASH_SEPARATOR);
+    if (location.hash !== hash) history.replaceState(history.state, '', hash);
 
     // render category/subcategory
     renderBars(cat, sub)
-    renderGraphs(cat, sub)
+    renderGraphs(cat, sub, state)
 
     // make body visible (avoids artifacts)
     document.body.style.visibility = "";
 }
 
-// avoid reloading page on button click
-document.addEventListener('click', (e) => {
-    const a = e.target.closest('a');
-    if (!a) return;
-    e.preventDefault();
-    history.pushState(null, '', a.href);
-    render();
-});
-
-// use params as the hook to set categories
+// use fragments as the hook to set categories
 window.addEventListener('resize', resizeAll);
-window.addEventListener('popstate', render);
-render();
+window.addEventListener('hashchange', render);
+window.dispatchEvent(new HashChangeEvent('hashchange'));
