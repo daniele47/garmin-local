@@ -72,42 +72,13 @@ export function toggleSamplingFnGen(chart, serieIds, zoomBoundary = 10) {
     }
 }
 
-export async function monthlyGraph(chart, optsFn, date = null, onDataZoomFn = null) {
+export async function monthlyGraph(chart, optsFn, date = null) {
     // show loading animation
     showLoading(chart)
 
     try {
-        // graph cache
-        const DEFAULT_LEGEND_SELECTED = { days: false }
-        chart._monthly_cache ??= { init: false, legendSelected: { ...DEFAULT_LEGEND_SELECTED }, zoom: { start: 0, end: 100 } }
-        chart._monthly_cache.loadCache = () => {
-            chart.setOption({
-                legend: { selected: { ...chart._monthly_cache.legendSelected } },
-                dataZoom: { start: chart._monthly_cache.zoom.start, end: chart._monthly_cache.zoom.end }
-            })
-            const opts = chart.getOption()
-            chart._monthly_cache.onDataZoom({ batch: [{ start: opts.dataZoom[0].start, end: opts.dataZoom[0].end }] })
-        }
-        if (!chart._monthly_cache.init) {
-            chart.on('legendselectchanged', (e) => {
-                chart._monthly_cache.legendSelected = { ...e.selected }
-            });
-            chart.on('restore', () => {
-                chart._monthly_cache.legendSelected = { ...DEFAULT_LEGEND_SELECTED };
-                chart._monthly_cache.zoom = { start: 0, end: 100 }
-                chart._monthly_cache.loadCache()
-            });
-            chart.on('dataZoom', (evt) => {
-                chart._monthly_cache.onDataZoom(evt)
-                const zoom = evt.batch[0]
-                chart._monthly_cache.zoom = { start: zoom.start, end: zoom.end }
-            })
-            chart._monthly_cache.onDataZoom = onDataZoomFn ?? (() => { })
-            chart._monthly_cache.init = true
-        }
-        if (onDataZoomFn !== null) chart._monthly_cache.onDataZoom = onDataZoomFn
-        date ??= chart._monthly_cache.date ?? new Date();
-        chart._monthly_cache.date = date;
+        // default date to current date
+        date ??= new Date()
 
         // load monthly data
         const start = new Date(date.getFullYear(), date.getMonth(), 1, 0, 0, 0)
@@ -180,7 +151,6 @@ export async function monthlyGraph(chart, optsFn, date = null, onDataZoomFn = nu
                         title: 'Prev month',
                         icon: 'path://M15,0 L0,15 L15,30 Z',
                         onclick: () => {
-                            chart._monthly_cache.zoom = { start: 0, end: 100 }
                             monthlyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth() - 1, 1))
                         }
                     },
@@ -253,7 +223,6 @@ export async function monthlyGraph(chart, optsFn, date = null, onDataZoomFn = nu
                                 }
                                 cleanup();
 
-                                chart._monthly_cache.zoom = { start: 0, end: 100 }
                                 monthlyGraph(chart, optsFn, newDate);
                             }
 
@@ -268,7 +237,6 @@ export async function monthlyGraph(chart, optsFn, date = null, onDataZoomFn = nu
                     myNext: {
                         title: 'Next month', icon: 'path://M0,0 L15,15 L0,30Z',
                         onclick: () => {
-                            chart._monthly_cache.zoom = { start: 0, end: 100 }
                             monthlyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth() + 1, 1))
                         }
                     },
@@ -280,9 +248,6 @@ export async function monthlyGraph(chart, optsFn, date = null, onDataZoomFn = nu
             yAxis: { type: 'value' },
             ...opts,
         }, { notMerge: true });
-
-        // load cached options
-        chart._monthly_cache.loadCache()
     }
 
     finally {
