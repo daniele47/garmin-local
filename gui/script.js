@@ -47,7 +47,7 @@ function renderGraphs(cat, sub) {
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} bpm`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} bpm" } },
                 }
-            }, null, toggleSamplingFnGen(MAIN_GRAPH, "heart_rate"))
+            }, null, ["heart_rate"])
         } else if (sub === "stress") {
             monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.stress_level ?? {});
@@ -64,7 +64,7 @@ function renderGraphs(cat, sub) {
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} %`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} %" } },
                 }
-            }, null, toggleSamplingFnGen(MAIN_GRAPH, "stress"))
+            }, null, ["stress"])
         } else if (sub === "respiration") {
             monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.respiration_rate ?? {});
@@ -79,7 +79,7 @@ function renderGraphs(cat, sub) {
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} br/min`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} br/min" } },
                 }
-            }, null, toggleSamplingFnGen(MAIN_GRAPH, "respiration"))
+            }, null, ["respiration"])
         } else if (sub === "spo2") {
             monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.oxygen_saturation ?? {});
@@ -91,7 +91,7 @@ function renderGraphs(cat, sub) {
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} %`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} %" }, scale: true },
                 }
-            }, null, toggleSamplingFnGen(MAIN_GRAPH, "spo2"))
+            }, null, ["spo2"])
         } else if (sub === "sleep") {
             monthlyGraph(MAIN_GRAPH, (monthlyData, processData, clampDate) => {
                 let data1 = [];
