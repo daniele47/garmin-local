@@ -316,7 +316,7 @@ function renderBars(cat, sub) {
 
 function render() {
     const parts = location.hash.slice(1).split(HASH_SEPARATOR);
-    let [cat, sub, state] = parts;
+    let [cat, sub] = parts;
 
     render.cache ??= {}
 
@@ -327,12 +327,12 @@ function render() {
     render.cache[cat] = sub;
 
     // force set hash
-    const hash = '#' + (state ? [cat, sub, state] : [cat, sub]).join(HASH_SEPARATOR);
+    const hash = '#' + [cat, sub].join(HASH_SEPARATOR);
     if (location.pathname + location.search + location.hash !== `${location.pathname}${hash}`) history.replaceState(history.state, '', `${location.pathname}${hash}`);
 
     // render category/subcategory
     renderBars(cat, sub)
-    renderGraphs(cat, sub, state)
+    renderGraphs(cat, sub)
 
     // make body visible (avoids artifacts)
     document.body.style.visibility = "";
