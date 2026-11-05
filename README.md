@@ -14,6 +14,8 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## IDEAS
 
+- GO BACK to using hash fragments, just expand them to include the month or whatnot
+
 special handling:
     - add some tabular data:
         - `sleep` and `hrv` 
