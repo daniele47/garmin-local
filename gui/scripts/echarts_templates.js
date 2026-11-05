@@ -58,20 +58,6 @@ export function generateCustomAreaOpts(
     };
 }
 
-export function toggleSamplingFnGen(chart, serieIds, zoomBoundary = 10) {
-    let sampling = 'lttb'
-    const ids = Array.isArray(serieIds) ? serieIds : [serieIds];
-    return function(evt) {
-        const dz = evt.batch ? evt.batch[0] : evt;
-        const next = (dz.end - dz.start) < zoomBoundary ? false : 'lttb';
-        if (next === sampling) return;
-        sampling = next;
-        chart.setOption({
-            series: ids.map(id => ({ id, sampling: next }))
-        });
-    }
-}
-
 export async function monthlyGraph(chart, optsFn, date = null) {
     // show loading animation
     showLoading(chart)
