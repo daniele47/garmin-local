@@ -320,6 +320,14 @@ function render() {
     document.body.style.visibility = "";
 }
 
+// avoid reloading page on button click
+document.addEventListener('click', (e) => {
+    if (!a) return;
+    e.preventDefault();
+    history.pushState(null, '', a.href);
+    render();
+});
+
 // use params as the hook to set categories
 window.addEventListener('resize', resizeAll);
 window.addEventListener('popstate', render);
