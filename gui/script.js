@@ -1,9 +1,9 @@
 import { createGraph, resizeAll, destroyAllGraphs } from "/scripts/echarts_utils.js"
 import { monthlyGraph, generateCustomAreaOpts } from "/scripts/echarts_templates.js"
 import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
-import { createTable, destroyAllTables } from "./scripts/tabulator_utils.js";
+import { destroyAllTables } from "./scripts/tabulator_utils.js";
 import { monthlyTable } from "./scripts/tabulator_templates.js";
-import { dateToHourMinuteSecond, dateToYearMonthDay } from "./scripts/utils_time.js";
+import { dateToHourMinuteSecond, dateToYearMonthDay, secondsToHourMinuteSecond } from "./scripts/utils_time.js";
 
 // customize categories
 const HASH_SEPARATOR = "@"
@@ -346,6 +346,7 @@ function renderGraphs(cat, sub) {
                 const data = sleeps.map(e => ({
                     start: e[1].start,
                     end: e[1].end,
+                    duration: secondsToHourMinuteSecond((e[1].end - e[1].start) / 1000),
                 }))
                 return {
                     layout: "fitColumns",
@@ -358,6 +359,7 @@ function renderGraphs(cat, sub) {
                             title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(),
                             formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
                         },
+                        { title: "Duration", field: "duration" },
                     ],
                     data,
                 }
