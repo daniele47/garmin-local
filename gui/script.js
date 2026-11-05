@@ -320,7 +320,7 @@ function render() {
 
     // force set hash
     const hash = '#' + (state ? [cat, sub, state] : [cat, sub]).join(HASH_SEPARATOR);
-    if (location.hash !== hash) history.replaceState(history.state, '', hash);
+    if (location.pathname + location.search + location.hash !== `${location.pathname}${hash}`) history.replaceState(history.state, '', `${location.pathname}${hash}`);
 
     // render category/subcategory
     renderBars(cat, sub)
