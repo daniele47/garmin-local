@@ -336,17 +336,19 @@ function renderGraphs(cat, sub) {
             })
         } else if (sub === "sleep") {
             monthlyTable("#main", (monthlyData, processData) => {
-                const sleeps = processData((monthlyData?.sleep ?? [])
-                    .filter(s => s.levels.length)
-                    .map(e => {
+                const filteredSleeps = (monthlyData?.sleep ?? []).filter(s => s.levels.length)
+                const sleeps = processData(filteredSleeps
+                    .map((e, idk) => {
                         e.start = new Date(e.levels.at(0).time_range.start)
                         e.end = new Date(e.levels.at(-1).time_range.end)
+                        if (idk > 0) e.uptime = e.start - new Date(filteredSleeps[idk - 1].levels.at(-1).time_range.end)
                         return [new Date(e.start), e]
                     }))
                 const data = sleeps.map(e => ({
                     start: e[1].start,
                     end: e[1].end,
                     duration: secondsToHourMinuteSecond((e[1].end - e[1].start) / 1000),
+                    uptime: secondsToHourMinuteSecond(e[1].uptime/1000),
                 }))
                 return {
                     layout: "fitColumns",
@@ -360,6 +362,7 @@ function renderGraphs(cat, sub) {
                             formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
                         },
                         { title: "Duration", field: "duration" },
+                        { title: "Uptime", field: "uptime" },
                     ],
                     data,
                 }
