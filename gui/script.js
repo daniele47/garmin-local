@@ -46,7 +46,6 @@ function renderGraphs(cat, sub) {
     } else if (cat === "tables") {
         if (MAIN_TABLE === null) {
             clean_main_div()
-            MAIN_TABLE = createTable(document.getElementById("main"))
         }
         destroyAllGraphs()
         MAIN_GRAPH = null
