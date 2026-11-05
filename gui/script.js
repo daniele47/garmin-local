@@ -126,6 +126,7 @@ function renderGraphs(cat, sub) {
                 let data3 = [];
                 let data4 = [];
                 let data5 = [];
+                let data6 = [];
                 for (const hrv of monthlyData?.hrv ?? []) {
                     let values = Object.entries(hrv.values)
                     for (const [time, value] of values) {
@@ -137,11 +138,13 @@ function renderGraphs(cat, sub) {
                     data3.push([start, hrv.stats.baseline_balanced_lower])
                     data4.push([start, hrv.stats.baseline_balanced_upper - hrv.stats.baseline_balanced_lower])
                     data5.push([start, hrv.stats.baseline_low_upper])
+                    data6.push([start, hrv.stats.baseline_balanced_upper])
                     if (start !== end) {
                         data2.push([end, hrv.stats.weekly_average])
                         data3.push([end, hrv.stats.baseline_balanced_lower])
                         data4.push([end, hrv.stats.baseline_balanced_upper - hrv.stats.baseline_balanced_lower])
                         data5.push([end, hrv.stats.baseline_low_upper])
+                        data6.push([end, hrv.stats.baseline_balanced_upper])
                     }
                 }
                 data1 = processData(data1)
@@ -149,13 +152,15 @@ function renderGraphs(cat, sub) {
                 data3 = processData(data3)
                 data4 = processData(data4)
                 data5 = processData(data5)
+                data6 = processData(data6)
                 return {
                     color: [COLORS.dark_blue, COLORS.blue, COLORS.green, COLORS.red],
                     series: [
                         { id: "hrv", type: "line", showSymbol: false, data: data1, name: "Heart rate variancy" },
                         { id: "hrv_weekly_avg", type: "line", showSymbol: false, data: data2, name: "Heart rate variancy weekly average" },
-                        { id: "hrv_bal_lower", type: "line", stack: "bal", showSymbol: false, data: data3, name: "Hrv balanced", tooltip: { show: false } },
-                        { id: "hrv_bal_upper", type: "line", stack: "bal", showSymbol: false, data: data4, name: "Hrv balanced", areaStyle: { opacity: 0.1 }, tooltip: { show: false } },
+                        { id: "hrv_bal_lower", type: "line", stack: "bal", showSymbol: false, data: data3, name: "Hrv balanced", },
+                        { id: "hrv_bal_upper_area", type: "line", stack: "bal", showSymbol: false, data: data4, name: "Hrv balanced", areaStyle: { opacity: 0.1 }, tooltip: { show: false } },
+                        { id: "hrv_bal_upper", type: "line", showSymbol: false, data: data6, name: "Hrv balanced" },
                         { id: "hrv_low_upper", type: "line", showSymbol: false, data: data5, name: "Hrv low", areaStyle: { opacity: 0.1 } },
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} ms`, },
