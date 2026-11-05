@@ -11,3 +11,9 @@ export function yearMonthToDate(str) {
     if (Number.isNaN(y) || Number.isNaN(m)) return null;
     return new Date(y, m - 1, 1);
 }
+
+let month = new Date();
+export function globalMonth(update = null) {
+    if (update != null) month = update;
+    return month;
+}

@@ -1,5 +1,6 @@
 import { loadMonth } from "./utils_loader.js"
 import { filterByDate, accumulateByDay } from "./utils_data.js"
+import { globalMonth } from "./utils_time.js"
 
 export function showLoading(chart) {
     chart.showLoading({
@@ -64,7 +65,7 @@ export async function monthlyGraph(chart, optsFn, date = null) {
 
     try {
         // default date to current date
-        date ??= new Date()
+        date = globalMonth(date)
 
         // load monthly data
         const start = new Date(date.getFullYear(), date.getMonth(), 1, 0, 0, 0)
