@@ -14,6 +14,8 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## IDEAS
 
+- add extra parsing to derive missing?
+
 special handling:
     - add some tabular data:
         - `sleep` and `hrv` 
