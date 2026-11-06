@@ -15,8 +15,6 @@ This project aims to replace garmin connect for data visualization, using garmin
 ## IDEAS
 
 special handling:
-    - add some tabular data:
-        - `activities` (allow clicking each to view in details)
     - `activity` (NOTE: for maps, allow toggling the tiles, to see path/heat map better)
         - single activity visualization with maps and all sort of stats and graphs
         - list of ALL `activities` -> when parsing store needed stats about each activity into a global `activity.json.gz` file
