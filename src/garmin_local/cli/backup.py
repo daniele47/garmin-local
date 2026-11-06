@@ -124,6 +124,7 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
         for activity in wellness.activity:
             if activity.extras.name is None:
                 count += 1
+                _LOG.debug("Generating extras for activity %d...", count)
                 act_coords = []
                 geoncode = None
                 first_coord_found = False
@@ -142,7 +143,6 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
                 if act_coords:
                     activity.extras.svg_breadcumbs = coords_into_svg_breadcumb(act_coords)
                 activity.extras.name = name
-                print(f"{count}: {activity.extras.name} {activity.extras.city} {activity.extras.country}")
         if (tr := wellness.time_range()) is None:
             continue
         start = tr.start - timedelta(days=8)
