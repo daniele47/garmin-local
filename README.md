@@ -18,8 +18,6 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 special handling:
     - add some tabular data:
-        - `sleep` and `hrv` 
-        - `steps`, `floors up/down`, `intensity minutes`, `calories`
         - `activities` (allow clicking each to view in details)
     - `activity` (NOTE: for maps, allow toggling the tiles, to see path/heat map better)
         - single activity visualization with maps and all sort of stats and graphs
