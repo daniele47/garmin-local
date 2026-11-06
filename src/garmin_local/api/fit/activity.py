@@ -111,7 +111,7 @@ class ActivityPayload(BaseModel):
     splits_stats: dict[SplitKind, Seconds] = {}
     pauses: list[Pause] = []
     points: SortedDict[datetime, TrackPoint] = SortedDict()
-    extras: ActivityExtras | None = None
+    extras: ActivityExtras = ActivityExtras()
 
     @field_validator("sessions", "laps", "splits", "pauses", mode="after")
     def _check_time_ranges(cls, v):

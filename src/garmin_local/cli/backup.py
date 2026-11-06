@@ -6,7 +6,7 @@ from filecmp import cmp
 from json import dumps, loads
 from pathlib import Path
 
-from garmin_local.api.fit.activity import ActivityPayload
+from garmin_local.api.fit.activity import ActivityExtras, ActivityPayload
 from garmin_local.utils.compute import coords_into_svg_breadcumb
 
 from ..api.fit.wellness import WellnessPayload, merge_wellness_payloads
@@ -118,8 +118,31 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
     # put all wellnesses in their month
     wellength = len(wellnesses)
     _LOG.info("Collecting %d files into monthly data...", wellength)
+    count = 0
     for wellness_file in wellnesses:
         wellness = WellnessPayload.model_validate_json(read_maybe_compressed_text(parsed_dir / wellness_file))
+        for activity in wellness.activity:
+            if activity.extras.name is None:
+                count += 1
+                act_coords = []
+                geoncode = None
+                first_coord_found = False
+                for point in activity.points.values():
+                    if point.latitude is not None and point.longitude is not None:
+                        act_coords.append([point.longitude, point.latitude])
+                        if not first_coord_found:
+                            geoncode = query_reverse_geocoder([(point.latitude, point.longitude)])
+                            first_coord_found = True
+                sports = {s.sport for s in activity.sessions}
+                name = "-".join(sorted(sports))
+                if geoncode:
+                    activity.extras.city = geoncode[0]["name"]
+                    activity.extras.country = geoncode[0]["cc"]
+                    name = f"{geoncode[0]['name']} {name}"
+                if act_coords:
+                    activity.extras.svg_breadcumbs = coords_into_svg_breadcumb(act_coords)
+                activity.extras.name = name
+                print(f"{count}: {activity.extras.name} {activity.extras.city} {activity.extras.country}")
         if (tr := wellness.time_range()) is None:
             continue
         start = tr.start - timedelta(days=8)
@@ -145,6 +168,11 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
         _LOG.info("Month %s parsed and written to file: %s", month, monthly_path)
         json = WellnessPayload.model_validate(month_well).model_dump_json(indent=JSON_INDENT)
         write_compressed(monthly_path, json)
+
+    if count == 0:
+        _LOG.info("No new activity found!")
+    else:
+        _LOG.info("New Activity found and generated extras for: %d", count)
 
     wellnesses.clear()
 
