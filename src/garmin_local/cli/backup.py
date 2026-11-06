@@ -84,7 +84,6 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool,
     CHUNK_SIZE = 1000
     already_parsed = []
     collected_monthly = []
-    collected_allact = []
     if parsed_month_metadata_file.is_file():
         try:
             already_parsed = loads(read_maybe_compressed_text(parsed_month_metadata_file))["collected_files_monthly"]
@@ -103,86 +102,9 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool,
         _LOG.info("All files are already collected!")
     collected_monthly = sorted({str(s) for s in already_parsed} | {str(s) for s in files_to_parse})
 
-    # (2) parse all_activities
-    already_parsed = []
-    if parsed_month_metadata_file.is_file():
-        try:
-            already_parsed = loads(read_maybe_compressed_text(parsed_month_metadata_file))["collected_files_all_activities"]
-            _LOG.info("Loading already parsed file names from '%s'...", parsed_month_metadata_file)
-        except Exception as e:
-            _LOG.warn("Ignored invalid metadata file (%s) for error: '%s'", parsed_month_metadata_file, e)
-    files_to_parse = sorted(set(_find_files(parsed_dir, dirs=ACTIVITY_DIRS)) - {Path(f) for f in already_parsed})
-    nfiles_to_parse = len(files_to_parse)
-    if skip_aggregated:
-        _LOG.info("Not parsing aggregated files, as specified via flag!")
-    elif nfiles_to_parse > 0:
-        for i in range(0, nfiles_to_parse, CHUNK_SIZE):
-            to_parse = files_to_parse[i : i + CHUNK_SIZE]
-            _parse_all_activities(to_parse, parsed_dir, parsed_monthly_dir)
-    else:
-        _LOG.info("All files are already collected!")
-    collected_allact = sorted({str(s) for s in already_parsed} | {str(s) for s in files_to_parse})
-
     # write metadata json file
-    json_metadata = {
-        "collected_files_monthly": collected_monthly,
-        "collected_files_all_activities": collected_allact,
-    }
+    json_metadata = {"collected_files_monthly": collected_monthly}
     write_compressed(parsed_month_metadata_file, dumps(json_metadata, indent=JSON_INDENT))
-
-
-def _parse_all_activities(wellnesses: list, parsed_dir: Path, parsed_monthly_dir: Path):
-    activities_file = parsed_monthly_dir / PARSED_ACTIVITY_FILE
-
-    wellength = len(wellnesses)
-    _LOG.info("Collecting %d files into all activities data...", wellength)
-
-    # parse all activities file
-    all_activities = []
-    if activities_file.is_file():
-        all_activities = WellnessPayload.model_validate_json(read_maybe_compressed_text(activities_file)).activity
-        _LOG.info("Current '%s' all activities file was parsed (%d activities found)!", activities_file, len(all_activities))
-
-    # parse all wellness files
-    coords = []
-    dups = 0
-    new = 0
-    for wellness_file in wellnesses:
-        wellness = WellnessPayload.model_validate_json(read_maybe_compressed_text(parsed_dir / wellness_file))
-        for activity in wellness.activity:
-            if activity.time_range().start in (i.time_range().start for i in all_activities):
-                dups += 1
-                continue
-            new += 1
-            extra_name = "-".join(session.sport for session in activity.sessions)
-            act_coords = []
-            first_coord_found = False
-            for point in activity.points.values():
-                if point.latitude is not None and point.longitude is not None:
-                    act_coords.append([point.longitude, point.latitude])
-                    if not first_coord_found:
-                        coords.append((point.latitude, point.longitude))
-                        first_coord_found = True
-            svg_breadcumb = coords_into_svg_breadcumb(act_coords)
-            all_activities.append(ActivityPayload(sessions=activity.sessions, extras={"name": extra_name, "svg_breadcumbs": svg_breadcumb}))
-    filtered_coords = [i for i in coords if i is not None]
-    _LOG.info("Querying %d coordinates to get closest cities...", len(filtered_coords))
-    cities = query_reverse_geocoder(filtered_coords) if filtered_coords else []
-
-    # set activity names (a mix of city + sport)
-    i = -1
-    for city in cities:
-        i += 1
-        if coords[i] is None:
-            continue
-        all_activities[i].extras.name = f"{city['name']} ({city['cc']}) {all_activities[i].extras.name}"
-
-    # update all activities file
-    model_activities = WellnessPayload(activity=all_activities)
-    _LOG.info(
-        "Updated '%s' all activities file (%d activities total, %d new, %d duplicates)!", activities_file, len(model_activities.activity), new, dups
-    )
-    write_compressed(activities_file, model_activities.model_dump_json(indent=JSON_INDENT))
 
 
 def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_dir: Path):

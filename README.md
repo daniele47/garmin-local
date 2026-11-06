@@ -14,9 +14,6 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## IDEAS
 
-- NOTE: keep EVERYTHING in monthly views (otherwise costs might easily explode)
-    - remove `all_activities`, just have monthly (and compute extras there!)
-
 special handling:
     - add some tabular data:
         - `sleep` and `hrv` 
