@@ -23,6 +23,7 @@ export function dateToHourMinuteSecond(date) {
 }
 
 export function secondsToHourMinuteSecond(seconds) {
+    if (Number.isNaN(seconds)) { return "-" }
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
     seconds = seconds % 60;
