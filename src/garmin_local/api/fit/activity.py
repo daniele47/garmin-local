@@ -11,6 +11,8 @@ from ..shared.values import *
 
 class ActivityExtras(BaseModel):
     name: str | None = None
+    city: str | None = None
+    country: str | None = None
     svg_breadcumbs: str | None = None
 
 
@@ -109,7 +111,7 @@ class ActivityPayload(BaseModel):
     splits_stats: dict[SplitKind, Seconds] = {}
     pauses: list[Pause] = []
     points: SortedDict[datetime, TrackPoint] = SortedDict()
-    extras: ActivityExtras = ActivityExtras()
+    extras: ActivityExtras | None = None
 
     @field_validator("sessions", "laps", "splits", "pauses", mode="after")
     def _check_time_ranges(cls, v):
