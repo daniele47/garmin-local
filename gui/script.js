@@ -289,7 +289,7 @@ function renderGraphs(cat, sub) {
         }
     } else if (cat === "tables") {
         if (sub === "movement") {
-            monthlyTable("#main", (monthlyData, processData) => {
+            monthlyTable(document.getElementById("main"), (monthlyData, processData) => {
                 const metrics = {
                     steps: reduceByDay(processData(Object.entries(monthlyData?.monitoring?.steps ?? {}), true), Math.max),
                     floors_up: reduceByDay(processData(Object.entries(monthlyData?.monitoring?.floors_up ?? {}), true), Math.max),
@@ -335,7 +335,7 @@ function renderGraphs(cat, sub) {
                 }
             })
         } else if (sub === "sleep") {
-            monthlyTable("#main", (monthlyData, processData) => {
+            monthlyTable(document.getElementById("main"), (monthlyData, processData) => {
                 const filteredSleeps = (monthlyData?.sleep ?? []).filter(s => s.levels.length)
                 const sleeps = processData(filteredSleeps
                     .map((e, idk) => {
