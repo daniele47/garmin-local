@@ -37,7 +37,7 @@ export async function monthlyTable(tableDom, optsFn, date = null) {
     monthInput.id = "setmonth";
     monthInput.type = "text";
     monthInput.placeholder = "YYYY-MM";
-    monthInput.value = "2026-11";
+    monthInput.value = date.toLocaleString("en-US", { month: "long", year: "numeric" });
     const tableDiv = document.createElement("div");
     tableDom.appendChild(toolbar);
     tableDom.appendChild(tableDiv);
