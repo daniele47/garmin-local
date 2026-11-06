@@ -317,7 +317,7 @@ function renderGraphs(cat, sub) {
                 }
 
                 return {
-                    layout: "fitColumns",
+                    layout: "fitDataTable",
                     columns: [
                         {
                             title: "Date", field: "date", sorter: (a, b) => a.getTime() - b.getTime(),
@@ -360,7 +360,7 @@ function renderGraphs(cat, sub) {
                         deep_dur: total_sleep_level(e[1].levels, "deep"),
                     }))
                 return {
-                    layout: "fitColumns",
+                    layout: "fitDataTable",
                     columns: [
                         {
                             title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(),
@@ -402,7 +402,7 @@ function renderGraphs(cat, sub) {
                     last_night_average: e[1].stats.last_night_average,
                 }))
                 return {
-                    layout: "fitColumns",
+                    layout: "fitDataTable",
                     columns: [
                         {
                             title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(),
@@ -439,6 +439,7 @@ function renderGraphs(cat, sub) {
                 const sessions = activities.flatMap(([a, b]) => {
                     const arrays = []
                     for (const session of b.sessions) { arrays.push([a, b, session]) }
+                    console.log(arrays[0][2])
                     return arrays
                 })
                 const data = sessions.map(e => ({
@@ -447,10 +448,14 @@ function renderGraphs(cat, sub) {
                     country: e[1].extras.country,
                     start: new Date(e[2].time_range.start),
                     end: new Date(e[2].time_range.end),
-                    duration: secondsToHourMinuteSecond(((new Date(e[2].time_range.end) - new Date(e[2].time_range.start)) / 1000)),
+                    duration: secondsToHourMinuteSecond(e[2].total_time),
+                    timer: secondsToHourMinuteSecond(e[2].total_timer_time),
+                    avg_speed: e[2].avg_speed,
+                    avg_moving_speed: e[2].avg_moving_speed,
+                    avg_heart_rate: e[2].avg_heart_rate,
                 }))
                 return {
-                    layout: "fitColumns",
+                    layout: "fitDataTable",
                     columns: [
                         { title: "Name", field: "name" },
                         { title: "City", field: "city" },
@@ -464,6 +469,10 @@ function renderGraphs(cat, sub) {
                             formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
                         },
                         { title: "Duration", field: "duration" },
+                        { title: "Timer", field: "timer" },
+                        { title: "Avg Speed", field: "avg_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
+                        { title: "Avg Moving speed", field: "avg_moving_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
+                        { title: "Avg Heart rate", field: "avg_heart_rate" },
                     ],
                     data,
                 }
