@@ -60,8 +60,6 @@ body.ready {
     background: #34506a;
 }
 
-/* Label + its divider live inside an opaque, sticky box so items
-   scrolled left are hidden behind it before they can reach the line. */
 .bar>.label {
     flex: 0 0 132px;
     width: 132px;
@@ -80,7 +78,6 @@ body.ready {
     left: 0;
     z-index: 2;
     background: inherit;
-    /* no margin: the space to the right of the divider is now inside this box */
     margin-right: 14px;
     padding-right: 14px;
     border-right: 1px solid #2e4a62;
@@ -148,6 +145,96 @@ body.ready {
     display: block;
 }
 
+#toolbar {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 14px;
+    background: #141a24;
+    border-bottom: 1px solid #1f2b3a;
+    flex: 0 0 auto;
+    user-select: none;
+}
+
+#gotoprev,
+#gotonext {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    background: #1a2632;
+    border: 1px solid #2e4a62;
+    border-radius: 4px;
+    color: #8fa4b8;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+#gotoprev:hover,
+#gotonext:hover {
+    background: #22384d;
+    color: #d6e4f0;
+    border-color: #34506a;
+}
+
+#gotoprev:active,
+#gotonext:active {
+    background: #1a2632;
+    transform: translateY(1px);
+}
+
+#gotoprev::before {
+    content: "\2039";
+}
+
+#gotonext::after {
+    content: "\203A";
+}
+
+#setmonth {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    padding: 0 14px;
+    margin: 0 auto;
+    background: #1f2b3a;
+    border: 1px solid #2e4a62;
+    border-radius: 4px;
+    color: #c8dced;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: text;
+    flex: 0 0 auto;
+    outline: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+#setmonth:hover {
+    background: #263a4f;
+    border-color: #34506a;
+}
+
+#setmonth[contenteditable="true"] {
+    background: #111823;
+    border-color: #5ab0e0;
+    color: #e6e6e6;
+    cursor: text;
+}
+
+#setmonth[contenteditable="true"]:empty::before {
+    content: attr(data-placeholder);
+    color: #6b8ba8;
+}
+
 @media (max-width: 600px) {
     .bar {
         height: 30px;
@@ -172,7 +259,6 @@ body.ready {
     }
 }
 
-/* custom date prompt */
 .gprompt-overlay {
     position: fixed;
     inset: 0;
