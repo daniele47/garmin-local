@@ -71,6 +71,7 @@ export async function monthlyTable(tableDom, optsFn, date = null) {
         monthlyTable(tableDom, optsFn, d);
     });
     const tableDiv = document.createElement("div");
+    tableDiv.id = "tableDiv"
     tableDom.appendChild(toolbar);
     tableDom.appendChild(tableDiv);
     toolbar.appendChild(prev);
