@@ -36,8 +36,40 @@ export async function monthlyTable(tableDom, optsFn, date = null) {
     const monthInput = document.createElement("input");
     monthInput.id = "setmonth";
     monthInput.type = "text";
-    monthInput.placeholder = "YYYY-MM";
-    monthInput.value = date.toLocaleString("en-US", { month: "long", year: "numeric" });
+    const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const display = d => d.toLocaleString("en-US", { month: "long", year: "numeric" });
+    monthInput.placeholder = fmt(new Date());
+    monthInput.value = display(date);
+    monthInput.addEventListener("focus", () => {
+        monthInput.value = fmt(date);
+        monthInput.select();
+    });
+    monthInput.addEventListener("blur", () => {
+        monthInput.value = display(date);
+    });
+    monthInput.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            monthInput.blur();
+            return;
+        }
+        if (e.key !== "Enter") return;
+        if (monthInput.value.trim() === "") {
+            monthInput.blur();
+            tableDom.innerHTML = "";
+            monthlyTable(tableDom, optsFn, new Date());
+            return;
+        }
+        const m = monthInput.value.match(/^(\d{4})-(\d{1,2})$/);
+        if (!m) {
+            monthInput.value = display(date);
+            monthInput.blur();
+            return;
+        }
+        const d = new Date(Number(m[1]), Number(m[2]) - 1, 1);
+        monthInput.blur();
+        tableDom.innerHTML = "";
+        monthlyTable(tableDom, optsFn, d);
+    });
     const tableDiv = document.createElement("div");
     tableDom.appendChild(toolbar);
     tableDom.appendChild(tableDiv);
