@@ -445,8 +445,8 @@ function renderGraphs(cat, sub) {
                     name: e[1].extras.name,
                     city: e[1].extras.city,
                     country: e[1].extras.country,
-                    start: e[2].time_range.start,
-                    end: e[2].time_range.end,
+                    start: new Date(e[2].time_range.start),
+                    end: new Date(e[2].time_range.end),
                     duration: secondsToHourMinuteSecond(((new Date(e[2].time_range.end) - new Date(e[2].time_range.start)) / 1000)),
                 }))
                 return {
