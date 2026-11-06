@@ -6,9 +6,6 @@ from filecmp import cmp
 from json import dumps, loads
 from pathlib import Path
 
-from garmin_local.api.fit.activity import ActivityExtras, ActivityPayload
-from garmin_local.utils.compute import coords_into_svg_breadcumb
-
 from ..api.fit.wellness import WellnessPayload, merge_wellness_payloads
 from ..cli.prompt import Prompt
 from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness

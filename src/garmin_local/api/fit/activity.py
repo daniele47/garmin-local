@@ -4,7 +4,9 @@ from itertools import chain, pairwise
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sortedcontainers_pydantic import SortedDict
 
-from ...utils.compute import compute_coords_distance
+from garmin_local.cli.utils import query_reverse_geocoder
+
+from ...utils.compute import compute_coords_distance, coords_into_svg_breadcumb
 from ..shared.time_range import TimeRange
 from ..shared.values import *
 
@@ -195,33 +197,26 @@ class ActivityPayload(BaseModel):
             _derive_segment(lap, self.points, self.pauses)
 
         # derive extras
-        # for activity in wellness.activity:
-        # if activity.extras.name is None:
-        #     count += 1
-        #     _LOG.debug("Generating extras for activity %d...", count)
-        #     act_coords = []
-        #     geoncode = None
-        #     first_coord_found = False
-        #     for point in activity.points.values():
-        #         if point.latitude is not None and point.longitude is not None:
-        #             act_coords.append([point.longitude, point.latitude])
-        #             if not first_coord_found:
-        #                 geoncode = query_reverse_geocoder([(point.latitude, point.longitude)])
-        #                 first_coord_found = True
-        #     sports = {s.sport for s in activity.sessions}
-        #     name = "-".join(sorted(sports))
-        #     if geoncode:
-        #         activity.extras.city = geoncode[0]["name"]
-        #         activity.extras.country = geoncode[0]["cc"]
-        #         name = f"{geoncode[0]['name']} {name}"
-        #     if act_coords:
-        #         activity.extras.svg_breadcumbs = coords_into_svg_breadcumb(act_coords)
-        #     activity.extras.name = name
-        #
         if self.extras.name is None:
-            ...
+            geoncode = None
+            for point in self.points.values():
+                if point.latitude is not None and point.longitude is not None:
+                    geoncode = query_reverse_geocoder([(point.latitude, point.longitude)])
+                    break
+            sports = {s.sport for s in self.sessions}
+            name = "-".join(sorted(sports))
+            if geoncode:
+                self.extras.city = geoncode[0]["name"]
+                self.extras.country = geoncode[0]["cc"]
+                name = f"{geoncode[0]['name']} {name}"
+            self.extras.name = name
         if self.extras.svg_breadcumbs is None:
-            ...
+            act_coords = []
+            for point in self.points.values():
+                if point.latitude is not None and point.longitude is not None:
+                    act_coords.append([point.longitude, point.latitude])
+            if act_coords:
+                self.extras.svg_breadcumbs = coords_into_svg_breadcumb(act_coords)
 
         # validate for excess of caution
         return ActivityPayload.model_validate(self)
