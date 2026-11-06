@@ -194,6 +194,35 @@ class ActivityPayload(BaseModel):
         for lap in self.laps:
             _derive_segment(lap, self.points, self.pauses)
 
+        # derive extras
+        # for activity in wellness.activity:
+        # if activity.extras.name is None:
+        #     count += 1
+        #     _LOG.debug("Generating extras for activity %d...", count)
+        #     act_coords = []
+        #     geoncode = None
+        #     first_coord_found = False
+        #     for point in activity.points.values():
+        #         if point.latitude is not None and point.longitude is not None:
+        #             act_coords.append([point.longitude, point.latitude])
+        #             if not first_coord_found:
+        #                 geoncode = query_reverse_geocoder([(point.latitude, point.longitude)])
+        #                 first_coord_found = True
+        #     sports = {s.sport for s in activity.sessions}
+        #     name = "-".join(sorted(sports))
+        #     if geoncode:
+        #         activity.extras.city = geoncode[0]["name"]
+        #         activity.extras.country = geoncode[0]["cc"]
+        #         name = f"{geoncode[0]['name']} {name}"
+        #     if act_coords:
+        #         activity.extras.svg_breadcumbs = coords_into_svg_breadcumb(act_coords)
+        #     activity.extras.name = name
+        #
+        if self.extras.name is None:
+            ...
+        if self.extras.svg_breadcumbs is None:
+            ...
+
         # validate for excess of caution
         return ActivityPayload.model_validate(self)
 

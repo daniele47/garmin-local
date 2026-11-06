@@ -14,8 +14,6 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## IDEAS
 
-- add extra parsing to derive missing?
-
 special handling:
     - add some tabular data:
         - `activities` (allow clicking each to view in details)
