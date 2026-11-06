@@ -4,8 +4,6 @@ from itertools import chain, pairwise
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sortedcontainers_pydantic import SortedDict
 
-from garmin_local.cli.utils import query_reverse_geocoder
-
 from ...utils.compute import compute_coords_distance, coords_into_svg_breadcumb
 from ..shared.time_range import TimeRange
 from ..shared.values import *
@@ -198,6 +196,8 @@ class ActivityPayload(BaseModel):
 
         # derive extras
         if self.extras.name is None:
+            from garmin_local.cli.utils import query_reverse_geocoder
+
             geoncode = None
             for point in self.points.values():
                 if point.latitude is not None and point.longitude is not None:
