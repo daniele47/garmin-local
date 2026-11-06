@@ -21,8 +21,18 @@ export async function monthlyTable(tableDom, optsFn, date = null) {
     toolbar.id = "toolbar"
     const prev = document.createElement("div");
     prev.id = "gotoprev"
+    prev.addEventListener("click", () => {
+        const d = new Date(date.getFullYear(), date.getMonth() - 1, 1);
+        tableDom.innerHTML = "";
+        monthlyTable(tableDom, optsFn, d);
+    });
     const next = document.createElement("div");
     next.id = "gotonext"
+    next.addEventListener("click", () => {
+        const d = new Date(date.getFullYear(), date.getMonth() + 1, 1);
+        tableDom.innerHTML = "";
+        monthlyTable(tableDom, optsFn, d);
+    });
     const monthInput = document.createElement("input");
     monthInput.id = "setmonth";
     monthInput.type = "text";
