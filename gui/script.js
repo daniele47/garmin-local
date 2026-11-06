@@ -429,6 +429,45 @@ function renderGraphs(cat, sub) {
                     data,
                 }
             })
+        } else if (sub == "activity") {
+            monthlyTable(document.getElementById("main"), (monthlyData, processData) => {
+                const activities = processData((monthlyData?.activity ?? []).map(e => {
+                    e.start = new Date(e.sessions.at(0).time_range.start)
+                    e.end = new Date(e.sessions.at(-1).time_range.end)
+                    return [new Date(e.start), e]
+                }))
+                const sessions = activities.flatMap(([a, b]) => {
+                    const arrays = []
+                    for (const session of b.sessions) { arrays.push([a, b, session]) }
+                    return arrays
+                })
+                const data = sessions.map(e => ({
+                    name: e[1].extras.name,
+                    city: e[1].extras.city,
+                    country: e[1].extras.country,
+                    start: e[2].time_range.start,
+                    end: e[2].time_range.end,
+                    duration: secondsToHourMinuteSecond(((new Date(e[2].time_range.end) - new Date(e[2].time_range.start)) / 1000)),
+                }))
+                return {
+                    layout: "fitColumns",
+                    columns: [
+                        { title: "Name", field: "name" },
+                        { title: "City", field: "city" },
+                        { title: "Country", field: "country" },
+                        {
+                            title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(),
+                            formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
+                        },
+                        {
+                            title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(),
+                            formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
+                        },
+                        { title: "Duration", field: "duration" },
+                    ],
+                    data,
+                }
+            })
         }
     }
 }
