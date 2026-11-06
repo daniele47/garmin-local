@@ -375,8 +375,8 @@ function renderGraphs(cat, sub) {
                         { title: "Score", field: "score" },
                         { title: "Awake duration", field: "awake_dur" },
                         { title: "Rem duration", field: "rem_dur" },
-                        { title: "Light_duration", field: "light_dur" },
-                        { title: "Deep_duration", field: "deep_dur" },
+                        { title: "Light duration", field: "light_dur" },
+                        { title: "Deep duration", field: "deep_dur" },
                     ],
                     data,
                 }
