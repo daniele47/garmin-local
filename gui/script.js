@@ -344,13 +344,21 @@ function renderGraphs(cat, sub) {
                         if (idk > 0) e.uptime = e.start - new Date(filteredSleeps[idk - 1].levels.at(-1).time_range.end)
                         return [new Date(e.start), e]
                     }))
-                const data = sleeps.map(e => ({
-                    start: e[1].start,
-                    end: e[1].end,
-                    duration: secondsToHourMinuteSecond((e[1].end - e[1].start) / 1000),
-                    uptime: secondsToHourMinuteSecond(e[1].uptime / 1000),
-                    score: e[1].stats.overall_sleep_score,
-                }))
+                const total_sleep_level = function(levels, level_kind) {
+                    return secondsToHourMinuteSecond(levels.filter(i => i.value === level_kind).map(i => new Date(i.time_range.end) - new Date(i.time_range.start)).reduce((acc, num) => acc + num, 0) / 1000)
+                }
+                const data = sleeps
+                    .map(e => ({
+                        start: e[1].start,
+                        end: e[1].end,
+                        duration: secondsToHourMinuteSecond((e[1].end - e[1].start) / 1000),
+                        uptime: secondsToHourMinuteSecond(e[1].uptime / 1000),
+                        score: e[1].stats.overall_sleep_score,
+                        awake_dur: total_sleep_level(e[1].levels, "awake"),
+                        rem_dur: total_sleep_level(e[1].levels, "rem"),
+                        light_dur: total_sleep_level(e[1].levels, "light"),
+                        deep_dur: total_sleep_level(e[1].levels, "deep"),
+                    }))
                 return {
                     layout: "fitColumns",
                     columns: [
@@ -365,6 +373,10 @@ function renderGraphs(cat, sub) {
                         { title: "Duration", field: "duration" },
                         { title: "Uptime", field: "uptime" },
                         { title: "Score", field: "score" },
+                        { title: "Awake duration", field: "awake_dur" },
+                        { title: "Rem duration", field: "rem_dur" },
+                        { title: "Light_duration", field: "light_dur" },
+                        { title: "Deep_duration", field: "deep_dur" },
                     ],
                     data,
                 }
