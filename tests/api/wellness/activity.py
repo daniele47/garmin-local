@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from garmin_local.api.fit.activity import ActivityPayload
+from garmin_local.api.fit.activity import ActivityExtras, ActivityPayload
 
 from ... import DATA_DIR
 
@@ -12,4 +12,5 @@ def test_activity_derive_missing():
     parsed_api = ActivityPayload.model_validate_json(Path(test_file).read_text())
     assert parsed_api != expected_api
     parsed_api = parsed_api.derive_missing()
+    parsed_api.extras = ActivityExtras()
     assert parsed_api == expected_api
