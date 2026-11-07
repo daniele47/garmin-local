@@ -445,6 +445,7 @@ function renderGraphs(cat, sub) {
                 const data = sessions.map(e => ({
                     name: e[1].extras.name,
                     city: e[1].extras.city,
+                    svg_breadcumbs: e[1].extras.svg_breadcumbs,
                     country: e[1].extras.country,
                     start: new Date(e[2].time_range.start),
                     end: new Date(e[2].time_range.end),
@@ -465,6 +466,16 @@ function renderGraphs(cat, sub) {
                 return {
                     layout: "fitDataTable",
                     columns: [
+                        {
+                            title: "Path",
+                            field: "svg_breadcumbs",
+                            formatter: function(cell) {
+                                return cell.getValue().replace(
+                                    /<svg([^>]*)>/,
+                                    '<svg$1 style="width:50px;height:50px;display:block;">'
+                                );
+                            }
+                        },
                         { title: "Name", field: "name" },
                         { title: "City", field: "city" },
                         { title: "Country", field: "country" },
