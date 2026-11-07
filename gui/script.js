@@ -317,7 +317,7 @@ function renderGraphs(cat, sub) {
                 }
 
                 return {
-                    layout: "fitDataTable",
+                    layout: "fitColumns",
                     columns: [
                         {
                             title: "Date", field: "date", sorter: (a, b) => a.getTime() - b.getTime(),
@@ -360,7 +360,7 @@ function renderGraphs(cat, sub) {
                         deep_dur: total_sleep_level(e[1].levels, "deep"),
                     }))
                 return {
-                    layout: "fitDataTable",
+                    layout: "fitColumns",
                     columns: [
                         {
                             title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(),
@@ -402,7 +402,7 @@ function renderGraphs(cat, sub) {
                     last_night_average: e[1].stats.last_night_average,
                 }))
                 return {
-                    layout: "fitDataTable",
+                    layout: "fitColumns",
                     columns: [
                         {
                             title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(),
@@ -449,6 +449,7 @@ function renderGraphs(cat, sub) {
                     country: e[1].extras.country,
                     start: new Date(e[2].time_range.start),
                     end: new Date(e[2].time_range.end),
+                    sport: e[2].sport,
                     duration: secondsToHourMinuteSecond(e[2].total_time),
                     timer: secondsToHourMinuteSecond(e[2].total_timer_time),
                     avg_speed: e[2].avg_speed,
@@ -470,13 +471,12 @@ function renderGraphs(cat, sub) {
                             title: "Path",
                             field: "svg_breadcumbs",
                             formatter: function(cell) {
-                                return cell.getValue().replace(
-                                    /<svg([^>]*)>/,
-                                    '<svg$1 style="width:50px;height:50px;display:block;">'
-                                );
+                                return cell.getValue()
+                                    .replace(/<svg([^>]*)>/, '<svg$1 style="width:50px;height:50px;display:block;">')
+                                    .replace(/stroke="black"/g, 'stroke="pink"');
                             }
                         },
-                        { title: "Name", field: "name" },
+                        { title: "Sport", field: "sport" },
                         { title: "City", field: "city" },
                         { title: "Country", field: "country" },
                         {
@@ -493,8 +493,6 @@ function renderGraphs(cat, sub) {
                         { title: "Avg moving speed", field: "avg_moving_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
                         { title: "Max speed", field: "max_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
                         { title: "Avg heart rate", field: "avg_heart_rate" },
-                        { title: "Min altitude", field: "min_altitude" },
-                        { title: "Max altitude", field: "max_altitude" },
                         { title: "Ascent", field: "tot_ascent" },
                         { title: "Descent", field: "tot_descent" },
                         { title: "Calories", field: "tot_calories" },
