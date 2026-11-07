@@ -70,13 +70,16 @@ export async function monthlyTable(tableDom, optsFn, date = null) {
         tableDom.innerHTML = "";
         monthlyTable(tableDom, optsFn, d);
     });
+    const tableContainer = document.createElement("div")
+    tableContainer.id = "tableContainer"
     const tableDiv = document.createElement("div");
     tableDiv.id = "tableDiv"
     tableDom.appendChild(toolbar);
-    tableDom.appendChild(tableDiv);
+    tableDom.appendChild(tableContainer);
     toolbar.appendChild(prev);
     toolbar.appendChild(monthInput);
     toolbar.appendChild(next);
+    tableContainer.appendChild(tableDiv)
 
     new Tabulator(tableDiv, opts)
 }
