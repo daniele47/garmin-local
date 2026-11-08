@@ -443,10 +443,10 @@ function renderGraphs(cat, sub) {
                     return arrays
                 })
                 const data = sessions.map(e => ({
-                    name: e[1].extras.name,
-                    city: e[1].extras.city,
-                    svg_breadcumbs: e[1].extras.svg_breadcumbs,
-                    country: e[1].extras.country,
+                    name: e[2].extras.name,
+                    city: e[2].extras.city,
+                    svg_breadcumbs: e[2].extras.svg_breadcumbs,
+                    country: e[2].extras.country,
                     start: new Date(e[2].time_range.start),
                     end: new Date(e[2].time_range.end),
                     sport: e[2].sport,
