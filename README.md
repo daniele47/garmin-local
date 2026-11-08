@@ -12,6 +12,16 @@ This project aims to replace garmin connect for data visualization, using garmin
 - execute `uv run gui`
 - NOTE: link monthly data to `./gui/data` otherwise the gui won't see any data!
 
+## USEFUL SCRIPTS
+
+- collect all activity sessions
+```bash
+DATA_DIR= # directory with all monthly aggregated data
+for file in "$DATA_DIR"/[0-9]*; do 
+    uv run gl pw "$file" 2>/dev/null
+done
+```
+
 ## IDEAS
 
 special handling:

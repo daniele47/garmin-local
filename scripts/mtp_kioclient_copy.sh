@@ -10,7 +10,7 @@
 # NOTE: empty variables are treated as missing variables. thus setting variable to be empty is enough to unset it!
 #
 # - MTP_DIR ($1) ---> url of the mtp directory to read from (in reality it can be ANY url `kioclient` understands!)
-# - DST_DIR ($2) ---> url of the directory to copy files into
+# - DATA_DIR ($2) ---> url of the directory to copy files into
 # - PARSE_DATA   ---> set to anything to automatically parse files once they are copied into place
 
 set -e
@@ -25,13 +25,13 @@ for c in kioclient jq; do command -v "$c" >/dev/null || {
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
 SCRIPT_ENV="$SCRIPT_DIR/.env"
 MTP_DIR="${MTP_DIR:-$1}"
-DST_DIR="${DST_DIR:-$2}"
+DATA_DIR="${DATA_DIR:-$2}"
 
 # load .env file
 if [[ -f "$SCRIPT_ENV" ]]; then source "$SCRIPT_ENV"; fi
 
 # assert all required variables were specified
-for v in MTP_DIR DST_DIR; do
+for v in MTP_DIR DATA_DIR; do
     [ -n "${!v}" ] || {
         echo "missing: $v" >&2
         exit 1
@@ -41,7 +41,8 @@ done
 # show used values
 echo "Parameters:"
 echo "- (1) MTP_DIR = '$MTP_DIR'"
-echo "- (2) DST_DIR = '$DST_DIR'"
+echo "- (2) DATA_DIR = '$DATA_DIR'"
+echo "-     PARSE_DATA = '$PARSE_DATA'"
 echo
 
 # needed values
@@ -52,7 +53,7 @@ COUNT_TOTAL=0
 for dir in "${DATA_DIRS[@]}"; do
     echo "Working on directory '$dir'..."
     mtpdir="$MTP_DIR/$dir"
-    dstdir="$DST_DIR/$dir"
+    dstdir="$DATA_DIR/$dir"
     mkdir -p "$dstdir"
 
     # work on individual files
@@ -87,5 +88,5 @@ echo "Copied $COUNT_MISSING out of $COUNT_TOTAL files found!"
 # run parser if requested
 if [[ -n "$PARSE_DATA" ]]; then
     cd "$SCRIPT_DIR"
-    uv run gl bp "$DST_DIR"
+    uv run gl bp "$DATA_DIR"
 fi
