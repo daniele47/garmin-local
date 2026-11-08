@@ -71,6 +71,7 @@ class Session(Segment):
     sport: Sport
     total_anaerobic_training_effect: TrainingScore | None = None
     total_aerobic_training_effect: TrainingScore | None = None
+    extras: ActivityExtras = ActivityExtras()
 
 
 class Lap(Segment): ...
@@ -195,34 +196,41 @@ class ActivityPayload(BaseModel):
             _derive_segment(lap, self.points, self.pauses)
 
         # derive extras
-        if self.extras.name is None:
-            from garmin_local.cli.utils import query_reverse_geocoder
-
-            geoncode = None
-            for point in self.points.values():
-                if point.latitude is not None and point.longitude is not None:
-                    geoncode = query_reverse_geocoder([(point.latitude, point.longitude)])
-                    break
-            sports = {s.sport for s in self.sessions}
-            name = "-".join(sorted(sports))
-            if geoncode:
-                self.extras.city = geoncode[0]["name"]
-                self.extras.country = geoncode[0]["cc"]
-                name = f"{geoncode[0]['name']} {name}"
-            self.extras.name = name
-        if self.extras.svg_breadcumbs is None:
-            act_coords = []
-            for point in self.points.values():
-                if point.latitude is not None and point.longitude is not None:
-                    act_coords.append([point.longitude, point.latitude])
-            if act_coords:
-                self.extras.svg_breadcumbs = coords_into_svg_breadcumb(act_coords)
+        _derive_extras(self.extras, self.points, self.time_range(), sorted({s.sport for s in self.sessions}))
+        for session in self.sessions:
+            _derive_extras(session.extras, self.points, session.time_range, [session.sport])
 
         # validate for excess of caution
         return ActivityPayload.model_validate(self)
 
     def compute_segment_stats(self, time_range: TimeRange) -> Segment:
         return _derive_segment(Segment(time_range=time_range), self.points, self.pauses)
+
+
+def _derive_extras(extras: ActivityExtras, points: SortedDict[datetime, TrackPoint], time_range: TimeRange, sports: list[str]):
+    if extras.name is None:
+        from garmin_local.cli.utils import query_reverse_geocoder
+
+        geoncode = None
+        for time in points.irange(time_range.start, time_range.end):
+            point = points[time]
+            if point.latitude is not None and point.longitude is not None:
+                geoncode = query_reverse_geocoder([(point.latitude, point.longitude)])
+                break
+        name = "-".join(sorted(sports))
+        if geoncode:
+            extras.city = geoncode[0]["name"]
+            extras.country = geoncode[0]["cc"]
+            name = f"{geoncode[0]['name']} {name}"
+        extras.name = name
+    if extras.svg_breadcumbs is None:
+        act_coords = []
+        for time in points.irange(time_range.start, time_range.end):
+            point = points[time]
+            if point.latitude is not None and point.longitude is not None:
+                act_coords.append([point.longitude, point.latitude])
+        if act_coords:
+            extras.svg_breadcumbs = coords_into_svg_breadcumb(act_coords)
 
 
 def _derive_segment(segment: Segment, points: SortedDict[datetime, TrackPoint], pauses: list[Pause]) -> Segment:
