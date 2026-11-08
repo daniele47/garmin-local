@@ -13,4 +13,5 @@ def test_activity_derive_missing():
     assert parsed_api != expected_api
     parsed_api = parsed_api.derive_missing()
     parsed_api.extras = ActivityExtras()
+    parsed_api.sessions[0].extras = ActivityExtras()
     assert parsed_api == expected_api
