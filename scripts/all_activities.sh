@@ -31,4 +31,7 @@ for file in "${DATA_DIR}/parsed_aggregated"/[0-9]*; do
     sessions=$(jq -n --slurpfile a <(echo "$sessions") --slurpfile b <(echo "$result") '$a[0] + $b[0]')
 done
 
+# sort and dedup
+sessions=$(jq 'unique_by(.time_range.start)' <<<"$sessions")
+
 echo "$sessions"
