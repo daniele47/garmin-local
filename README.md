@@ -14,6 +14,8 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## IDEAS
 
+- extras should be tied to individual sessions instead of complexity activity maybe?
+
 special handling:
     - `activity` (NOTE: for maps, allow toggling the tiles, to see path/heat map better)
         - single activity visualization with maps and all sort of stats and graphs
