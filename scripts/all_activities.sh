@@ -3,10 +3,6 @@
 # Collect all activities from monthly aggregated data
 
 # Configuration variables
-# NOTE: can be set in .env file, exported in working shell or a few passed as parameters
-# NOTE: env file is sourced, thus it overrides shell env, unless via VAR="${VAR:-fallback}" syntax!
-# NOTE: empty variables are treated as missing variables. thus setting variable to be empty is enough to unset it!
-#
 # - DATA_DIR ($1) ---> url of the directory to copy files into
 
 set -e
@@ -31,6 +27,7 @@ assert_vars_exist DATA_DIR
 log "Parameters:"
 log "- (1) DATA_DIR = '$DATA_DIR'"
 
+# actual script
 for file in "$DATA_DIR/parsed_aggregated"/[0-9]*; do
     echo "$file"
 done

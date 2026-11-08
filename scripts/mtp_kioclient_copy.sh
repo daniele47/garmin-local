@@ -5,45 +5,35 @@
 # BUT THAT DOESN'T MATTER. I AM A KDE SUPREMACIST ;-)
 
 # Configuration variables
-# NOTE: can be set in .env file, exported in working shell or a few passed as parameters
-# NOTE: env file is sourced, thus it overrides shell env, unless via VAR="${VAR:-fallback}" syntax!
-# NOTE: empty variables are treated as missing variables. thus setting variable to be empty is enough to unset it!
-#
 # - MTP_DIR ($1) ---> url of the mtp directory to read from (in reality it can be ANY url `kioclient` understands!)
 # - DATA_DIR ($2) ---> url of the directory to copy files into
-# - PARSE_DATA   ---> set to anything to automatically parse files once they are copied into place
+# - PARSE_DATA ($3) ---> set to true to automatically parse files once they are copied into place
 
 set -e
-
-# assert required deps are available
-for c in kioclient jq; do command -v "$c" >/dev/null || {
-    echo "missing: $c" >&2
-    exit 1
-}; done
 
 # get script path and directory
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
 SCRIPT_ENV="$SCRIPT_DIR/.env"
-MTP_DIR="${MTP_DIR:-$1}"
-DATA_DIR="${DATA_DIR:-$2}"
+SCRIPT_UTILS="$SCRIPT_DIR/.utils"
 
-# load .env file
+# parameters
+MTP_DIR="${MTP_DIR:-$1}"
+DATA_DIR="${DST_DIR:-$2}"
+PARSE_DATA="${PARSE_DATA:-$3}"
+
+# source scripts
+source "$SCRIPT_UTILS"
 if [[ -f "$SCRIPT_ENV" ]]; then source "$SCRIPT_ENV"; fi
 
-# assert all required variables were specified
-for v in MTP_DIR DATA_DIR; do
-    [ -n "${!v}" ] || {
-        echo "missing: $v" >&2
-        exit 1
-    }
-done
+# run checks
+assert_deps kioclient jq
+assert_vars_exist MTP_DIR DATA_DIR PARSE_DATA
 
 # show used values
-echo "Parameters:"
-echo "- (1) MTP_DIR = '$MTP_DIR'"
-echo "- (2) DATA_DIR = '$DATA_DIR'"
-echo "-     PARSE_DATA = '$PARSE_DATA'"
-echo
+log "Parameters:"
+log "- (1) MTP_DIR = '$MTP_DIR'"
+log "- (2) DATA_DIR = '$DATA_DIR'"
+log "- (3) PARSE_DATA = '$PARSE_DATA'"
 
 # needed values
 DATA_DIRS=("Activity" "Sleep" "HRVStatus" "Monitor")
@@ -86,7 +76,7 @@ done
 echo "Copied $COUNT_MISSING out of $COUNT_TOTAL files found!"
 
 # run parser if requested
-if [[ -n "$PARSE_DATA" ]]; then
+if [[ "$PARSE_DATA" == "true" ]]; then
     cd "$SCRIPT_DIR"
     uv run gl bp "$DATA_DIR"
 fi
