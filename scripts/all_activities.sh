@@ -24,6 +24,11 @@ DATA_DIR="${DATA_DIR:-$1}"
 assert_vars_exist_log DATA_DIR
 
 # actual script
+sessions='[]'
 for file in "${DATA_DIR}/parsed_aggregated"/[0-9]*; do
-    uv run gl pw "$file"
+    log "Parsing file: $file..."
+    result=$(uv run gl pw "$file" 2>/dev/null | jq '[.activity[].sessions[]]')
+    sessions=$(jq -n --slurpfile a <(echo "$sessions") --slurpfile b <(echo "$result") '$a[0] + $b[0]')
 done
+
+echo "$sessions"
