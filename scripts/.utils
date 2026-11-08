@@ -22,3 +22,17 @@ assert_vars_exist() {
         [ -n "${!v}" ] || err_quit "missing: $v"
     done
 }
+
+log_vars() {
+    log "Parameters:"
+    i=1
+    for var in "$@"; do
+        log "- ($i) $var = '${!var}'"
+        ((i++))
+    done
+}
+
+assert_vars_exist_log() {
+    assert_vars_exist "$@"
+    log_vars "$@"
+}

@@ -16,24 +16,18 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
 SCRIPT_ENV="$SCRIPT_DIR/.env"
 SCRIPT_UTILS="$SCRIPT_DIR/.utils"
 
-# parameters
-MTP_DIR="${MTP_DIR:-$1}"
-DATA_DIR="${DST_DIR:-$2}"
-PARSE_DATA="${PARSE_DATA:-$3}"
-
 # source scripts
 source "$SCRIPT_UTILS"
 if [[ -f "$SCRIPT_ENV" ]]; then source "$SCRIPT_ENV"; fi
 
 # run checks
 assert_deps kioclient jq
-assert_vars_exist MTP_DIR DATA_DIR PARSE_DATA
 
-# show used values
-log "Parameters:"
-log "- (1) MTP_DIR = '$MTP_DIR'"
-log "- (2) DATA_DIR = '$DATA_DIR'"
-log "- (3) PARSE_DATA = '$PARSE_DATA'"
+# set parameters
+MTP_DIR="${MTP_DIR:-$1}"
+DATA_DIR="${DATA_DIR:-$2}"
+PARSE_DATA="${PARSE_DATA:-$3}"
+assert_vars_exist_log MTP_DIR DATA_DIR PARSE_DATA
 
 # needed values
 DATA_DIRS=("Activity" "Sleep" "HRVStatus" "Monitor")

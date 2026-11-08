@@ -12,22 +12,18 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
 SCRIPT_ENV="$SCRIPT_DIR/.env"
 SCRIPT_UTILS="$SCRIPT_DIR/.utils"
 
-# parameters
-DATA_DIR="${DST_DIR:-$1}"
-
 # source scripts
 source "$SCRIPT_UTILS"
 if [[ -f "$SCRIPT_ENV" ]]; then source "$SCRIPT_ENV"; fi
 
 # run checks
 assert_deps jq
-assert_vars_exist DATA_DIR
 
-# show used values
-log "Parameters:"
-log "- (1) DATA_DIR = '$DATA_DIR'"
+# setting parameters
+DATA_DIR="${DATA_DIR:-$1}"
+assert_vars_exist_log DATA_DIR
 
 # actual script
-for file in "$DATA_DIR/parsed_aggregated"/[0-9]*; do
-    echo "$file"
+for file in "${DATA_DIR}/parsed_aggregated"/[0-9]*; do
+    uv run gl pw "$file"
 done
