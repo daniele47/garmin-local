@@ -359,6 +359,7 @@ function renderGraphs(cat, sub) {
                         light_dur: total_sleep_level(e[1].levels, "light"),
                         deep_dur: total_sleep_level(e[1].levels, "deep"),
                     }))
+                console.log(data)
                 return {
                     layout: "fitColumns",
                     columns: [
@@ -401,6 +402,7 @@ function renderGraphs(cat, sub) {
                     last_night_5_min_hig: e[1].stats.last_night_5_min_high,
                     last_night_average: e[1].stats.last_night_average,
                 }))
+                console.log(data)
                 return {
                     layout: "fitColumns",
                     columns: [
@@ -439,7 +441,6 @@ function renderGraphs(cat, sub) {
                 const sessions = activities.flatMap(([a, b]) => {
                     const arrays = []
                     for (const session of b.sessions) { arrays.push([a, b, session]) }
-                    console.log(arrays[0][2])
                     return arrays
                 })
                 const data = sessions.map(e => ({
@@ -466,6 +467,7 @@ function renderGraphs(cat, sub) {
                     tot_an_train_effect: e[2].total_anaerobic_training_effect,
                     tot_ae_train_effect: e[2].total_aerobic_training_effect,
                 }))
+                console.log(data)
                 return {
                     layout: "fitDataTable",
                     columns: [
