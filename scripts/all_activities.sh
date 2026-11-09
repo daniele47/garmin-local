@@ -37,11 +37,39 @@ sessions=$(jq 'unique_by(.time_range.start)' <<<"$sessions")
 
 if [[ "$CONVERT_CSV" == "true" ]]; then
     echo "$sessions" |
-        jq 'sort_by(.total_distance) | [.[] | {
-            start: (.time_range.start | fromdateiso8601 | strftime("%Y-%m-%dT%H:%M:%S")), end: (.time_range.end | fromdateiso8601 | strftime("%Y-%m-%dT%H:%M:%S")) ,
-            sport, city: .extras.city, total_time, total_timer_time, total_moving_time} + {distance: ((.total_distance / 1000 * 1000 | round) / 1000), } + {
-            avg_speed, avg_timer_speed, avg_moving_speed, max_speed, avg_heart_rate, max_heart_rate, min_altitude, max_altitude, total_ascent, total_descent, total_calories, total_cycles}]' |
-        jq -r '(.[0] | keys_unsorted) as $keys | $keys, (.[] | [.[$keys[]]]) | @csv'
+        jq -r '
+    def duration:
+    if . == null then null
+    else
+        "\(floor / 3600 | floor | tostring | if length < 2 then "0"+. else . end):\((floor % 3600 / 60) | floor | tostring | if length < 2 then "0"+. else . end):\((floor % 60) | tostring | if length < 2 then "0"+. else . end)"
+    end;
+    sort_by(.time_range.start) |
+        [.[] | {
+            start: .time_range.start,
+            end: .time_range.end,
+            sport,
+            city: .extras.city,
+            total_time: (.total_time | duration),
+            total_timer_time: (.total_timer_time | duration),
+            total_moving_time: (.total_moving_time | duration),
+            distance: ((.total_distance / 1000 | . * 1000 | round) / 1000),
+            avg_speed: ((.avg_speed * 360 | round) / 100),
+            avg_timer_speed: ((.avg_timer_speed * 360 | round) / 100),
+            avg_moving_speed: ((.avg_moving_speed * 360 | round) / 100),
+            max_speed: ((.max_speed * 360 | round) / 100),
+            avg_heart_rate: (.avg_heart_rate | if . == null then null else round end),
+            max_heart_rate: (.max_heart_rate | if . == null then null else round end),
+            min_altitude: (.min_altitude | if . == null then null else round end),
+            max_altitude: (.max_altitude | if . == null then null else round end),
+            total_ascent: (.total_ascent | if . == null then null else round end),
+            total_descent: (.total_descent | if . == null then null else round end),
+            total_calories: (.total_calories | if . == null then null else round end),
+            total_cycles: (.total_cycles | if . == null then null else round end),
+        }] |
+            (.[0] | keys_unsorted) as $keys |
+            $keys, (.[] | [.[$keys[]]]) |
+            @csv
+        '
 else
     echo "$sessions"
 fi
