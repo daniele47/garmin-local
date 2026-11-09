@@ -30,13 +30,19 @@ def main():
 
     # launch server
     _LOG.info("Serving static server at %s...", URL)
-    httpd = ThreadingHTTPServer((SERVER, PORT), partial(SimpleHTTPRequestHandler, directory=GUI_DIR))
-    thread = Thread(target=httpd.serve_forever, daemon=True)
-    thread.start()
+    thread = None
+    try:
+        httpd = ThreadingHTTPServer((SERVER, PORT), partial(SimpleHTTPRequestHandler, directory=GUI_DIR))
+        thread = Thread(target=httpd.serve_forever, daemon=True)
+        thread.start()
+    except OSError:
+        _LOG.warning("Failed to start server. Probably already running elsewhere. Launching the browser anyway...")
+
     # open in browser
     _LOG.info("Opening server in browser...")
     webbrowser.open(URL)
-    thread.join()
+    if thread is not None:
+        thread.join()
 
 
 if __name__ == "__main__":
