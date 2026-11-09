@@ -99,6 +99,7 @@ function renderGraphs(cat, sub) {
                 {
                     title: "Path",
                     field: "svg_breadcumbs",
+                    headerSort: false,
                     formatter: function(cell) {
                         return cell.getValue()
                             .replace(/<svg([^>]*)>/, '<svg$1 style="width:40px;height:40px;display:block;">')

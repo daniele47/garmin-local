@@ -4,7 +4,16 @@ import { filterByDate, accumulateByDay } from "./utils_data.js"
 import { globalMonth } from "./utils_time.js"
 
 export async function simpleTable(tableDom, opts) {
-    new Tabulator(tableDom, opts)
+    const columns = [
+        {
+            title: "#",
+            formatter: "rownum",
+            headerSort: false,
+        },
+        ...opts.columns,
+    ];
+
+    new Tabulator(tableDom, { ...opts, columns });
 }
 
 export async function monthlyTable(tableDom, optsFn, date = null) {
@@ -85,6 +94,6 @@ export async function monthlyTable(tableDom, optsFn, date = null) {
     toolbar.appendChild(next);
     tableContainer.appendChild(tableDiv)
 
-    new Tabulator(tableDiv, opts)
+    simpleTable(tableDiv, opts)
 }
 
