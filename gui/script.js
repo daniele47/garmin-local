@@ -552,6 +552,7 @@ function renderGraphs(cat, sub) {
                     layout: "fitColumns",
                     pagination: true,
                     paginationSize: 30,
+                    paginationCounter: "rows",
                     columns: [
                         {
                             title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(),
@@ -575,7 +576,7 @@ function renderGraphs(cat, sub) {
         }
         else if (sub === "activity") {
             loadMonth("all_activities").then(d => {
-                activityTable(d, i => i, { pagination: true, paginationSize: 15 })
+                activityTable(d, i => i, { pagination: true, paginationSize: 15, paginationCounter: "rows" })
             })
         }
     }
