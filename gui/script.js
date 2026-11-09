@@ -55,7 +55,7 @@ function renderGraphs(cat, sub) {
         MAIN_GRAPH = null
     }
 
-    function activityTable(actData, processData = i => i, extraOpts = {}) {
+    function activityTable(actData, processData = i => i) {
         const activities = processData((actData?.activity ?? []).map(e => {
             e.start = new Date(e.sessions.at(0).time_range.start)
             e.end = new Date(e.sessions.at(-1).time_range.end)
@@ -92,8 +92,7 @@ function renderGraphs(cat, sub) {
             tot_an_train_effect: e[2].total_anaerobic_training_effect,
             tot_ae_train_effect: e[2].total_aerobic_training_effect,
         }))
-        simpleTable(document.getElementById("main"), {
-            ...extraOpts,
+        return {
             layout: "fitDataTable",
             columns: [
                 {
@@ -135,7 +134,7 @@ function renderGraphs(cat, sub) {
                 { title: "Aerobic", field: "tot_ae_train_effect" },
             ],
             data,
-        })
+        }
     }
 
     if (cat === "health") {
@@ -444,7 +443,6 @@ function renderGraphs(cat, sub) {
                         light_dur: total_sleep_level(e[1].levels, "light"),
                         deep_dur: total_sleep_level(e[1].levels, "deep"),
                     }))
-                console.log(data)
                 return {
                     layout: "fitColumns",
                     columns: [
@@ -487,7 +485,6 @@ function renderGraphs(cat, sub) {
                     last_night_5_min_hig: e[1].stats.last_night_5_min_high,
                     last_night_average: e[1].stats.last_night_average,
                 }))
-                console.log(data)
                 return {
                     layout: "fitColumns",
                     columns: [
@@ -517,9 +514,7 @@ function renderGraphs(cat, sub) {
                 }
             })
         } else if (sub == "activity") {
-            monthlyTable(document.getElementById("main"), (monthlyData, processData) => {
-                activityTable(monthlyData, processData)
-            })
+            monthlyTable(document.getElementById("main"), (monthlyData, processData) => activityTable(monthlyData, processData))
         }
     } else if (cat === "tables") {
         if (sub === "sleep") {
@@ -547,7 +542,6 @@ function renderGraphs(cat, sub) {
                         light_dur: total_sleep_level(e[1].levels, "light"),
                         deep_dur: total_sleep_level(e[1].levels, "deep"),
                     }))
-                console.log(data)
                 simpleTable(document.getElementById("main"), {
                     layout: "fitColumns",
                     pagination: true,
@@ -576,7 +570,13 @@ function renderGraphs(cat, sub) {
         }
         else if (sub === "activity") {
             loadMonth("all_activities").then(d => {
-                activityTable(d, i => i, { pagination: true, paginationSize: 15, paginationCounter: "rows" })
+                simpleTable(document.getElementById("main"),
+                    {
+                        ...activityTable(d, i => i, { pagination: true, paginationSize: 15, paginationCounter: "rows" }),
+                        pagination: true,
+                        paginationSize: 15,
+                        paginationCounter: "rows",
+                    })
             })
         }
     }

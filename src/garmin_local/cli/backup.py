@@ -108,9 +108,9 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool,
 
 
 def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_dir: Path):
+    monthly_wellnesses = {}
     parsed_all_activities_file = parsed_monthly_dir / PARSED_ALL_ACTIVITIES_FILE
     parsed_all_sleep_file = parsed_monthly_dir / PARSED_ALL_SLEEP_FILE
-    monthly_wellnesses = {}
     new_activities = []
     new_sleeps = []
 
