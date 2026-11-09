@@ -177,6 +177,7 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
 
 
 def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool):
+    _LOG.info("Copying files from '%s' into '%s'...", src_dir, dst_dir)
     if kioclient := shutil.which("kioclient"):
         _LOG.info("Kioclient is available! Using it for fs operations!")
 
