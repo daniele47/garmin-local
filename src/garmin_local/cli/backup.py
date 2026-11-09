@@ -6,6 +6,8 @@ from filecmp import cmp
 from json import dumps, loads
 from pathlib import Path
 
+from garmin_local.api.fit.activity import ActivityPayload
+
 from ..api.fit.wellness import WellnessPayload, merge_wellness_payloads
 from ..cli.prompt import Prompt
 from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
@@ -83,7 +85,7 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool,
     collected_monthly = []
     if parsed_month_metadata_file.is_file():
         try:
-            already_parsed = loads(read_maybe_compressed_text(parsed_month_metadata_file))["collected_files_monthly"]
+            already_parsed = loads(read_maybe_compressed_text(parsed_month_metadata_file))["collected_files"]
             _LOG.info("Loading already parsed file names from '%s'...", parsed_month_metadata_file)
         except Exception as e:
             _LOG.warn("Ignored invalid metadata file (%s) for error: '%s'", parsed_month_metadata_file, e)
@@ -100,12 +102,16 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool,
     collected_monthly = sorted({str(s) for s in already_parsed} | {str(s) for s in files_to_parse})
 
     # write metadata json file
-    json_metadata = {"collected_files_monthly": collected_monthly}
+    json_metadata = {"collected_files": collected_monthly}
     write_compressed(parsed_month_metadata_file, dumps(json_metadata, indent=JSON_INDENT))
 
 
 def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_dir: Path):
+    parsed_all_activities_file = parsed_monthly_dir / PARSED_ALL_ACTIVITIES_FILE
+    parsed_all_sleep_file = parsed_monthly_dir / PARSED_ALL_SLEEP_FILE
     monthly_wellnesses = {}
+    new_activities = []
+    new_sleeps = []
 
     # create parsed monthly dir if missing
     if not parsed_monthly_dir.exists():
@@ -114,9 +120,12 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
 
     # put all wellnesses in their month
     wellength = len(wellnesses)
-    _LOG.info("Collecting %d files into monthly data...", wellength)
+    _LOG.info("Collecting %d files into aggregated data...", wellength)
     for wellness_file in wellnesses:
         wellness = WellnessPayload.model_validate_json(read_maybe_compressed_text(parsed_dir / wellness_file))
+        new_sleeps.extend(wellness.sleep)
+        for activity in wellness.activity:
+            new_activities.append(ActivityPayload(sessions=activity.sessions, extras=activity.extras))
         if (tr := wellness.time_range()) is None:
             continue
         start = tr.start - timedelta(days=8)
@@ -142,6 +151,26 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
         _LOG.info("Month %s parsed and written to file: %s", month, monthly_path)
         json = WellnessPayload.model_validate(month_well).model_dump_json(indent=JSON_INDENT)
         write_compressed(monthly_path, json)
+
+    # read existing stats files
+    parsed_all_sleeps_prior = WellnessPayload()
+    if parsed_all_sleep_file.is_file():
+        _LOG.info("Reading all sleep file: %s", parsed_all_sleep_file)
+        parsed_all_sleeps_prior = WellnessPayload.model_validate_json(read_maybe_compressed_text(parsed_all_sleep_file))
+    parsed_all_activities_prior = WellnessPayload()
+    if parsed_all_activities_file.is_file():
+        _LOG.info("Reading all activity file: %s", parsed_all_activities_file)
+        parsed_all_activities_prior = WellnessPayload.model_validate_json(read_maybe_compressed_text(parsed_all_activities_file))
+    # merge prior with new
+    sleep_wellness = WellnessPayload(sleep=new_sleeps)
+    merge_wellness_payloads(sleep_wellness.model_dump(), parsed_all_sleeps_prior.model_dump())
+    activity_wellness = WellnessPayload(activity=new_activities)
+    merge_wellness_payloads(activity_wellness.model_dump(), parsed_all_activities_prior.model_dump())
+    # write into files
+    _LOG.info("Writing into all sleep file: %s", parsed_all_sleep_file)
+    write_compressed(parsed_all_sleep_file, WellnessPayload.model_validate(sleep_wellness).model_dump_json(indent=JSON_INDENT))
+    _LOG.info("Writing into all activities file: %s", parsed_all_activities_file)
+    write_compressed(parsed_all_activities_file, WellnessPayload.model_validate(activity_wellness).model_dump_json(indent=JSON_INDENT))
 
     wellnesses.clear()
 

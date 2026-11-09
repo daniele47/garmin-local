@@ -14,9 +14,6 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## IDEAS
 
-- add complete accumulator for sleep, daily movement stats, and activities
-- add a complete table section in gui to render them all, split from the monthly tables
-
 special handling:
     - `activity` (NOTE: for maps, allow toggling the tiles, to see path/heat map better)
         - single activity visualization with maps and all sort of stats and graphs
