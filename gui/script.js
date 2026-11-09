@@ -2,21 +2,23 @@ import { createGraph, resizeAll, destroyAllGraphs } from "/scripts/echarts_utils
 import { monthlyGraph, generateCustomAreaOpts } from "/scripts/echarts_templates.js"
 import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 import { destroyAllTables } from "./scripts/tabulator_utils.js";
-import { monthlyTable } from "./scripts/tabulator_templates.js";
+import { monthlyTable, simpleTable } from "./scripts/tabulator_templates.js";
 import { dateToHourMinuteSecond, dateToYearMonthDay, secondsToHourMinuteSecond } from "./scripts/utils_time.js";
+import { loadMonth } from "./scripts/utils_loader.js";
 
 // customize categories
 const HASH_SEPARATOR = "@"
 const CATEGORIES = {
     "health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
     "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
-    "tables": ["movement", "sleep", "hrv", "activity"]
+    "monthly_tables": ["movement", "sleep", "hrv", "activity"],
+    "tables": ["sleep", "activity"],
 }
 const NAMES = {
     "health": "Health", "movement": "Movement", "heart-rate": "Heart rate", "hrv": "Heart rate variancy",
     "respiration": "Respiration rate", "steps": "Steps", "floors": "Floors", "spo2": "Oxygen Saturation",
     "intensity-minutes": "Intensity minutes", "calories": "Calories", "altitude": "Altitude", "stress": "Stress",
-    "sleep": "Sleep", "tables": "Tables", "activity": "Activity",
+    "sleep": "Sleep", "tables": "Tables", "activity": "Activity", "monthly_tables": "Monthly Tables"
 };
 const COLORS = {
     red: "red",
@@ -45,7 +47,7 @@ function renderGraphs(cat, sub) {
         }
         destroyAllTables()
         MAIN_TABLE = null
-    } else if (cat === "tables") {
+    } else if (cat === "tables" || cat === "monthly_tables") {
         if (MAIN_TABLE === null) {
             clean_main_div()
         }
@@ -287,7 +289,7 @@ function renderGraphs(cat, sub) {
                 }
             })
         }
-    } else if (cat === "tables") {
+    } else if (cat === "monthly_tables") {
         if (sub === "movement") {
             monthlyTable(document.getElementById("main"), (monthlyData, processData) => {
                 const metrics = {
@@ -507,6 +509,61 @@ function renderGraphs(cat, sub) {
                     data,
                 }
             })
+        }
+    } else if (cat === "tables") {
+        if (sub === "sleep") {
+            loadMonth("all_sleeps").then(d => {
+                const filteredSleeps = (d?.sleep ?? []).filter(s => s.levels.length)
+                const sleeps = filteredSleeps
+                    .map((e, idk) => {
+                        e.start = new Date(e.levels.at(0).time_range.start)
+                        e.end = new Date(e.levels.at(-1).time_range.end)
+                        if (idk > 0) e.uptime = e.start - new Date(filteredSleeps[idk - 1].levels.at(-1).time_range.end)
+                        return [new Date(e.start), e]
+                    })
+                const total_sleep_level = function(levels, level_kind) {
+                    return secondsToHourMinuteSecond(levels.filter(i => i.value === level_kind).map(i => new Date(i.time_range.end) - new Date(i.time_range.start)).reduce((acc, num) => acc + num, 0) / 1000)
+                }
+                const data = sleeps
+                    .map(e => ({
+                        start: e[1].start,
+                        end: e[1].end,
+                        duration: secondsToHourMinuteSecond((e[1].end - e[1].start) / 1000),
+                        uptime: secondsToHourMinuteSecond(e[1].uptime / 1000),
+                        score: e[1].stats.overall_sleep_score,
+                        awake_dur: total_sleep_level(e[1].levels, "awake"),
+                        rem_dur: total_sleep_level(e[1].levels, "rem"),
+                        light_dur: total_sleep_level(e[1].levels, "light"),
+                        deep_dur: total_sleep_level(e[1].levels, "deep"),
+                    }))
+                console.log(data)
+                simpleTable(document.getElementById("main"), {
+                    layout: "fitColumns",
+                    pagination: true,
+                    paginationSize: 30,
+                    columns: [
+                        {
+                            title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(),
+                            formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
+                        },
+                        {
+                            title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(),
+                            formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
+                        },
+                        { title: "Duration", field: "duration" },
+                        { title: "Uptime", field: "uptime" },
+                        { title: "Score", field: "score" },
+                        { title: "Awake duration", field: "awake_dur" },
+                        { title: "Rem duration", field: "rem_dur" },
+                        { title: "Light duration", field: "light_dur" },
+                        { title: "Deep duration", field: "deep_dur" },
+                    ],
+                    data,
+                })
+            })
+        }
+        else if (sub === "activity") {
+            simpleTable(document.getElementById("main"), {})
         }
     }
 }

@@ -3,6 +3,10 @@ import { loadMonth } from "./utils_loader.js"
 import { filterByDate, accumulateByDay } from "./utils_data.js"
 import { globalMonth } from "./utils_time.js"
 
+export async function simpleTable(tableDom, opts) {
+    new Tabulator(tableDom, opts)
+}
+
 export async function monthlyTable(tableDom, optsFn, date = null) {
     // default date to current date
     date = globalMonth(date)
