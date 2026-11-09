@@ -55,6 +55,89 @@ function renderGraphs(cat, sub) {
         MAIN_GRAPH = null
     }
 
+    function activityTable(actData, processData = i => i, extraOpts = {}) {
+        const activities = processData((actData?.activity ?? []).map(e => {
+            e.start = new Date(e.sessions.at(0).time_range.start)
+            e.end = new Date(e.sessions.at(-1).time_range.end)
+            return [new Date(e.start), e]
+        }))
+        const sessions = activities.flatMap(([a, b]) => {
+            const arrays = []
+            for (const session of b.sessions) { arrays.push([a, b, session]) }
+            return arrays
+        })
+        const data = sessions.map(e => ({
+            name: e[2].extras.name,
+            city: e[2].extras.city,
+            svg_breadcumbs: e[2].extras.svg_breadcumbs,
+            country: e[2].extras.country,
+            start: new Date(e[2].time_range.start),
+            end: new Date(e[2].time_range.end),
+            sport: e[2].sport,
+            duration: secondsToHourMinuteSecond(e[2].total_time),
+            timer: secondsToHourMinuteSecond(e[2].total_timer_time),
+            moving_dur: secondsToHourMinuteSecond(e[2].total_moving_time),
+            distance: (e[2].total_distance / 1000).toFixed(3),
+            avg_speed: e[2].avg_speed,
+            avg_timer_speed: e[2].avg_timer_speed,
+            avg_moving_speed: e[2].avg_moving_speed,
+            max_speed: e[2].max_speed,
+            avg_heart_rate: e[2].avg_heart_rate,
+            max_heart_rate: e[2].max_heart_rate,
+            min_altitude: Math.round(e[2].min_altitude),
+            max_altitude: Math.round(e[2].max_altitude),
+            tot_ascent: Math.round(e[2].total_ascent),
+            tot_descent: Math.round(e[2].total_descent),
+            tot_calories: e[2].total_calories,
+            tot_an_train_effect: e[2].total_anaerobic_training_effect,
+            tot_ae_train_effect: e[2].total_aerobic_training_effect,
+        }))
+        simpleTable(document.getElementById("main"), {
+            ...extraOpts,
+            layout: "fitDataTable",
+            columns: [
+                {
+                    title: "Path",
+                    field: "svg_breadcumbs",
+                    formatter: function(cell) {
+                        return cell.getValue()
+                            .replace(/<svg([^>]*)>/, '<svg$1 style="width:40px;height:40px;display:block;">')
+                            .replace(/stroke="black"/g, 'stroke="pink"');
+                    }
+                },
+                { title: "Sport", field: "sport" },
+                { title: "City", field: "city" },
+                { title: "Country", field: "country" },
+                {
+                    title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(),
+                    formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
+                },
+                {
+                    title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(),
+                    formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
+                },
+                { title: "Distance", field: "distance" },
+                { title: "Duration", field: "duration" },
+                { title: "Timer", field: "timer" },
+                { title: "Moving Time", field: "moving_dur" },
+                { title: "Avg speed", field: "avg_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
+                { title: "Avg timer speed", field: "avg_timer_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
+                { title: "Avg moving speed", field: "avg_moving_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
+                { title: "Max speed", field: "max_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
+                { title: "Avg heart rate", field: "avg_heart_rate" },
+                { title: "Max heart rate", field: "max_heart_rate" },
+                { title: "Ascent", field: "tot_ascent" },
+                { title: "Descent", field: "tot_descent" },
+                { title: "Min altitude", field: "min_altitude" },
+                { title: "Max altitude", field: "max_altitude" },
+                { title: "Calories", field: "tot_calories" },
+                { title: "Anaerobic", field: "tot_an_train_effect" },
+                { title: "Aerobic", field: "tot_ae_train_effect" },
+            ],
+            data,
+        })
+    }
+
     if (cat === "health") {
         if (sub === "heart-rate") {
             monthlyGraph(MAIN_GRAPH, (monthlyData, processData) => {
@@ -435,79 +518,7 @@ function renderGraphs(cat, sub) {
             })
         } else if (sub == "activity") {
             monthlyTable(document.getElementById("main"), (monthlyData, processData) => {
-                const activities = processData((monthlyData?.activity ?? []).map(e => {
-                    e.start = new Date(e.sessions.at(0).time_range.start)
-                    e.end = new Date(e.sessions.at(-1).time_range.end)
-                    return [new Date(e.start), e]
-                }))
-                const sessions = activities.flatMap(([a, b]) => {
-                    const arrays = []
-                    for (const session of b.sessions) { arrays.push([a, b, session]) }
-                    return arrays
-                })
-                const data = sessions.map(e => ({
-                    name: e[2].extras.name,
-                    city: e[2].extras.city,
-                    svg_breadcumbs: e[2].extras.svg_breadcumbs,
-                    country: e[2].extras.country,
-                    start: new Date(e[2].time_range.start),
-                    end: new Date(e[2].time_range.end),
-                    sport: e[2].sport,
-                    duration: secondsToHourMinuteSecond(e[2].total_time),
-                    timer: secondsToHourMinuteSecond(e[2].total_timer_time),
-                    moving_dur: secondsToHourMinuteSecond(e[2].total_moving_time),
-                    distance: (e[2].total_distance / 1000).toFixed(3),
-                    avg_speed: e[2].avg_timer_speed,
-                    avg_moving_speed: e[2].avg_moving_speed,
-                    max_speed: e[2].max_speed,
-                    avg_heart_rate: e[2].avg_heart_rate,
-                    min_altitude: Math.round(e[2].min_altitude),
-                    max_altitude: Math.round(e[2].max_altitude),
-                    tot_ascent: Math.round(e[2].total_ascent),
-                    tot_descent: Math.round(e[2].total_descent),
-                    tot_calories: e[2].total_calories,
-                    tot_an_train_effect: e[2].total_anaerobic_training_effect,
-                    tot_ae_train_effect: e[2].total_aerobic_training_effect,
-                }))
-                console.log(data)
-                return {
-                    layout: "fitDataTable",
-                    columns: [
-                        {
-                            title: "Path",
-                            field: "svg_breadcumbs",
-                            formatter: function(cell) {
-                                return cell.getValue()
-                                    .replace(/<svg([^>]*)>/, '<svg$1 style="width:50px;height:50px;display:block;">')
-                                    .replace(/stroke="black"/g, 'stroke="pink"');
-                            }
-                        },
-                        { title: "Sport", field: "sport" },
-                        { title: "City", field: "city" },
-                        { title: "Country", field: "country" },
-                        {
-                            title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(),
-                            formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
-                        },
-                        {
-                            title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(),
-                            formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
-                        },
-                        { title: "Distance", field: "distance" },
-                        { title: "Timer", field: "timer" },
-                        { title: "Moving Time", field: "moving_dur" },
-                        { title: "Avg speed", field: "avg_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
-                        { title: "Avg moving speed", field: "avg_moving_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
-                        { title: "Max speed", field: "max_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
-                        { title: "Avg heart rate", field: "avg_heart_rate" },
-                        { title: "Ascent", field: "tot_ascent" },
-                        { title: "Descent", field: "tot_descent" },
-                        { title: "Calories", field: "tot_calories" },
-                        { title: "Anaerobic", field: "tot_an_train_effect" },
-                        { title: "Aerobic", field: "tot_ae_train_effect" },
-                    ],
-                    data,
-                }
+                activityTable(monthlyData, processData)
             })
         }
     } else if (cat === "tables") {
@@ -564,88 +575,7 @@ function renderGraphs(cat, sub) {
         }
         else if (sub === "activity") {
             loadMonth("all_activities").then(d => {
-                const activities = (d?.activity ?? []).map(e => {
-                    e.start = new Date(e.sessions.at(0).time_range.start)
-                    e.end = new Date(e.sessions.at(-1).time_range.end)
-                    return [new Date(e.start), e]
-                })
-                const sessions = activities.flatMap(([a, b]) => {
-                    const arrays = []
-                    for (const session of b.sessions) { arrays.push([a, b, session]) }
-                    console.log(arrays[0][2])
-                    return arrays
-                })
-                const data = sessions.map(e => ({
-                    name: e[2].extras.name,
-                    city: e[2].extras.city,
-                    svg_breadcumbs: e[2].extras.svg_breadcumbs,
-                    country: e[2].extras.country,
-                    start: new Date(e[2].time_range.start),
-                    end: new Date(e[2].time_range.end),
-                    sport: e[2].sport,
-                    duration: secondsToHourMinuteSecond(e[2].total_time),
-                    timer: secondsToHourMinuteSecond(e[2].total_timer_time),
-                    moving_dur: secondsToHourMinuteSecond(e[2].total_moving_time),
-                    distance: (e[2].total_distance / 1000).toFixed(3),
-                    avg_speed: e[2].avg_speed,
-                    avg_timer_speed: e[2].avg_timer_speed,
-                    avg_moving_speed: e[2].avg_moving_speed,
-                    max_speed: e[2].max_speed,
-                    avg_heart_rate: e[2].avg_heart_rate,
-                    max_heart_rate: e[2].max_heart_rate,
-                    min_altitude: Math.round(e[2].min_altitude),
-                    max_altitude: Math.round(e[2].max_altitude),
-                    tot_ascent: Math.round(e[2].total_ascent),
-                    tot_descent: Math.round(e[2].total_descent),
-                    tot_calories: e[2].total_calories,
-                    tot_an_train_effect: e[2].total_anaerobic_training_effect,
-                    tot_ae_train_effect: e[2].total_aerobic_training_effect,
-                }))
-                simpleTable(document.getElementById("main"), {
-                    layout: "fitDataTable",
-                    pagination: true,
-                    paginationSize: 15,
-                    columns: [
-                        {
-                            title: "Path",
-                            field: "svg_breadcumbs",
-                            formatter: function(cell) {
-                                return cell.getValue()
-                                    .replace(/<svg([^>]*)>/, '<svg$1 style="width:40px;height:40px;display:block;">')
-                                    .replace(/stroke="black"/g, 'stroke="pink"');
-                            }
-                        },
-                        { title: "Sport", field: "sport" },
-                        { title: "City", field: "city" },
-                        { title: "Country", field: "country" },
-                        {
-                            title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(),
-                            formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
-                        },
-                        {
-                            title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(),
-                            formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
-                        },
-                        { title: "Distance", field: "distance" },
-                        { title: "Duration", field: "duration" },
-                        { title: "Timer", field: "timer" },
-                        { title: "Moving Time", field: "moving_dur" },
-                        { title: "Avg speed", field: "avg_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
-                        { title: "Avg timer speed", field: "avg_timer_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
-                        { title: "Avg moving speed", field: "avg_moving_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
-                        { title: "Max speed", field: "max_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
-                        { title: "Avg heart rate", field: "avg_heart_rate" },
-                        { title: "Max heart rate", field: "max_heart_rate" },
-                        { title: "Ascent", field: "tot_ascent" },
-                        { title: "Descent", field: "tot_descent" },
-                        { title: "Min altitude", field: "min_altitude" },
-                        { title: "Max altitude", field: "max_altitude" },
-                        { title: "Calories", field: "tot_calories" },
-                        { title: "Anaerobic", field: "tot_an_train_effect" },
-                        { title: "Aerobic", field: "tot_ae_train_effect" },
-                    ],
-                    data,
-                })
+                activityTable(d, i => i, { pagination: true, paginationSize: 15 })
             })
         }
     }
