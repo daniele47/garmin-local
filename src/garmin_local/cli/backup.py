@@ -163,10 +163,10 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
         _LOG.info("Reading all activity file: %s", parsed_all_activities_file)
         parsed_all_activities_prior = WellnessPayload.model_validate_json(read_maybe_compressed_text(parsed_all_activities_file))
     # merge prior with new
-    sleep_wellness = WellnessPayload(sleep=new_sleeps)
-    merge_wellness_payloads(sleep_wellness.model_dump(), parsed_all_sleeps_prior.model_dump())
-    activity_wellness = WellnessPayload(activity=new_activities)
-    merge_wellness_payloads(activity_wellness.model_dump(), parsed_all_activities_prior.model_dump())
+    sleep_wellness = WellnessPayload(sleep=new_sleeps).model_dump()
+    merge_wellness_payloads(sleep_wellness, parsed_all_sleeps_prior.model_dump())
+    activity_wellness = WellnessPayload(activity=new_activities).model_dump()
+    merge_wellness_payloads(activity_wellness, parsed_all_activities_prior.model_dump())
     # write into files
     _LOG.info("Writing into all sleep file: %s", parsed_all_sleep_file)
     write_compressed(parsed_all_sleep_file, WellnessPayload.model_validate(sleep_wellness).model_dump_json(indent=JSON_INDENT))
