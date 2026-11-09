@@ -12,7 +12,7 @@ const CATEGORIES = {
     "health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
     "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
     "monthly_tables": ["movement", "sleep", "hrv", "activity"],
-    "tables": ["sleep", "activity"],
+    "tables": ["movement", "sleep", "activity"],
 }
 const NAMES = {
     "health": "Health", "movement": "Movement", "heart-rate": "Heart rate", "hrv": "Heart rate variancy",
@@ -134,6 +134,50 @@ function renderGraphs(cat, sub) {
                 { title: "Aerobic", field: "tot_ae_train_effect" },
             ],
             data,
+        }
+    }
+    function movementTable(movData, processData = i => i) {
+        const metrics = {
+            steps: reduceByDay(processData(Object.entries(movData?.monitoring?.steps ?? {}), true), Math.max),
+            floors_up: reduceByDay(processData(Object.entries(movData?.monitoring?.floors_up ?? {}), true), Math.max),
+            floors_down: reduceByDay(processData(Object.entries(movData?.monitoring?.floors_down ?? {}), true), Math.max),
+            mod_intensity_min: reduceByDay(processData(Object.entries(movData?.monitoring?.moderate_activity_minutes ?? {}), true), Math.max),
+            vig_intensity_min: reduceByDay(processData(Object.entries(movData?.monitoring?.vigorous_activity_minutes ?? {}), true), Math.max),
+            calories: reduceByDay(processData(Object.entries(movData?.monitoring?.calories ?? {}), true), Math.max),
+        };
+        const dataMap = new Map();
+        for (const [metric, entries] of Object.entries(metrics)) {
+            for (const [date, value] of entries) {
+                const key = date.toISOString().slice(0, 10);
+                if (!dataMap.has(key)) {
+                    dataMap.set(key, { date });
+                }
+                dataMap.get(key)[metric] = value;
+            }
+        }
+        const data = [...dataMap.values()].sort((a, b) => a.date - b.date);
+        for (const row of dataMap.values()) {
+            for (const metric of Object.keys(metrics)) {
+                row[metric] ??= 0;
+            }
+            row.intensity_min = row.mod_intensity_min + 2 * row.vig_intensity_min;
+        }
+        return {
+            layout: "fitColumns",
+            columns: [
+                {
+                    title: "Date", field: "date", sorter: (a, b) => a.getTime() - b.getTime(),
+                    formatter: cell => { return dateToYearMonthDay(cell.getValue()) }
+                },
+                { title: "Steps", field: "steps" },
+                { title: "Floors up", field: "floors_up" },
+                { title: "Floors down", field: "floors_down" },
+                { title: "Moderate Intensity minutes", field: "mod_intensity_min" },
+                { title: "Vigorous Intensity minutes", field: "vig_intensity_min" },
+                { title: "Intensity minutes", field: "intensity_min" },
+                { title: "Calories", field: "calories" },
+            ],
+            data
         }
     }
 
@@ -374,49 +418,7 @@ function renderGraphs(cat, sub) {
     } else if (cat === "monthly_tables") {
         if (sub === "movement") {
             monthlyTable(document.getElementById("main"), (monthlyData, processData) => {
-                const metrics = {
-                    steps: reduceByDay(processData(Object.entries(monthlyData?.monitoring?.steps ?? {}), true), Math.max),
-                    floors_up: reduceByDay(processData(Object.entries(monthlyData?.monitoring?.floors_up ?? {}), true), Math.max),
-                    floors_down: reduceByDay(processData(Object.entries(monthlyData?.monitoring?.floors_down ?? {}), true), Math.max),
-                    mod_intensity_min: reduceByDay(processData(Object.entries(monthlyData?.monitoring?.moderate_activity_minutes ?? {}), true), Math.max),
-                    vig_intensity_min: reduceByDay(processData(Object.entries(monthlyData?.monitoring?.vigorous_activity_minutes ?? {}), true), Math.max),
-                    calories: reduceByDay(processData(Object.entries(monthlyData?.monitoring?.calories ?? {}), true), Math.max),
-                };
-                const dataMap = new Map();
-                for (const [metric, entries] of Object.entries(metrics)) {
-                    for (const [date, value] of entries) {
-                        const key = date.toISOString().slice(0, 10);
-                        if (!dataMap.has(key)) {
-                            dataMap.set(key, { date });
-                        }
-                        dataMap.get(key)[metric] = value;
-                    }
-                }
-                const data = [...dataMap.values()].sort((a, b) => a.date - b.date);
-                for (const row of dataMap.values()) {
-                    for (const metric of Object.keys(metrics)) {
-                        row[metric] ??= 0;
-                    }
-                    row.intensity_min = row.mod_intensity_min + 2 * row.vig_intensity_min;
-                }
-
-                return {
-                    layout: "fitColumns",
-                    columns: [
-                        {
-                            title: "Date", field: "date", sorter: (a, b) => a.getTime() - b.getTime(),
-                            formatter: cell => { return dateToYearMonthDay(cell.getValue()) }
-                        },
-                        { title: "Steps", field: "steps" },
-                        { title: "Floors up", field: "floors_up" },
-                        { title: "Floors down", field: "floors_down" },
-                        { title: "Moderate Intensity minutes", field: "mod_intensity_min" },
-                        { title: "Vigorous Intensity minutes", field: "vig_intensity_min" },
-                        { title: "Intensity minutes", field: "intensity_min" },
-                        { title: "Calories", field: "calories" },
-                    ],
-                    data
-                }
+                return movementTable(monthlyData, processData)
             })
         } else if (sub === "sleep") {
             monthlyTable(document.getElementById("main"), (monthlyData, processData) => {
