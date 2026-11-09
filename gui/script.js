@@ -572,6 +572,7 @@ function renderGraphs(cat, sub) {
                 const sessions = activities.flatMap(([a, b]) => {
                     const arrays = []
                     for (const session of b.sessions) { arrays.push([a, b, session]) }
+                    console.log(arrays[0][2])
                     return arrays
                 })
                 const data = sessions.map(e => ({
@@ -586,10 +587,12 @@ function renderGraphs(cat, sub) {
                     timer: secondsToHourMinuteSecond(e[2].total_timer_time),
                     moving_dur: secondsToHourMinuteSecond(e[2].total_moving_time),
                     distance: (e[2].total_distance / 1000).toFixed(3),
-                    avg_speed: e[2].avg_timer_speed,
+                    avg_speed: e[2].avg_speed,
+                    avg_timer_speed: e[2].avg_timer_speed,
                     avg_moving_speed: e[2].avg_moving_speed,
                     max_speed: e[2].max_speed,
                     avg_heart_rate: e[2].avg_heart_rate,
+                    max_heart_rate: e[2].max_heart_rate,
                     min_altitude: Math.round(e[2].min_altitude),
                     max_altitude: Math.round(e[2].max_altitude),
                     tot_ascent: Math.round(e[2].total_ascent),
@@ -598,18 +601,17 @@ function renderGraphs(cat, sub) {
                     tot_an_train_effect: e[2].total_anaerobic_training_effect,
                     tot_ae_train_effect: e[2].total_aerobic_training_effect,
                 }))
-                console.log(data)
                 simpleTable(document.getElementById("main"), {
                     layout: "fitDataTable",
                     pagination: true,
-                    paginationSize: 10,
+                    paginationSize: 15,
                     columns: [
                         {
                             title: "Path",
                             field: "svg_breadcumbs",
                             formatter: function(cell) {
                                 return cell.getValue()
-                                    .replace(/<svg([^>]*)>/, '<svg$1 style="width:50px;height:50px;display:block;">')
+                                    .replace(/<svg([^>]*)>/, '<svg$1 style="width:40px;height:40px;display:block;">')
                                     .replace(/stroke="black"/g, 'stroke="pink"');
                             }
                         },
@@ -625,14 +627,19 @@ function renderGraphs(cat, sub) {
                             formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
                         },
                         { title: "Distance", field: "distance" },
+                        { title: "Duration", field: "duration" },
                         { title: "Timer", field: "timer" },
                         { title: "Moving Time", field: "moving_dur" },
                         { title: "Avg speed", field: "avg_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
+                        { title: "Avg timer speed", field: "avg_timer_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
                         { title: "Avg moving speed", field: "avg_moving_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
                         { title: "Max speed", field: "max_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
                         { title: "Avg heart rate", field: "avg_heart_rate" },
+                        { title: "Max heart rate", field: "max_heart_rate" },
                         { title: "Ascent", field: "tot_ascent" },
                         { title: "Descent", field: "tot_descent" },
+                        { title: "Min altitude", field: "min_altitude" },
+                        { title: "Max altitude", field: "max_altitude" },
                         { title: "Calories", field: "tot_calories" },
                         { title: "Anaerobic", field: "tot_an_train_effect" },
                         { title: "Aerobic", field: "tot_ae_train_effect" },
