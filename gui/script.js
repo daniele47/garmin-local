@@ -5,6 +5,7 @@ import { destroyAllTables } from "./scripts/tabulator_utils.js";
 import { monthlyTable, simpleTable } from "./scripts/tabulator_templates.js";
 import { dateToHourMinuteSecond, dateToYearMonthDay, secondsToHourMinuteSecond } from "./scripts/utils_time.js";
 import { loadMonth } from "./scripts/utils_loader.js";
+import { accumulateByDay } from "./scripts/utils_data.js";
 
 // customize categories
 const HASH_SEPARATOR = "@"
@@ -520,7 +521,7 @@ function renderGraphs(cat, sub) {
         }
     } else if (cat === "tables") {
         if (sub === "movement") {
-            loadMonth("all_stats").then(d => { simpleTable(document.getElementById("main"), { ...movementTable(d, i => i), pagination: true, paginationSize: 30, paginationCounter: "rows" }) })
+            loadMonth("all_stats").then(d => { simpleTable(document.getElementById("main"), { ...movementTable(d, i => accumulateByDay(i)), pagination: true, paginationSize: 30, paginationCounter: "rows" }) })
         }
         else if (sub === "sleep") {
             loadMonth("all_sleeps").then(d => {
