@@ -1,5 +1,6 @@
 import logging
 import shutil
+import subprocess
 import sys
 from datetime import timedelta
 from filecmp import cmp
@@ -176,27 +177,60 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
 
 
 def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool):
-    src_files = _find_files(src_dir)
-    dst_files = _find_files(dst_dir)
-    all_files = sorted(set(src_files) | set(dst_files))
-    _LOG.info("Found %s files in total (%s -> %s)", len(all_files), len(src_files), len(dst_files))
+    if kioclient := shutil.which("kioclient"):
+        _LOG.info("Kioclient is available! Using it for fs operations!")
 
-    for i, f in enumerate(all_files, start=1):
-        src_file = src_dir / f
-        dst_file = dst_dir / f
-        match (f in src_files, f in dst_files):
-            case True, True:
-                if not cmp(src_file, dst_file, shallow=False):
-                    _LOG.warning("File is present in both source and destination directory, but differs: %s", f)
-            case True, False:
-                dst_file.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(src_file, dst_file)
-                _LOG.debug("Copied file %s into %s", f, dst_dir)
-            case False, True:
-                ...
-            case False, False:
-                _LOG.error("File was removed whilst program was running")
+        count_missing = 0
+        count_total = 0
 
-    if delete_src_dir or Prompt._PROMPT.question(f"Do you want to delete '{src_dir}'"):
-        shutil.rmtree(src_dir)
-        _LOG.info("Purged Source directory (%s)!", src_dir)
+        for directory in DIRS:
+            mtp_dir = f"{src_dir}/{directory}"
+            dst_dir_sub = dst_dir / directory
+            dst_dir_sub.mkdir(parents=True, exist_ok=True)
+
+            result = subprocess.run([kioclient, "ls", mtp_dir], capture_output=True, text=True, check=True)
+
+            files = []
+            for filename in result.stdout.splitlines():
+                if not filename or filename == ".":
+                    continue
+
+                # accumulate files missing for directory
+                count_total += 1
+                dst_file = dst_dir_sub / filename
+                if dst_file.is_file():
+                    continue
+                count_missing += 1
+                files.append(f"{mtp_dir}/{filename}")
+
+            if files:
+                _LOG.info("Copying %s missing files from directory '%s'", len(files), directory)
+                subprocess.run([kioclient, "copy", *files, str(dst_dir_sub)], check=True)
+            else:
+                _LOG.info("Nothing to copy from directory '%s'!", directory)
+    else:
+        _LOG.warning("Kioclient is not available! Only local fs operations are supported!")
+        src_files = _find_files(src_dir)
+        dst_files = _find_files(dst_dir)
+        all_files = sorted(set(src_files) | set(dst_files))
+        _LOG.info("Found %s files in total (%s -> %s)", len(all_files), len(src_files), len(dst_files))
+
+        for i, f in enumerate(all_files, start=1):
+            src_file = src_dir / f
+            dst_file = dst_dir / f
+            match (f in src_files, f in dst_files):
+                case True, True:
+                    if not cmp(src_file, dst_file, shallow=False):
+                        _LOG.warning("File is present in both source and destination directory, but differs: %s", f)
+                case True, False:
+                    dst_file.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(src_file, dst_file)
+                    _LOG.debug("Copied file %s into %s", f, dst_dir)
+                case False, True:
+                    ...
+                case False, False:
+                    _LOG.error("File was removed whilst program was running")
+
+        if delete_src_dir or Prompt._PROMPT.question(f"Do you want to delete '{src_dir}'"):
+            shutil.rmtree(src_dir)
+            _LOG.info("Purged Source directory (%s)!", src_dir)

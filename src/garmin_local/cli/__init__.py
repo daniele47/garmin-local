@@ -84,9 +84,8 @@ def main():
             if args.dst is None:
                 args.dst = str(f.with_suffix(".gpx"))
         case "backup_update":
-            for f in (Path(args.src), Path(args.dst)):
-                if not f.is_dir():
-                    backup_update_parser.error(f"Not a directory: {f}")
+            if not (f := Path(args.dst)) and f.is_dir():
+                backup_update_parser.error(f"Not a directory: {f}")
             if Path(args.src).resolve() == Path(args.dst).resolve():
                 backup_update_parser.error("Source and Destination directories cannot be the same")
             if args.clear and args.clear_aggregated:
