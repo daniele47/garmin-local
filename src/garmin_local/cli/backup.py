@@ -19,7 +19,7 @@ _LOG = logging.getLogger(__name__)
 
 
 def backup_update(args):
-    _backup_update(Path(args.src), Path(args.dst), args.delete_src, args.operator)
+    _backup_update(Path(args.src), Path(args.dst), args.delete_src, args.mkdir, args.operator)
     if args.parse or Prompt._PROMPT.question(f"Do you want to parse '{args.dst}' files"):
         _backup_parse(Path(args.dst), args.clear, args.clear_aggregated, args.skip_files, args.skip_aggregated)
 
@@ -192,13 +192,14 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
     wellnesses.clear()
 
 
-def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool, operator):
+def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool, mkdir: bool, operator):
     missing_dirs = [subdir for dir in DIRS if not (subdir := dst_dir / dir).is_dir()]
-    if missing_dirs and not Prompt._PROMPT.question(f"Do you want to create subdirectories in destination directory: {dst_dir}"):
-        sys.exit(0)
-    else:
-        for dir in missing_dirs:
-            dir.mkdir(parents=True, exist_ok=True)
+    if missing_dirs:
+        if (mkdir or Prompt._PROMPT.question(f"Do you want to create subdirectories in destination directory: {dst_dir}")):
+            for dir in missing_dirs:
+                dir.mkdir(parents=True, exist_ok=True)
+        else:
+            sys.exit(0)
 
     if (kioclient := shutil.which("kioclient")) and operator == "kioclient":
         _LOG.info("Operator 'kioclient' was picked and is avilable! Using it for fs operations!")
