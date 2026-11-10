@@ -19,7 +19,7 @@ _LOG = logging.getLogger(__name__)
 
 
 def backup_update(args):
-    _backup_update(Path(args.src), Path(args.dst), args.delete_src)
+    _backup_update(Path(args.src), Path(args.dst), args.delete_src, args.operator)
     if args.parse or Prompt._PROMPT.question(f"Do you want to parse '{args.dst}' files"):
         _backup_parse(Path(args.dst), args.clear, args.clear_aggregated, args.skip_files, args.skip_aggregated)
 
@@ -192,10 +192,9 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
     wellnesses.clear()
 
 
-def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool):
-    _LOG.info("Copying files from '%s' into '%s'...", src_dir, dst_dir)
-    if kioclient := shutil.which("kioclient"):
-        _LOG.info("Kioclient is available! Using it for fs operations!")
+def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool, operator):
+    if kioclient := shutil.which("kioclient") and operator == "kioclient":
+        _LOG.info("Operator 'kioclient' was picked and is avilable! Using it for fs operations!")
 
         count_missing = 0
         count_total = 0
@@ -226,7 +225,10 @@ def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool):
             else:
                 _LOG.info("Nothing to copy from directory '%s'!", directory)
     else:
-        _LOG.warning("Kioclient is not available! Only local fs operations are supported!")
+        if operator != "none":
+            _LOG.warning("Operator '%s' is not available! Only local fs operations are supported!", operator)
+        else:
+            _LOG.info("Using only local fs operations since none operator was picked!")
         src_files = _find_files(src_dir)
         dst_files = _find_files(dst_dir)
         all_files = sorted(set(src_files) | set(dst_files))

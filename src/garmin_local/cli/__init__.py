@@ -44,6 +44,9 @@ def main():
     backup_update_parser = subparsers.add_parser("backup-update", help="update backup directory with new data", aliases=["bu"])
     backup_update_parser.add_argument("src", help="path to the source directory")
     backup_update_parser.add_argument("dst", help="path to the destination directory")
+    backup_update_parser.add_argument(
+        "-o", "--operator", help="pick which client to use to copy from src", choices=["kioclient", "none"], default="kioclient"
+    )
     backup_update_parser.add_argument("-d", "--delete-src", help="delete source directory", action="store_true")
     backup_update_parser.add_argument("-p", "--parse", help="parse files in destination directory", action="store_true")
     backup_update_parser.add_argument("-c", "--clear", help="clear parsed files", action="store_true")

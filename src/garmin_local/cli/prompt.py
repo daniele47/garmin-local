@@ -24,5 +24,5 @@ class Prompt:
                 case "n" | "":
                     return False
                 case ans:
-                    sys.stderr.write(f"Invalid answer '{ans}'. Please retry...")
+                    sys.stderr.write(f"Invalid answer '{ans}'. Please retry: ")
                     return self.question(msg)
