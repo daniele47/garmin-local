@@ -193,7 +193,14 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
 
 
 def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool, operator):
-    if kioclient := shutil.which("kioclient") and operator == "kioclient":
+    missing_dirs = [subdir for dir in DIRS if not (subdir := dst_dir / dir).is_dir()]
+    if missing_dirs and not Prompt._PROMPT.question(f"Do you want to create subdirectories in destination directory: {dst_dir}"):
+        sys.exit(0)
+    else:
+        for dir in missing_dirs:
+            dir.mkdir(parents=True, exist_ok=True)
+
+    if (kioclient := shutil.which("kioclient")) and operator == "kioclient":
         _LOG.info("Operator 'kioclient' was picked and is avilable! Using it for fs operations!")
 
         count_missing = 0
@@ -202,7 +209,6 @@ def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool, operator)
         for directory in DIRS:
             mtp_dir = f"{src_dir}/{directory}"
             dst_dir_sub = dst_dir / directory
-            dst_dir_sub.mkdir(parents=True, exist_ok=True)
 
             result = subprocess.run([kioclient, "ls", mtp_dir], capture_output=True, text=True, check=True)
 
@@ -242,7 +248,6 @@ def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool, operator)
                     if not cmp(src_file, dst_file, shallow=False):
                         _LOG.warning("File is present in both source and destination directory, but differs: %s", f)
                 case True, False:
-                    dst_file.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(src_file, dst_file)
                     _LOG.debug("Copied file %s into %s", f, dst_dir)
                 case False, True:
