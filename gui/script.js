@@ -92,6 +92,7 @@ function renderGraphs(cat, sub) {
             tot_calories: e[2].total_calories,
             tot_an_train_effect: e[2].total_anaerobic_training_effect,
             tot_ae_train_effect: e[2].total_aerobic_training_effect,
+            tot_cycles: e[2].total_cycles,
         }))
         return {
             layout: "fitDataTable",
@@ -127,6 +128,7 @@ function renderGraphs(cat, sub) {
                 { title: "Max speed", field: "max_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
                 { title: "Avg heart rate", field: "avg_heart_rate" },
                 { title: "Max heart rate", field: "max_heart_rate" },
+                { title: "Cycles", field: "tot_cycles" },
                 { title: "Ascent", field: "tot_ascent" },
                 { title: "Descent", field: "tot_descent" },
                 { title: "Min altitude", field: "min_altitude" },
