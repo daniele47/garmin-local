@@ -26,8 +26,7 @@ def main():
 
     # command 'create-course'
     create_course_parser = subparsers.add_parser("create-course", help="generate course fit file", aliases=["cc"])
-    create_course_parser.add_argument("src", help="path to the file to parse")
-    create_course_parser.add_argument("dst", help="path to the file to create", nargs="?", default=None)
+    create_course_parser.add_argument("src", help="path to the file to parse", nargs="+")
     create_course_parser.add_argument("--sport", default="cycling", help="sport of the course")
     create_course_parser.add_argument("--sub-sport", default="gravel_cycling", help="sub-sport of the course")
     create_course_parser.add_argument("--name", default=None, help="name of the course")
@@ -36,8 +35,8 @@ def main():
 
     # command 'create-gpx'
     create_gpx_parser = subparsers.add_parser("create-gpx", help="generate course gpx file", aliases=["cg"])
-    create_gpx_parser.add_argument("src", help="path to the file to parse")
-    create_gpx_parser.add_argument("dst", help="path to the file to create", nargs="?", default=None)
+    create_gpx_parser.add_argument("src", help="path to the file to parse", nargs="+")
+    create_gpx_parser.add_argument("-r", "--replace", help="replace fit files with gpx files entirely", action="store_true")
     create_gpx_parser.set_defaults(func=create_gpx, command="create_gpx")
 
     # command 'backup-update'
@@ -77,16 +76,10 @@ def main():
                 file = Path(f)
                 if not file.is_file():
                     parse_wellness_parser.error(f"Not a file (arg {i}): {f}")
-        case "create_course":
-            if not (f := Path(args.src)).is_file():
-                create_course_parser.error(f"Source is not a file: {f}")
-            if args.dst is None:
-                args.dst = str(f.with_suffix(".fit"))
-        case "create_gpx":
-            if not (f := Path(args.src)).is_file():
-                create_gpx_parser.error(f"Source is not a file: {f}")
-            if args.dst is None:
-                args.dst = str(f.with_suffix(".gpx"))
+        case "create_course" | "create_gpx":
+            for src in args.src:
+                if not (f := Path(src)).is_file():
+                    create_gpx_parser.error(f"Source is not a file: {f}")
         case "backup_update":
             if not (f := Path(args.dst)) and f.is_dir():
                 backup_update_parser.error(f"Not a directory: {f}")

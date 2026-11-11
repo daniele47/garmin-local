@@ -27,9 +27,16 @@ def create_course(args):
 
 
 def create_gpx(args):
-    _LOG.info("Loading course fit file...")
-    course = parse_garmin_fit_into_payload_course(Path(args.src), validate=True)
-    _LOG.info("Converting into gpx file...")
-    gpx = convert_course_into_gpx(course)
-    _LOG.info("Writing to gpx file...")
-    serialize_payload_gpx_into_gpx(gpx, into_file=Path(args.dst))
+    files = args.src
+    nfiles = len(files)
+    replace_msg = " (replacing fit files)" if args.replace else ""
+    _LOG.info("Converting %d files%s...", nfiles, replace_msg)
+    for i, file in enumerate(files, start=1):
+        path = Path(file)
+        dst = path.with_suffix(".gpx")
+        _LOG.info("(%d/%d) Converting '%s' into gpx file '%s'...", i, nfiles, path, dst)
+        course = parse_garmin_fit_into_payload_course(path, validate=True)
+        gpx = convert_course_into_gpx(course)
+        serialize_payload_gpx_into_gpx(gpx, into_file=dst)
+        if args.replace:
+            path.unlink(missing_ok=True)
