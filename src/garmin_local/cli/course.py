@@ -1,5 +1,8 @@
 import logging
+import sys
 from pathlib import Path
+
+from garmin_fit_sdk import Decoder, Stream
 
 from ..cli.utils import read_maybe_compressed_text
 from ..conversions.gpx_course import convert_course_into_gpx, convert_gpx_into_course
@@ -25,9 +28,23 @@ def validate_courses(args):
 
     # iterate files
     total = len(files)
+    seen_serial_numbers = {}
     _LOG.info("Validating %s course files...", total)
     for i, file in enumerate(files, start=1):
         _LOG.debug(f"({i}/{total}) Checking course file '{file.name}'...")
+
+        stream = Stream.from_file(str(file))
+        decoder = Decoder(stream)
+        messages, errors = decoder.read()
+        if errors:
+            _LOG.error("Error parsing course file: %s", ", ".join(str(e) for e in errors))
+            sys.exit(1)
+
+        serial_number = messages.get("file_id_mesgs", [])[0]["serial_number"]
+        if serial_number in seen_serial_numbers:
+            _LOG.error("Duplicated serial number (%d) found in '%s' and '%s'", serial_number, seen_serial_numbers[serial_number], file)
+            sys.exit(1)
+        seen_serial_numbers[serial_number] = file
 
 
 def create_course(args):
