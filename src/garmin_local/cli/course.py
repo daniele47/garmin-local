@@ -1,5 +1,4 @@
 import logging
-import random
 from pathlib import Path
 
 from ..cli.utils import read_maybe_compressed_text
@@ -13,7 +12,15 @@ _LOG = logging.getLogger(__name__)
 
 
 def create_course(args):
-    files = args.src
+    files = []
+    for file in args.src:
+        path = Path(file)
+        if path.is_dir():
+            files.extend(path.rglob("*.gpx"))
+        else:
+            files.append(path)
+    files = list(dict.fromkeys(files))
+
     nfiles = len(files)
     replace_msg = " (replacing gpx files)" if args.replace else ""
     _LOG.info("Converting %d files%s...", nfiles, replace_msg)
@@ -45,7 +52,15 @@ def create_course(args):
 
 
 def create_gpx(args):
-    files = args.src
+    files = []
+    for file in args.src:
+        path = Path(file)
+        if path.is_dir():
+            files.extend(path.rglob("*.fit"))
+        else:
+            files.append(path)
+    files = list(dict.fromkeys(files))
+
     nfiles = len(files)
     replace_msg = " (replacing fit files)" if args.replace else ""
     _LOG.info("Converting %d files%s...", nfiles, replace_msg)
