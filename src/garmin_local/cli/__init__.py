@@ -27,6 +27,7 @@ def main():
     # command 'create-course'
     create_course_parser = subparsers.add_parser("create-course", help="generate course fit file", aliases=["cc"])
     create_course_parser.add_argument("src", help="path to the file to parse", nargs="+")
+    create_course_parser.add_argument("-r", "--replace", help="replace gpx files with fit files entirely", action="store_true")
     create_course_parser.add_argument("--sport", default="cycling", help="sport of the course")
     create_course_parser.add_argument("--sub-sport", default="gravel_cycling", help="sub-sport of the course")
     create_course_parser.add_argument("--name", default=None, help="name of the course")
@@ -78,8 +79,8 @@ def main():
                     parse_wellness_parser.error(f"Not a file (arg {i}): {f}")
         case "create_course" | "create_gpx":
             for src in args.src:
-                if not (f := Path(src)).is_file():
-                    create_gpx_parser.error(f"Source is not a file: {f}")
+                if not (f := Path(src)).is_file() and not f.is_dir():
+                    create_gpx_parser.error(f"Source is not a file nor a directory: {f}")
         case "backup_update":
             if not (f := Path(args.dst)) and f.is_dir():
                 backup_update_parser.error(f"Not a directory: {f}")
