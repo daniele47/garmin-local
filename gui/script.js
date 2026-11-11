@@ -102,7 +102,8 @@ function renderGraphs(cat, sub) {
                     field: "svg_breadcumbs",
                     headerSort: false,
                     formatter: function(cell) {
-                        return cell.getValue()
+                        const cellValue = cell.getValue()
+                        return !cellValue ? cellValue : cellValue
                             .replace(/<svg([^>]*)>/, '<svg$1 style="width:40px;height:40px;display:block;">')
                             .replace(/stroke="black"/g, 'stroke="pink"');
                     }
