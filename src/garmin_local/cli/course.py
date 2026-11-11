@@ -11,6 +11,24 @@ from ..serializers.gpx import serialize_payload_gpx_into_gpx
 _LOG = logging.getLogger(__name__)
 
 
+def validate_courses(args):
+    files = []
+    for arg in args.src:
+        path = Path(arg)
+        if path.is_dir():
+            files.extend(path.rglob("*.fit"))
+        elif path.suffix.lower() == ".fit":
+            files.append(path)
+
+    # Deduplicate while preserving order
+    files = list(dict.fromkeys(files))
+
+    # iterate files
+    total = len(files)
+    for i, file in enumerate(files, start=1):
+        print(f"({i}/{total}) Checking file '{file.name}'")
+
+
 def create_course(args):
     files = []
     for file in args.src:

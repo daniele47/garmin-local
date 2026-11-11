@@ -2,7 +2,7 @@ import argparse
 from pathlib import Path
 
 from .backup import backup_parse, backup_update
-from .course import create_course, create_gpx
+from .course import create_course, create_gpx, validate_courses
 from .parse import parse_wellness
 from .prompt import Prompt
 from .utils import setup_logging
@@ -24,9 +24,15 @@ def main():
     parse_wellness_parser.add_argument("-d", "--derive-missing", help="derive missing data where possible", action="store_true")
     parse_wellness_parser.set_defaults(func=parse_wellness, command="parse_wellness")
 
+    # command 'validate-course-uniqueness'
+    vc = subparsers.add_parser("validate-courses", help="validate all course files serial number differ", aliases=["vc"])
+    vc.add_argument("src", help="path to file/directories to check", nargs="+")
+    vc.add_argument("-r", "--rewrite", help="rewrite fit course files not unique serial number", action="store_true")
+    vc.set_defaults(func=validate_courses, command="validate_courses")
+
     # command 'create-course'
     create_course_parser = subparsers.add_parser("create-course", help="generate course fit file", aliases=["cc"])
-    create_course_parser.add_argument("src", help="path to the file to parse", nargs="+")
+    create_course_parser.add_argument("src", help="path to the files/directories to parse", nargs="+")
     create_course_parser.add_argument("-r", "--replace", help="replace gpx files with fit files entirely", action="store_true")
     create_course_parser.add_argument("--sport", default="cycling", help="sport of the course")
     create_course_parser.add_argument("--sub-sport", default="gravel_cycling", help="sub-sport of the course")
@@ -36,7 +42,7 @@ def main():
 
     # command 'create-gpx'
     create_gpx_parser = subparsers.add_parser("create-gpx", help="generate course gpx file", aliases=["cg"])
-    create_gpx_parser.add_argument("src", help="path to the file to parse", nargs="+")
+    create_gpx_parser.add_argument("src", help="path to the files/directories to parse", nargs="+")
     create_gpx_parser.add_argument("-r", "--replace", help="replace fit files with gpx files entirely", action="store_true")
     create_gpx_parser.set_defaults(func=create_gpx, command="create_gpx")
 
@@ -77,7 +83,7 @@ def main():
                 file = Path(f)
                 if not file.is_file():
                     parse_wellness_parser.error(f"Not a file (arg {i}): {f}")
-        case "create_course" | "create_gpx":
+        case "create_course" | "create_gpx" | "validate_course":
             for src in args.src:
                 if not (f := Path(src)).is_file() and not f.is_dir():
                     create_gpx_parser.error(f"Source is not a file nor a directory: {f}")
