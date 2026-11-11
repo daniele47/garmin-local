@@ -2,7 +2,7 @@ import logging
 import sys
 from pathlib import Path
 
-from garmin_fit_sdk import Decoder, Stream
+from garmin_fit_sdk import Decoder, Encoder, Profile, Stream
 
 from ..cli.utils import read_maybe_compressed_text
 from ..conversions.gpx_course import convert_course_into_gpx, convert_gpx_into_course
@@ -12,6 +12,37 @@ from ..serializers.garmin.course import serialize_payload_course_into_course
 from ..serializers.gpx import serialize_payload_gpx_into_gpx
 
 _LOG = logging.getLogger(__name__)
+
+import secrets
+
+
+def _replace_serial_number(file: Path, used_serial_numbers: set[int]) -> int:
+    # Generate a unique serial number
+    while True:
+        serial_number = secrets.randbits(32)
+        if serial_number not in used_serial_numbers:
+            break
+    encoder = Encoder()
+
+    def mesg_listener(mesg_num, message):
+        if mesg_num == Profile["mesg_num"]["FILE_ID"]:
+            message["serial_number"] = serial_number
+        encoder.on_mesg(mesg_num, message)
+
+    # Decode and re-encode, preserving original message order
+    decoder = Decoder(Stream.from_file(str(file)))
+    _, errors = decoder.read(
+        mesg_listener=mesg_listener,
+        field_description_listener=encoder.add_developer_field,
+    )
+    if errors:
+        raise RuntimeError(f"Error rewriting FIT file '{file}': {errors}")
+    # Write to a temporary file first
+    tmp = file.with_suffix(file.suffix + ".tmp")
+    tmp.write_bytes(encoder.close())
+    tmp.replace(file)
+
+    return serial_number
 
 
 def validate_courses(args):
@@ -40,10 +71,34 @@ def validate_courses(args):
             _LOG.error("Error parsing course file: %s", ", ".join(str(e) for e in errors))
             sys.exit(1)
 
-        serial_number = messages.get("file_id_mesgs", [])[0]["serial_number"]
-        if serial_number in seen_serial_numbers:
-            _LOG.error("Duplicated serial number (%d) found in '%s' and '%s'", serial_number, seen_serial_numbers[serial_number], file)
+        file_id_mesgs = messages.get("file_id_mesgs", [])
+        if not file_id_mesgs:
+            _LOG.error("No FILE_ID message found in '%s'!", file)
             sys.exit(1)
+        serial_number = file_id_mesgs[0].get("serial_number")
+        if serial_number is None or serial_number in seen_serial_numbers:
+            if serial_number is not None and not args.rewrite:
+                _LOG.error(
+                    "Duplicated serial number (%d) found in '%s' and '%s'! Rerun with --rewrite flag to fix!",
+                    serial_number,
+                    seen_serial_numbers[serial_number],
+                    file,
+                )
+                sys.exit(1)
+            if serial_number is None and not args.rewrite:
+                _LOG.error(
+                    "Missing serial number in '%s'! Rerun with --rewrite flag to fix!",
+                    file,
+                )
+                sys.exit(1)
+            old_serial_number = serial_number
+            serial_number = _replace_serial_number(file, set(seen_serial_numbers))
+            _LOG.warning(
+                "Updated serial number in '%s': %s -> %s",
+                file,
+                old_serial_number,
+                serial_number,
+            )
         seen_serial_numbers[serial_number] = file
 
 
