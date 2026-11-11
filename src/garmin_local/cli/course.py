@@ -25,8 +25,9 @@ def validate_courses(args):
 
     # iterate files
     total = len(files)
+    _LOG.info("Validating %s course files...", total)
     for i, file in enumerate(files, start=1):
-        print(f"({i}/{total}) Checking file '{file.name}'")
+        _LOG.debug(f"({i}/{total}) Checking course file '{file.name}'...")
 
 
 def create_course(args):
@@ -49,7 +50,7 @@ def create_course(args):
         sub_sport = args.sub_sport
         name = path.name.split(".")[0]
         avg_speed = args.avg_speed
-        _LOG.info(
+        _LOG.debug(
             "(%d/%d) Converting '%s' into fit file '%s' ('%s', '%s', '%s', %.2fkm/h)...",
             i,
             nfiles,
@@ -85,7 +86,7 @@ def create_gpx(args):
     for i, file in enumerate(files, start=1):
         path = Path(file)
         dst = path.with_suffix(".gpx")
-        _LOG.info("(%d/%d) Converting '%s' into gpx file '%s'...", i, nfiles, path, dst)
+        _LOG.debug("(%d/%d) Converting '%s' into gpx file '%s'...", i, nfiles, path, dst)
         course = parse_garmin_fit_into_payload_course(path, validate=True)
         gpx = convert_course_into_gpx(course)
         serialize_payload_gpx_into_gpx(gpx, into_file=dst)
