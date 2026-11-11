@@ -1,3 +1,4 @@
+import secrets
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -6,6 +7,16 @@ from pydantic import validate_call
 
 from ...api.fit.course import CoursePayload
 from ...utils.convert import degrees_to_semicircles
+
+used_serial_numbers: set[int] = set()
+
+
+def unique_serial_number() -> int:
+    while True:
+        serial_number = secrets.randbits(32)
+        if serial_number not in used_serial_numbers:
+            used_serial_numbers.add(serial_number)
+            return serial_number
 
 
 @validate_call(validate_return=True)
@@ -19,7 +30,7 @@ def serialize_payload_course_into_course(payload: CoursePayload, into_file: Path
             "type": "course",
             "manufacturer": "development",
             "product": 1,
-            "serial_number": 0,
+            "serial_number": unique_serial_number(),
             "time_created": datetime.now(tz=UTC),
         },
     )
