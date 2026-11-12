@@ -194,9 +194,11 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
 
 
 def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool, mkdir: bool, operator):
-    missing_dirs = [subdir for dir in DIRS if not (subdir := dst_dir / dir).is_dir()]
+    src_original_dir = src_dir / ORIGINAL_DIR
+    dst_original_dir = dst_dir / ORIGINAL_DIR
+    missing_dirs = [subdir for dir in DIRS if not (subdir := dst_original_dir / dir).is_dir()]
     if missing_dirs:
-        if mkdir or Prompt._PROMPT.question(f"Do you want to create subdirectories in destination directory: {dst_dir}"):
+        if mkdir or Prompt._PROMPT.question(f"Do you want to create subdirectories in destination directory: {dst_original_dir}"):
             for dir in missing_dirs:
                 dir.mkdir(parents=True, exist_ok=True)
         else:
@@ -209,8 +211,8 @@ def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool, mkdir: bo
         count_total = 0
 
         for directory in DIRS:
-            mtp_dir = f"{src_dir}/{directory}"
-            dst_dir_sub = dst_dir / directory
+            mtp_dir = f"{src_original_dir}/{directory}"
+            dst_dir_sub = dst_original_dir / directory
 
             result = subprocess.run([kioclient, "ls", mtp_dir], capture_output=True, text=True, check=True)
 
@@ -237,21 +239,21 @@ def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool, mkdir: bo
             _LOG.warning("Operator '%s' is not available! Only local fs operations are supported!", operator)
         else:
             _LOG.info("Using only local fs operations since none operator was picked!")
-        src_files = _find_files(src_dir)
-        dst_files = _find_files(dst_dir)
+        src_files = _find_files(src_original_dir)
+        dst_files = _find_files(dst_original_dir)
         all_files = sorted(set(src_files) | set(dst_files))
         _LOG.info("Found %s files in total (%s -> %s)", len(all_files), len(src_files), len(dst_files))
 
         for i, f in enumerate(all_files, start=1):
-            src_file = src_dir / f
-            dst_file = dst_dir / f
+            src_file = src_original_dir / f
+            dst_file = dst_original_dir / f
             match (f in src_files, f in dst_files):
                 case True, True:
                     if not cmp(src_file, dst_file, shallow=False):
                         _LOG.warning("File is present in both source and destination directory, but differs: %s", f)
                 case True, False:
                     shutil.copy2(src_file, dst_file)
-                    _LOG.debug("Copied file %s into %s", f, dst_dir)
+                    _LOG.debug("Copied file %s into %s", f, dst_original_dir)
                 case False, True:
                     ...
                 case False, False:
