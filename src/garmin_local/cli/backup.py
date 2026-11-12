@@ -218,7 +218,7 @@ def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool, mkdir: bo
 
             files = []
             for filename in result.stdout.splitlines():
-                if not filename or filename == ".":
+                if not filename or filename == "." or filename == "..":
                     continue
 
                 # accumulate files missing for directory
@@ -231,7 +231,7 @@ def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool, mkdir: bo
 
             if files:
                 _LOG.info("Copying %s missing files from directory '%s'", len(files), directory)
-                subprocess.run([kioclient, "copy", *files, str(dst_dir_sub)], check=True)
+                subprocess.run([kioclient, "copy", *files, str(dst_dir_sub)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             else:
                 _LOG.info("Nothing to copy from directory '%s'!", directory)
     else:
