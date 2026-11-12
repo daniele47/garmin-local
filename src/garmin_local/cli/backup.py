@@ -39,12 +39,13 @@ def _find_files(base_dir: Path, dirs=DIRS) -> list[Path]:
 
 
 def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool, skip_files: bool, skip_aggregated: bool):
-    parsed_dir = src_dir / Path(PARSED_DIR)
-    parsed_monthly_dir = src_dir / Path(PARSED_AGGREGATED)
+    original_dir = src_dir / ORIGINAL_DIR
+    parsed_dir = src_dir / PARSED_DIR
+    parsed_monthly_dir = src_dir / PARSED_AGGREGATED
     parsed_month_metadata_file = parsed_monthly_dir / PARSED_MONTH_METADATA_FILE
 
     # find files to parse
-    files = [i for i in _find_files(src_dir)]
+    files = [i for i in _find_files(original_dir)]
     if len(files) == 0:
         _LOG.error("No file was found! Quitting...")
         sys.exit(1)
@@ -62,7 +63,7 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool,
             directory.mkdir(parents=True, exist_ok=True)
 
     # parse file by file, if parsed file is missing
-    files_to_parse = ((src_dir / f, parsed_dir / Path(str(f) + ".json.gz")) for f in _find_files(src_dir))
+    files_to_parse = ((original_dir / f, parsed_dir / Path(str(f) + ".json.gz")) for f in _find_files(original_dir))
     files_to_parse = [(i, f) for (i, f) in files_to_parse if not f.exists()]
     nfiles_to_parse = len(files_to_parse)
     if len(files_to_parse) == 0:
@@ -195,7 +196,7 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
 def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool, mkdir: bool, operator):
     missing_dirs = [subdir for dir in DIRS if not (subdir := dst_dir / dir).is_dir()]
     if missing_dirs:
-        if (mkdir or Prompt._PROMPT.question(f"Do you want to create subdirectories in destination directory: {dst_dir}")):
+        if mkdir or Prompt._PROMPT.question(f"Do you want to create subdirectories in destination directory: {dst_dir}"):
             for dir in missing_dirs:
                 dir.mkdir(parents=True, exist_ok=True)
         else:

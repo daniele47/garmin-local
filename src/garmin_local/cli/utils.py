@@ -11,6 +11,7 @@ TOP_DIR = Path(__file__).parent.parent.parent.parent
 JSON_INDENT = 4
 DIRS = ["Activity", "Sleep", "HRVStatus", "Monitor"]
 ACTIVITY_DIRS = [DIRS[0]]
+ORIGINAL_DIR = "original_files"
 PARSED_DIR = "parsed_files"
 PARSED_AGGREGATED = "parsed_aggregated"
 PARSED_MONTH_FILE_NAME = "%Y_%m"
