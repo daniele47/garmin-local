@@ -25,7 +25,7 @@ def main():
     parse_wellness_parser.set_defaults(func=parse_wellness, command="parse_wellness")
 
     # command 'validate-course-uniqueness'
-    vc = subparsers.add_parser("validate-courses", help="validate all course files serial number differ", aliases=["vc"])
+    vc = subparsers.add_parser("validate-courses", help="validate all course files specified", aliases=["vc"])
     vc.add_argument("src", help="path to file/directories to check", nargs="+")
     vc.add_argument("-r", "--rewrite", help="rewrite fit course files not unique serial number", action="store_true")
     vc.set_defaults(func=validate_courses, command="validate_courses")

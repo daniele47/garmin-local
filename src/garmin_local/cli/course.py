@@ -71,6 +71,8 @@ def validate_courses(args):
             _LOG.error("Error parsing course file: %s", ", ".join(str(e) for e in errors))
             sys.exit(1)
 
+        # validate serial number
+        rerun_msg = "Rerun with --rewrite flag to fix!"
         file_id_mesgs = messages.get("file_id_mesgs", [])
         if not file_id_mesgs:
             _LOG.error("No FILE_ID message found in '%s'!", file)
@@ -79,27 +81,32 @@ def validate_courses(args):
         if serial_number is None or serial_number in seen_serial_numbers:
             if serial_number is not None and not args.rewrite:
                 _LOG.error(
-                    "Duplicated serial number (%d) found in '%s' and '%s'! Rerun with --rewrite flag to fix!",
-                    serial_number,
-                    seen_serial_numbers[serial_number],
-                    file,
+                    "Duplicated serial number (%d) found in '%s' and '%s'! %s", serial_number, seen_serial_numbers[serial_number], file, rerun_msg
                 )
                 sys.exit(1)
             if serial_number is None and not args.rewrite:
-                _LOG.error(
-                    "Missing serial number in '%s'! Rerun with --rewrite flag to fix!",
-                    file,
-                )
+                _LOG.error("Missing serial number in '%s'! %s", file, rerun_msg)
                 sys.exit(1)
             old_serial_number = serial_number
             serial_number = _replace_serial_number(file, set(seen_serial_numbers))
-            _LOG.warning(
-                "Updated serial number in '%s': %s -> %s",
-                file,
-                old_serial_number,
-                serial_number,
-            )
+            _LOG.warning("Updated serial number in '%s': %s -> %s", file, old_serial_number, serial_number)
         seen_serial_numbers[serial_number] = file
+
+        # validate name
+        course_mesgs = messages.get("course_mesgs", [])
+        if not course_mesgs:
+            _LOG.error("No COURSE message found in '%s'!", file)
+            sys.exit(1)
+
+        course_name = course_mesgs[0].get("name")
+        file_name = file.stem
+
+        if course_name != file_name:
+            if not args.rewrite:
+                _LOG.error("Course name mismatch in '%s': filename is '%s', but course name is '%s'! %s", file, file_name, course_name, rerun_msg)
+                sys.exit(1)
+            else:
+                _LOG.warning(3 / 0)
 
 
 def create_course(args):
