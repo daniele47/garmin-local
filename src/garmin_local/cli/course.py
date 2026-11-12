@@ -31,10 +31,7 @@ def _replace_serial_number(file: Path, used_serial_numbers: set[int]) -> int:
 
     # Decode and re-encode, preserving original message order
     decoder = Decoder(Stream.from_file(str(file)))
-    _, errors = decoder.read(
-        mesg_listener=mesg_listener,
-        field_description_listener=encoder.add_developer_field,
-    )
+    _, errors = decoder.read(mesg_listener=mesg_listener, field_description_listener=encoder.add_developer_field)
     if errors:
         raise RuntimeError(f"Error rewriting FIT file '{file}': {errors}")
     # Write to a temporary file first
@@ -43,6 +40,29 @@ def _replace_serial_number(file: Path, used_serial_numbers: set[int]) -> int:
     tmp.replace(file)
 
     return serial_number
+
+
+def _replace_course_name(file: Path) -> str:
+    course_name = file.stem
+    encoder = Encoder()
+
+    def mesg_listener(mesg_num, message):
+        if mesg_num == Profile["mesg_num"]["COURSE"]:
+            message["name"] = course_name
+        encoder.on_mesg(mesg_num, message)
+
+    # Decode and re-encode, preserving original message order
+    decoder = Decoder(Stream.from_file(str(file)))
+    _, errors = decoder.read(mesg_listener=mesg_listener, field_description_listener=encoder.add_developer_field)
+    if errors:
+        raise RuntimeError(f"Error rewriting FIT file '{file}': {errors}")
+
+    # Write to a temporary file first
+    tmp = file.with_suffix(file.suffix + ".tmp")
+    tmp.write_bytes(encoder.close())
+    tmp.replace(file)
+
+    return course_name
 
 
 def validate_courses(args):
@@ -105,8 +125,8 @@ def validate_courses(args):
             if not args.rewrite:
                 _LOG.error("Course name mismatch in '%s': filename is '%s', but course name is '%s'! %s", file, file_name, course_name, rerun_msg)
                 sys.exit(1)
-            else:
-                _LOG.warning(3 / 0)
+            _replace_course_name(file)
+            _LOG.warning("Updated course name in '%s': '%s' -> '%s'", file, course_name, file_name)
 
 
 def create_course(args):
