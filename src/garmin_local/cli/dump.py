@@ -1,14 +1,14 @@
+import logging
 from os import getenv
 from pathlib import Path
 from pprint import pprint
-from sys import argv
 
-from garmin_local.api.fit.wellness import WellnessPayload
 from garmin_local.parsers.garmin import parse_garmin_fit_into_raw_dict
-from garmin_local.parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
 
-if __name__ == "__main__":
-    parsed = {}
+_LOG = logging.getLogger(__name__)
+
+
+def dump_raw(args):
     ONLY_ENV = getenv("ONLY")
     SKIP_ENV = getenv("SKIP")
     only = []
@@ -22,7 +22,7 @@ if __name__ == "__main__":
             skip.remove("digits")
             skip_digits = True
 
-    for i in argv[1:]:
+    for i in args.filename:
         raw_dict = parse_garmin_fit_into_raw_dict(Path(i))
 
         print(i)

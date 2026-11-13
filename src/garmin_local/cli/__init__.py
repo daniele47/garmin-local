@@ -3,6 +3,7 @@ from pathlib import Path
 
 from .backup import backup_parse, backup_update
 from .course import create_course, create_gpx, validate_courses
+from .dump import dump_raw
 from .parse import parse_wellness
 from .prompt import Prompt
 from .utils import setup_logging
@@ -16,6 +17,11 @@ def main():
     parser.add_argument("-v", "--verbose", action="count", default=0, help="show verbose output")
     parser.add_argument("-y", "--assume-yes", action="store_true", help="auto answer yes to prompts")
     parser.add_argument("-n", "--assume-no", action="store_true", help="auto answer no to prompts")
+
+    # command 'dump-raw'
+    dump_raw_praser = subparsers.add_parser("dump_raw", help="dump raw fit files content", aliases=["dr"])
+    dump_raw_praser.add_argument("filename", help="path to the files to parse", default=None, nargs="+")
+    dump_raw_praser.set_defaults(func=dump_raw, command="dump_raw")
 
     # command 'parse-wellness'
     parse_wellness_parser = subparsers.add_parser("parse-wellness", help="parse wellness json files into one", aliases=["pw"])
@@ -105,6 +111,11 @@ def main():
                 backup_parse_parser.error(f"Not a dir: {args.dir}")
             if args.clear and args.clear_aggregated:
                 backup_parse_parser.error("--clear and --clear-aggregated are conflicting flags!")
+        case "dump_raw":
+            for i, f in enumerate(args.filename, start=1):
+                file = Path(f)
+                if not file.is_file():
+                    dump_raw_praser.error(f"Not a file (arg {i}): {f}")
 
     # initialize prompt
     Prompt._PROMPT = Prompt(args.assume_yes, args.assume_no)
