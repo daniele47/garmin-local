@@ -5,6 +5,6 @@ dist/
 build/
 *.spec
 
-/gui/data
+/device_data
 
 /scripts/.env
