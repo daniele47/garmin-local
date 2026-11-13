@@ -25,10 +25,10 @@ def main():
     parse_wellness_parser.set_defaults(func=parse_wellness, command="parse_wellness")
 
     # command 'validate-course-uniqueness'
-    vc = subparsers.add_parser("validate-courses", help="validate all course files specified", aliases=["vc"])
-    vc.add_argument("src", help="path to file/directories to check", nargs="+")
-    vc.add_argument("-r", "--rewrite", help="rewrite fit course files not unique serial number", action="store_true")
-    vc.set_defaults(func=validate_courses, command="validate_courses")
+    validate_course_parser = subparsers.add_parser("validate-courses", help="validate all course files specified", aliases=["vc"])
+    validate_course_parser.add_argument("src", help="path to file/directories to check", nargs="+")
+    validate_course_parser.add_argument("-r", "--rewrite", help="rewrite fit course files not unique serial number", action="store_true")
+    validate_course_parser.set_defaults(func=validate_courses, command="validate_courses")
 
     # command 'create-course'
     create_course_parser = subparsers.add_parser("create-course", help="generate course fit file", aliases=["cc"])
@@ -86,7 +86,13 @@ def main():
         case "create_course" | "create_gpx" | "validate_course":
             for src in args.src:
                 if not (f := Path(src)).is_file() and not f.is_dir():
-                    create_gpx_parser.error(f"Source is not a file nor a directory: {f}")
+                    match args.command:
+                        case "create-course":
+                            create_course_parser.error(f"Source is not a file nor a directory: {f}")
+                        case "create-gpx":
+                            create_gpx_parser.error(f"Source is not a file nor a directory: {f}")
+                        case "validate_course":
+                            validate_course_parser.error(f"Source is not a file nor a directory: {f}")
         case "backup_update":
             if not (f := Path(args.dst)) and f.is_dir():
                 backup_update_parser.error(f"Not a directory: {f}")
