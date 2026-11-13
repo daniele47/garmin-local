@@ -207,6 +207,11 @@ def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool, mkdir: bo
     if (kioclient := shutil.which("kioclient")) and operator == "kioclient":
         _LOG.info("Operator 'kioclient' was picked and is avilable! Using it for fs operations!")
 
+        result = subprocess.run([kioclient, "ls", src_dir], check=True, capture_output=True, text=True)
+        if ORIGINAL_DIR not in result.stdout.splitlines():
+            _LOG.warning("Directory '%s' is missing, falling back to using '%s' as root directory...", ORIGINAL_DIR, src_dir)
+            src_original_dir = src_dir
+
         count_missing = 0
         count_total = 0
 
@@ -239,6 +244,11 @@ def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool, mkdir: bo
             _LOG.warning("Operator '%s' is not available! Only local fs operations are supported!", operator)
         else:
             _LOG.info("Using only local fs operations since none operator was picked!")
+
+        if not src_original_dir.is_dir():
+            _LOG.warning("Directory '%s' is missing, falling back to using '%s' as root directory...", ORIGINAL_DIR, src_dir)
+            src_original_dir = src_dir
+
         src_files = _find_files(src_original_dir)
         dst_files = _find_files(dst_original_dir)
         all_files = sorted(set(src_files) | set(dst_files))
