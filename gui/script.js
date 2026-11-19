@@ -525,7 +525,7 @@ function renderGraphs(cat, sub) {
         }
     } else if (cat === "tables") {
         if (sub === "movement") {
-            loadMonth("all_stats").then(d => { simpleTable(document.getElementById("main"), { ...movementTable(d, i => accumulateByDay(i)), pagination: true, paginationSize: 30, paginationCounter: "rows" }) })
+            loadMonth("all_stats").then(d => { simpleTable(document.getElementById("main"), { ...movementTable(d, i => accumulateByDay(i)), pagination: false, paginationSize: 30, paginationCounter: "rows" }) })
         }
         else if (sub === "sleep") {
             loadMonth("all_sleeps").then(d => {
@@ -554,7 +554,7 @@ function renderGraphs(cat, sub) {
                     }))
                 simpleTable(document.getElementById("main"), {
                     layout: "fitColumns",
-                    pagination: true,
+                    pagination: false,
                     paginationSize: 30,
                     paginationCounter: "rows",
                     columns: [
@@ -579,7 +579,7 @@ function renderGraphs(cat, sub) {
             })
         }
         else if (sub === "activity") {
-            loadMonth("all_activities").then(d => { simpleTable(document.getElementById("main"), { ...activityTable(d, i => i), pagination: true, paginationSize: 15, paginationCounter: "rows" }) })
+            loadMonth("all_activities").then(d => { simpleTable(document.getElementById("main"), { ...activityTable(d, i => i), pagination: false, paginationSize: 15, paginationCounter: "rows" }) })
         }
     }
 }
