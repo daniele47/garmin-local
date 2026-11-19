@@ -13,7 +13,7 @@ const CATEGORIES = {
     "health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
     "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
     "monthly_tables": ["movement", "sleep", "hrv", "activity"],
-    "tables": ["movement", "sleep", "activity"],
+    "tables": ["movement", "sleep", "hrv", "activity"],
 }
 const NAMES = {
     "health": "Health", "movement": "Movement", "heart-rate": "Heart rate", "hrv": "Heart rate variancy",
@@ -529,10 +529,13 @@ function renderGraphs(cat, sub) {
             loadMonth("all_stats").then(d => { simpleTable(document.getElementById("main"), { ...movementTable(d, i => accumulateByDay(i)), pagination: false, paginationSize: 30, paginationCounter: "rows" }) })
         }
         else if (sub === "sleep") {
-            loadMonth("all_sleeps").then(d => { simpleTable(document.getElementById("main"), { ...sleepTable(d, i => i), pagination: false, paginationSize: 15, paginationCounter: "rows" }) })
+            loadMonth("all_sleeps").then(d => { simpleTable(document.getElementById("main"), { ...sleepTable(d, i => i), pagination: false, paginationSize: 30, paginationCounter: "rows" }) })
+        }
+        else if (sub === "hrv") {
+            loadMonth("all_hrvs").then(d => { simpleTable(document.getElementById("main"), { ...hrvTable(d, i => i), pagination: false, paginationSize: 30, paginationCounter: "rows" }) })
         }
         else if (sub === "activity") {
-            loadMonth("all_activities").then(d => { simpleTable(document.getElementById("main"), { ...activityTable(d, i => i), pagination: false, paginationSize: 15, paginationCounter: "rows" }) })
+            loadMonth("all_activities").then(d => { simpleTable(document.getElementById("main"), { ...activityTable(d, i => i), pagination: true, paginationSize: 15, paginationCounter: "rows" }) })
         }
     }
 }
