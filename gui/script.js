@@ -232,6 +232,53 @@ function renderGraphs(cat, sub) {
         }
 
     }
+    function hrvTable(hrvData, processData = i => i) {
+        const filteredHrvs = (hrvData?.hrv ?? []).filter(s => s.values)
+        const hrvs = processData(filteredHrvs.map(e => {
+            e.values_arr = Object.entries(e.values)
+            e.start = new Date(e.values_arr.at(0)[0])
+            e.end = new Date(e.values_arr.at(-1)[0])
+            return [new Date(e.start), e]
+        }))
+        const data = hrvs.map(e => ({
+            start: e[1].start,
+            end: e[1].end,
+            status: e[1].stats.status,
+            weekly_average: e[1].stats.weekly_average,
+            low_upper: e[1].stats.baseline_low_upper,
+            bal_lower: e[1].stats.baseline_balanced_lower,
+            bal_upper: e[1].stats.baseline_balanced_upper,
+            last_night_5_min_hig: e[1].stats.last_night_5_min_high,
+            last_night_average: e[1].stats.last_night_average,
+        }))
+        return {
+            layout: "fitColumns",
+            columns: [
+                {
+                    title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(),
+                    formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
+                },
+                {
+                    title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(),
+                    formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
+                },
+                {
+                    title: "Status", field: "status",
+                    sorter: (a, b) => {
+                        const order = { none: 0, low: 1, unbalanced: 2, balanced: 3 };
+                        return order[a] - order[b];
+                    }
+                },
+                { title: "Weekly average", field: "weekly_average" },
+                { title: "Baseline low upper", field: "low_upper" },
+                { title: "Baseline balanced lower", field: "bal_lower" },
+                { title: "Baseline balanced upper", field: "bal_upper" },
+                { title: "Last night average", field: "last_night_average" },
+                { title: "Last night max", field: "last_night_5_min_hig" },
+            ],
+            data,
+        }
+    }
 
     if (cat === "health") {
         if (sub === "heart-rate") {
@@ -473,53 +520,7 @@ function renderGraphs(cat, sub) {
         } else if (sub === "sleep") {
             monthlyTable(document.getElementById("main"), (monthlyData, processData) => sleepTable(monthlyData, processData))
         } else if (sub == "hrv") {
-            monthlyTable(document.getElementById("main"), (monthlyData, processData) => {
-                const filteredHrvs = (monthlyData?.hrv ?? []).filter(s => s.values)
-                const hrvs = processData(filteredHrvs.map(e => {
-                    e.values_arr = Object.entries(e.values)
-                    e.start = new Date(e.values_arr.at(0)[0])
-                    e.end = new Date(e.values_arr.at(-1)[0])
-                    return [new Date(e.start), e]
-                }))
-                const data = hrvs.map(e => ({
-                    start: e[1].start,
-                    end: e[1].end,
-                    status: e[1].stats.status,
-                    weekly_average: e[1].stats.weekly_average,
-                    low_upper: e[1].stats.baseline_low_upper,
-                    bal_lower: e[1].stats.baseline_balanced_lower,
-                    bal_upper: e[1].stats.baseline_balanced_upper,
-                    last_night_5_min_hig: e[1].stats.last_night_5_min_high,
-                    last_night_average: e[1].stats.last_night_average,
-                }))
-                return {
-                    layout: "fitColumns",
-                    columns: [
-                        {
-                            title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(),
-                            formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
-                        },
-                        {
-                            title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(),
-                            formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
-                        },
-                        {
-                            title: "Status", field: "status",
-                            sorter: (a, b) => {
-                                const order = { none: 0, low: 1, unbalanced: 2, balanced: 3 };
-                                return order[a] - order[b];
-                            }
-                        },
-                        { title: "Weekly average", field: "weekly_average" },
-                        { title: "Baseline low upper", field: "low_upper" },
-                        { title: "Baseline balanced lower", field: "bal_lower" },
-                        { title: "Baseline balanced upper", field: "bal_upper" },
-                        { title: "Last night average", field: "last_night_average" },
-                        { title: "Last night max", field: "last_night_5_min_hig" },
-                    ],
-                    data,
-                }
-            })
+            monthlyTable(document.getElementById("main"), (monthlyData, processData) => hrvTable(monthlyData, processData))
         } else if (sub == "activity") {
             monthlyTable(document.getElementById("main"), (monthlyData, processData) => activityTable(monthlyData, processData))
         }
