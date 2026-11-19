@@ -135,7 +135,7 @@ function renderGraphs(cat, sub) {
                     formatter: function(cell) {
                         const cellValue = cell.getValue()
                         return !cellValue ? cellValue : cellValue
-                            .replace(/<svg([^>]*)>/, '<svg$1 style="width:40px;height:40px;display:block;">')
+                            .replace(/<svg([^>]*)>/, '<svg$1 style="width:75px;height:75px;display:block;">')
                             .replace(/stroke="black"/g, 'stroke="pink"');
                     }
                 }
@@ -544,7 +544,7 @@ function renderGraphs(cat, sub) {
             loadMonth("all_activities").then(d => { simpleTable(document.getElementById("main"), { ...activityTable(d, i => i, false), pagination: false, paginationSize: 15, paginationCounter: "rows" }) })
         }
         else if (sub === "activity-svg") {
-            loadMonth("all_activities").then(d => { simpleTable(document.getElementById("main"), { ...activityTable(d, i => i, true), pagination: true, paginationSize: 15, paginationCounter: "rows" }) })
+            loadMonth("all_activities").then(d => { simpleTable(document.getElementById("main"), { ...activityTable(d, i => i, true), pagination: true, paginationSize: 10, paginationCounter: "rows" }) })
         }
     }
 }
