@@ -13,13 +13,14 @@ const CATEGORIES = {
     "health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
     "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
     "monthly_tables": ["movement", "sleep", "hrv", "activity"],
-    "tables": ["movement", "sleep", "hrv", "activity"],
+    "tables": ["movement", "sleep", "hrv", "activity", "activity-svg"],
 }
 const NAMES = {
     "health": "Health", "movement": "Movement", "heart-rate": "Heart rate", "hrv": "Heart rate variancy",
     "respiration": "Respiration rate", "steps": "Steps", "floors": "Floors", "spo2": "Oxygen Saturation",
     "intensity-minutes": "Intensity minutes", "calories": "Calories", "altitude": "Altitude", "stress": "Stress",
-    "sleep": "Sleep", "tables": "Tables", "activity": "Activity", "monthly_tables": "Monthly Tables"
+    "sleep": "Sleep", "tables": "Tables", "activity": "Activity", "monthly_tables": "Monthly Tables",
+    "activity-svg": "Activity with Path"
 };
 const COLORS = {
     red: "red",
@@ -56,7 +57,7 @@ function renderGraphs(cat, sub) {
         MAIN_GRAPH = null
     }
 
-    function activityTable(actData, processData = i => i) {
+    function activityTable(actData, processData = i => i, renderSvg = true) {
         const activities = processData((actData?.activity ?? []).map(e => {
             e.start = new Date(e.sessions.at(0).time_range.start)
             e.end = new Date(e.sessions.at(-1).time_range.end)
@@ -94,9 +95,39 @@ function renderGraphs(cat, sub) {
             tot_ae_train_effect: e[2].total_aerobic_training_effect,
             tot_cycles: e[2].total_cycles,
         }))
-        return {
-            layout: "fitDataTable",
-            columns: [
+        const columns = [
+            { title: "Sport", field: "sport" },
+            { title: "City", field: "city" },
+            { title: "Country", field: "country" },
+            {
+                title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(),
+                formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
+            },
+            {
+                title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(),
+                formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
+            },
+            { title: "Distance", field: "distance" },
+            { title: "Duration", field: "duration" },
+            { title: "Timer", field: "timer" },
+            { title: "Moving Time", field: "moving_dur" },
+            { title: "Avg speed", field: "avg_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
+            { title: "Avg timer speed", field: "avg_timer_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
+            { title: "Avg moving speed", field: "avg_moving_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
+            { title: "Max speed", field: "max_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
+            { title: "Avg heart rate", field: "avg_heart_rate" },
+            { title: "Max heart rate", field: "max_heart_rate" },
+            { title: "Cycles", field: "tot_cycles" },
+            { title: "Ascent", field: "tot_ascent" },
+            { title: "Descent", field: "tot_descent" },
+            { title: "Min altitude", field: "min_altitude" },
+            { title: "Max altitude", field: "max_altitude" },
+            { title: "Calories", field: "tot_calories" },
+            { title: "Anaerobic", field: "tot_an_train_effect" },
+            { title: "Aerobic", field: "tot_ae_train_effect" },
+        ]
+        if (renderSvg) {
+            columns.splice(0, 0,
                 {
                     title: "Path",
                     field: "svg_breadcumbs",
@@ -107,37 +138,12 @@ function renderGraphs(cat, sub) {
                             .replace(/<svg([^>]*)>/, '<svg$1 style="width:40px;height:40px;display:block;">')
                             .replace(/stroke="black"/g, 'stroke="pink"');
                     }
-                },
-                { title: "Sport", field: "sport" },
-                { title: "City", field: "city" },
-                { title: "Country", field: "country" },
-                {
-                    title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(),
-                    formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
-                },
-                {
-                    title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(),
-                    formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
-                },
-                { title: "Distance", field: "distance" },
-                { title: "Duration", field: "duration" },
-                { title: "Timer", field: "timer" },
-                { title: "Moving Time", field: "moving_dur" },
-                { title: "Avg speed", field: "avg_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
-                { title: "Avg timer speed", field: "avg_timer_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
-                { title: "Avg moving speed", field: "avg_moving_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
-                { title: "Max speed", field: "max_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
-                { title: "Avg heart rate", field: "avg_heart_rate" },
-                { title: "Max heart rate", field: "max_heart_rate" },
-                { title: "Cycles", field: "tot_cycles" },
-                { title: "Ascent", field: "tot_ascent" },
-                { title: "Descent", field: "tot_descent" },
-                { title: "Min altitude", field: "min_altitude" },
-                { title: "Max altitude", field: "max_altitude" },
-                { title: "Calories", field: "tot_calories" },
-                { title: "Anaerobic", field: "tot_an_train_effect" },
-                { title: "Aerobic", field: "tot_ae_train_effect" },
-            ],
+                }
+            )
+        }
+        return {
+            layout: "fitDataTable",
+            columns: columns,
             data,
         }
     }
@@ -535,7 +541,10 @@ function renderGraphs(cat, sub) {
             loadMonth("all_hrvs").then(d => { simpleTable(document.getElementById("main"), { ...hrvTable(d, i => i), pagination: false, paginationSize: 30, paginationCounter: "rows" }) })
         }
         else if (sub === "activity") {
-            loadMonth("all_activities").then(d => { simpleTable(document.getElementById("main"), { ...activityTable(d, i => i), pagination: true, paginationSize: 15, paginationCounter: "rows" }) })
+            loadMonth("all_activities").then(d => { simpleTable(document.getElementById("main"), { ...activityTable(d, i => i, false), pagination: false, paginationSize: 15, paginationCounter: "rows" }) })
+        }
+        else if (sub === "activity-svg") {
+            loadMonth("all_activities").then(d => { simpleTable(document.getElementById("main"), { ...activityTable(d, i => i, true), pagination: true, paginationSize: 15, paginationCounter: "rows" }) })
         }
     }
 }
