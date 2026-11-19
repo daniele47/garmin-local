@@ -114,9 +114,11 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
     parsed_all_activities_file = parsed_monthly_dir / PARSED_ALL_ACTIVITIES_FILE
     parsed_all_sleep_file = parsed_monthly_dir / PARSED_ALL_SLEEP_FILE
     parsed_all_stats_file = parsed_monthly_dir / PARSED_ALL_STATS_FILE
+    parsed_all_hrvs_file = parsed_monthly_dir / PARSED_ALL_HRVS_FILE
     new_activities = []
     new_sleeps = []
     new_stats = {}
+    new_hrvs = []
 
     # create parsed monthly dir if missing
     if not parsed_monthly_dir.exists():
@@ -130,6 +132,7 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
         wellness = WellnessPayload.model_validate_json(read_maybe_compressed_text(parsed_dir / wellness_file))
         # accumulate globals
         new_sleeps.extend(wellness.sleep)
+        new_hrvs.extend(wellness.hrv)
         for activity in wellness.activity:
             new_activities.append(ActivityPayload(sessions=activity.sessions, extras=activity.extras))
         movement_fields = {"steps", "floors_up", "floors_down", "calories", "moderate_activity_minutes", "vigorous_activity_minutes"}
@@ -175,6 +178,11 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
     if parsed_all_stats_file.is_file():
         _LOG.info("Reading all stats file: %s", parsed_all_stats_file)
         parsed_all_stats_prior = WellnessPayload.model_validate_json(read_maybe_compressed_text(parsed_all_stats_file))
+    parsed_all_hrvs_prior = WellnessPayload()
+    if parsed_all_hrvs_file.is_file():
+        _LOG.info("Reading all hrv file: %s", parsed_all_hrvs_file)
+        parsed_all_hrvs_prior = WellnessPayload.model_validate_json(read_maybe_compressed_text(parsed_all_hrvs_file))
+
     # merge prior with new
     sleep_wellness = WellnessPayload(sleep=new_sleeps).model_dump()
     merge_wellness_payloads(sleep_wellness, parsed_all_sleeps_prior.model_dump())
@@ -182,6 +190,8 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
     merge_wellness_payloads(activity_wellness, parsed_all_activities_prior.model_dump())
     stats_wellness = WellnessPayload(monitoring=new_stats).model_dump()
     merge_wellness_payloads(stats_wellness, parsed_all_stats_prior.model_dump())
+    hrv_wellness = WellnessPayload(hrv=new_hrvs).model_dump()
+    merge_wellness_payloads(hrv_wellness, parsed_all_hrvs_prior.model_dump())
     # write into files
     _LOG.info("Writing into all sleep file: %s", parsed_all_sleep_file)
     write_compressed(parsed_all_sleep_file, WellnessPayload.model_validate(sleep_wellness).model_dump_json(indent=JSON_INDENT))
@@ -189,6 +199,8 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
     write_compressed(parsed_all_activities_file, WellnessPayload.model_validate(activity_wellness).model_dump_json(indent=JSON_INDENT))
     _LOG.info("Writing into all stats file: %s", parsed_all_stats_file)
     write_compressed(parsed_all_stats_file, WellnessPayload.model_validate(stats_wellness).model_dump_json(indent=JSON_INDENT))
+    _LOG.info("Writing into all hrvs file: %s", parsed_all_hrvs_file)
+    write_compressed(parsed_all_hrvs_file, WellnessPayload.model_validate(hrv_wellness).model_dump_json(indent=JSON_INDENT))
 
     wellnesses.clear()
 
