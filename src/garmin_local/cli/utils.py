@@ -7,7 +7,11 @@ from pathlib import Path
 
 import reverse_geocoder as rg
 
-TOP_DIR = Path(__file__).parent.parent.parent.parent
+if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+    # hacky patch to include files in pyinstaller binary
+    TOP_DIR = Path(sys._MEIPASS)
+else:
+    TOP_DIR = Path(__file__).parent.parent.parent.parent
 JSON_INDENT = 4
 DIRS = ["Activity", "Sleep", "HRVStatus", "Monitor"]
 ACTIVITY_DIRS = [DIRS[0]]

@@ -12,9 +12,9 @@ function log() {
 
 if [[ -v BUILD || ! -f "$GL_BINARY" ]]; then
     log "Compiling gl binary..."
-    uv run pyinstaller -F "$SCRIPT_DIR/build_scripts/gl.py" --name gl
+    uv run pyinstaller -F "$SCRIPT_DIR/build_scripts/gl.py" --name gl --add-data "$SCRIPT_DIR/data:data"
 else
-    updated_files="$(find "$SCRIPT_DIR/src" "$SCRIPT_DIR/build_scripts" "$SCRIPT_DIR/pyproject.toml" -newer "$GL_BINARY" -print 2>/dev/null | sed 's/^/- /')"
+    updated_files="$(find "$SCRIPT_DIR/src" "$SCRIPT_DIR/build_scripts" "$SCRIPT_DIR/pyproject.toml" -type f -newer "$GL_BINARY" -print 2>/dev/null | sed 's/^/- /')"
     if [[ -n "$updated_files" ]]; then
         log "\e[1;33mWARNING: gl binary is older than these files (run 'BUILD=1 $0' to recompile):\n$updated_files\n"
     fi
