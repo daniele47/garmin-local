@@ -18,7 +18,7 @@ if [[ -v BUILD || ! -f "$GL_BINARY" ]]; then
 else
     updated_files="$(find "$SCRIPT_DIR/src" "$SCRIPT_DIR/build_scripts" "$SCRIPT_DIR/pyproject.toml" -type f -newer "$GL_BINARY" -print 2>/dev/null | sed 's/^/- /')"
     if [[ -n "$updated_files" ]]; then
-        log "\e[1;33mWARNING: gl binary is older than these files (run 'BUILD=1 $0' to recompile):\n$updated_files\n"
+        log "\e[1;33mWARNING: gl binary is older than these files (run 'BUILD= $0' to recompile):\n$updated_files\n"
     fi
 fi
 

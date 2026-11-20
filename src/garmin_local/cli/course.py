@@ -139,6 +139,10 @@ def create_course(args):
             files.append(path)
     files = list(dict.fromkeys(files))
 
+    # filter out files with conversion already present
+    if not args.overwrite:
+        files = [f for f in files if not f.with_suffix(".fit").exists()]
+
     nfiles = len(files)
     replace_msg = " (replacing gpx files)" if args.replace else ""
     _LOG.info("Converting %d files%s...", nfiles, replace_msg)
@@ -178,6 +182,10 @@ def create_gpx(args):
         else:
             files.append(path)
     files = list(dict.fromkeys(files))
+
+    # filter out files with conversion already present
+    if not args.overwrite:
+        files = [f for f in files if not f.with_suffix(".gpx").exists()]
 
     nfiles = len(files)
     replace_msg = " (replacing fit files)" if args.replace else ""

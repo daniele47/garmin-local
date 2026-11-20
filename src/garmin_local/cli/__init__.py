@@ -40,6 +40,7 @@ def main():
     create_course_parser = subparsers.add_parser("create-course", help="generate course fit file", aliases=["cc"])
     create_course_parser.add_argument("src", help="path to the files/directories to parse", nargs="+")
     create_course_parser.add_argument("-r", "--replace", help="replace gpx files with fit files entirely", action="store_true")
+    create_course_parser.add_argument("-o", "--overwrite", help="overwrite already existing fit files", action="store_true")
     create_course_parser.add_argument("--sport", default="cycling", help="sport of the course")
     create_course_parser.add_argument("--sub-sport", default="gravel_cycling", help="sub-sport of the course")
     create_course_parser.add_argument("--name", default=None, help="name of the course")
@@ -50,6 +51,7 @@ def main():
     create_gpx_parser = subparsers.add_parser("create-gpx", help="generate course gpx file", aliases=["cg"])
     create_gpx_parser.add_argument("src", help="path to the files/directories to parse", nargs="+")
     create_gpx_parser.add_argument("-r", "--replace", help="replace fit files with gpx files entirely", action="store_true")
+    create_gpx_parser.add_argument("-o", "--overwrite", help="overwrite already existing gpx files", action="store_true")
     create_gpx_parser.set_defaults(func=create_gpx, command="create_gpx")
 
     # command 'backup-update'
