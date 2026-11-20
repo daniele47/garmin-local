@@ -7,12 +7,17 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 GL_BINARY="$SCRIPT_DIR/dist/gl"
 
 function log() {
-    echo "$@" >&2
+    echo -e "$*\e[0m" >&2
 }
 
 if [[ -v BUILD || ! -f "$GL_BINARY" ]]; then
     log "Compiling gl binary..."
     uv run pyinstaller -F "$SCRIPT_DIR/build_scripts/gl.py" --name gl
+else
+    updated_files="$(find "$SCRIPT_DIR/src" "$SCRIPT_DIR/build_scripts" "$SCRIPT_DIR/pyproject.toml" -newer "$GL_BINARY" -print 2>/dev/null | sed 's/^/- /')"
+    if [[ -n "$updated_files" ]]; then
+        log "\e[1;33mWARNING: gl binary is older than these files (run 'BUILD=1 $0' to recompile):\n$updated_files\n"
+    fi
 fi
 
 "$GL_BINARY" "$@"
