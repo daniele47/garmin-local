@@ -24,6 +24,8 @@ def main():
         stream=sys.stderr,
     )
 
+    _LOG.info("NOTE: this command can be easily replaced by 'python -m http.server -d gui'")
+
     # check data directory (be it symlinked or not) is present
     if not (data_dir := GUI_DATA_SYMLINK).is_dir():
         _LOG.warning("Data path (%s) is not a directory! NOTE: gui will not have any data to work with!", data_dir)
