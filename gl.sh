@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -euo pipefail
+
 # Environment variables
 # - BUILD= will recompile the gl binary
 
@@ -12,7 +14,10 @@ function log() {
 
 if [[ -v BUILD || ! -f "$GL_BINARY" ]]; then
     log "\n----------------------------------Compiling...----------------------------------\n"
-    uv run pyinstaller -F "$SCRIPT_DIR/build_scripts/gl.py" --name gl --specpath "$SCRIPT_DIR/build/specs" --add-data "$SCRIPT_DIR/data:data"
+    (
+        cd "$SCRIPT_DIR" &&
+            uv run pyinstaller -F "$SCRIPT_DIR/build_scripts/gl.py" --name gl --specpath "$SCRIPT_DIR/build/specs" --add-data "$SCRIPT_DIR/data:data"
+    )
     if [[ "$#" -eq 0 ]]; then exit 0; fi
     log "\n----------------------------------Executing...----------------------------------\n"
 else
