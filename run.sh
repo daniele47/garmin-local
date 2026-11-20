@@ -13,6 +13,7 @@ function log() {
 if [[ -v BUILD || ! -f "$GL_BINARY" ]]; then
     log "Compiling gl binary..."
     uv run pyinstaller -F "$SCRIPT_DIR/build_scripts/gl.py" --name gl --add-data "$SCRIPT_DIR/data:data"
+    if [[ "$#" -eq 0 ]]; then exit 0; fi
 else
     updated_files="$(find "$SCRIPT_DIR/src" "$SCRIPT_DIR/build_scripts" "$SCRIPT_DIR/pyproject.toml" -type f -newer "$GL_BINARY" -print 2>/dev/null | sed 's/^/- /')"
     if [[ -n "$updated_files" ]]; then
