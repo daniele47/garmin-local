@@ -1,7 +1,7 @@
 import { LruCache } from "./utils_cache.js"
 import { dateToYearMonth } from "./utils_time.js"
 
-const base_url = "/data/"
+const base_url = "/data"
 
 const cache = new LruCache(10)
 const missing = new LruCache(1000)
