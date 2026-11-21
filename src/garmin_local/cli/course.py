@@ -81,6 +81,16 @@ def validate_courses(args):
     total = len(files)
     seen_serial_numbers = {}
     _LOG.info("Validating %s course files...", total)
+
+    # check all files have different names (mandatory requirement, won't be auto-fixed!)
+    basenames = set()
+    for file in files:
+        basename = file.stem
+        if basename in basenames:
+            _LOG.error("Duplicated course name: '%s'", basename)
+            sys.exit(1)
+        basenames.add(basename)
+
     for i, file in enumerate(files, start=1):
         _LOG.debug(f"({i}/{total}) Checking course file '{file.name}'...")
 
