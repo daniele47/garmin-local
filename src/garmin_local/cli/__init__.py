@@ -41,6 +41,7 @@ def main():
     create_course_parser.add_argument("src", help="path to the files/directories to parse", nargs="+")
     create_course_parser.add_argument("-r", "--replace", help="replace gpx files with fit files entirely", action="store_true")
     create_course_parser.add_argument("-o", "--overwrite", help="overwrite already existing fit files", action="store_true")
+    create_course_parser.add_argument("-d", "--dst-dir", help="specify a destination directory", default=None)
     create_course_parser.add_argument("--sport", default="cycling", help="sport of the course")
     create_course_parser.add_argument("--sub-sport", default="gravel_cycling", help="sub-sport of the course")
     create_course_parser.add_argument("--name", default=None, help="name of the course")
@@ -52,6 +53,7 @@ def main():
     create_gpx_parser.add_argument("src", help="path to the files/directories to parse", nargs="+")
     create_gpx_parser.add_argument("-r", "--replace", help="replace fit files with gpx files entirely", action="store_true")
     create_gpx_parser.add_argument("-o", "--overwrite", help="overwrite already existing gpx files", action="store_true")
+    create_gpx_parser.add_argument("-d", "--dst-dir", help="specify a destination directory", default=None)
     create_gpx_parser.set_defaults(func=create_gpx, command="create_gpx")
 
     # command 'backup-update'
@@ -91,16 +93,22 @@ def main():
                 file = Path(f)
                 if not file.is_file():
                     parse_wellness_parser.error(f"Not a file (arg {i}): {f}")
-        case "create_course" | "create_gpx" | "validate_course":
+        case "create_course":
             for src in args.src:
                 if not (f := Path(src)).is_file() and not f.is_dir():
-                    match args.command:
-                        case "create-course":
-                            create_course_parser.error(f"Source is not a file nor a directory: {f}")
-                        case "create-gpx":
-                            create_gpx_parser.error(f"Source is not a file nor a directory: {f}")
-                        case "validate_course":
-                            validate_course_parser.error(f"Source is not a file nor a directory: {f}")
+                    create_course_parser.error(f"Source is not a file nor a directory: {f}")
+            if (d := args.dst_dir) and d is not None and not Path(d).is_dir():
+                create_course_parser.error(f"Destination is not a directory: {d}")
+        case "create_gpx":
+            for src in args.src:
+                if not (f := Path(src)).is_file() and not f.is_dir():
+                    create_gpx_parser.error(f"Source is not a file nor a directory: {f}")
+            if (d := args.dst_dir) and d is not None and not Path(d).is_dir():
+                create_gpx_parser.error(f"Destination is not a directory: {d}")
+        case "validate_course":
+            for src in args.src:
+                if not (f := Path(src)).is_file() and not f.is_dir():
+                    validate_course_parser.error(f"Source is not a file nor a directory: {f}")
         case "backup_update":
             if not (f := Path(args.dst)) and f.is_dir():
                 backup_update_parser.error(f"Not a directory: {f}")

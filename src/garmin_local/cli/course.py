@@ -141,14 +141,17 @@ def create_course(args):
 
     # filter out files with conversion already present
     if not args.overwrite:
-        files = [f for f in files if not f.with_suffix(".fit").exists()]
+        dst_dir = Path(args.dst_dir) if args.dst_dir is not None else None
+        files = [f for f in files if not ((dst_dir if dst_dir is not None else f.parent) / (f.stem + ".fit")).exists()]
 
     nfiles = len(files)
     replace_msg = " (replacing gpx files)" if args.replace else ""
     _LOG.info("Converting %d files%s...", nfiles, replace_msg)
     for i, file in enumerate(files, start=1):
         path = Path(file)
-        dst = path.with_suffix(".fit")
+        basename = path.stem + ".fit"
+        dst_dir = path.parent if args.dst_dir is None else Path(args.dst_dir)
+        dst = dst_dir / basename
         sport = args.sport
         sub_sport = args.sub_sport
         name = path.name.split(".")[0]
@@ -185,14 +188,17 @@ def create_gpx(args):
 
     # filter out files with conversion already present
     if not args.overwrite:
-        files = [f for f in files if not f.with_suffix(".gpx").exists()]
+        dst_dir = Path(args.dst_dir) if args.dst_dir is not None else None
+        files = [f for f in files if not ((dst_dir if dst_dir is not None else f.parent) / (f.stem + ".gpx")).exists()]
 
     nfiles = len(files)
     replace_msg = " (replacing fit files)" if args.replace else ""
     _LOG.info("Converting %d files%s...", nfiles, replace_msg)
     for i, file in enumerate(files, start=1):
         path = Path(file)
-        dst = path.with_suffix(".gpx")
+        basename = path.stem + ".gpx"
+        dst_dir = path.parent if args.dst_dir is None else Path(args.dst_dir)
+        dst = dst_dir / basename
         _LOG.debug("(%d/%d) Converting '%s' into gpx file '%s'...", i, nfiles, path, dst)
         course = parse_garmin_fit_into_payload_course(path, validate=True)
         gpx = convert_course_into_gpx(course)
