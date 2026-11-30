@@ -1,3 +1,4 @@
+import itertools
 import logging
 from datetime import UTC, datetime, timedelta
 from math import cos, radians, sqrt
@@ -92,6 +93,7 @@ def convert_gpx_into_course(gpx: GpxPayload, sport: Sport, sub_sport: SubSport, 
                 wp_cum = cum_distances[i] + t * seg_len
                 best = (dist_m, snapped_lat, snapped_lon, wp_cum)
 
+        assert best is not None
         dist_m, snapped_lat, snapped_lon, wp_cum = best
 
         if dist_m > 1000.0:
@@ -103,7 +105,7 @@ def convert_gpx_into_course(gpx: GpxPayload, sport: Sport, sub_sport: SubSport, 
         waypoints.append(TrackWaypoint(latitude=snapped_lat, longitude=snapped_lon, cum_distance=wp_cum, name=wp.name, kind=kind))
 
     waypoints.sort(key=lambda w: w.cum_distance)
-    for prev_wp, curr_wp in zip(waypoints, waypoints[1:]):
+    for prev_wp, curr_wp in itertools.pairwise(waypoints):
         if curr_wp.cum_distance - prev_wp.cum_distance < 100.0:
             _LOG.warning("Waypoints %r and %r are %.0fm apart on the course", prev_wp.name, curr_wp.name, curr_wp.cum_distance - prev_wp.cum_distance)
 
