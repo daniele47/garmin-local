@@ -24,7 +24,7 @@ def main():
     dump_raw_praser.set_defaults(func=dump_raw, command="dump_raw")
 
     # command 'dump-welness'
-    dump_wellness_praser = subparsers.add_parser("dump_wellness", help="dump parsed welllness fit files content", aliases=["dr"])
+    dump_wellness_praser = subparsers.add_parser("dump_wellness", help="dump parsed welllness fit files content", aliases=["dw"])
     dump_wellness_praser.add_argument("filename", help="path to the files to parse", default=None, nargs="+")
     dump_wellness_praser.set_defaults(func=dump_wellness, command="dump_wellness")
 

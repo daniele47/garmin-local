@@ -3,7 +3,10 @@ from os import getenv
 from pathlib import Path
 from pprint import pprint
 
+from ..api.fit.wellness import WellnessPayload, merge_wellness_payloads
 from ..parsers.garmin import parse_garmin_fit_into_raw_dict
+from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
+from .utils import JSON_INDENT
 
 _LOG = logging.getLogger(__name__)
 
@@ -58,5 +61,10 @@ def dump_raw(args):
 
 def dump_wellness(args):
     wellness = {}
-    for file in args.filename:
-        pass
+    nfiles = len(args.filename)
+    _LOG.info("Parsing %d files...", nfiles)
+    for i, file in enumerate(args.filename, start=1):
+        _LOG.debug("(%d/%d) Parsed fit file: '%s'", i, nfiles, file)
+        merge_wellness_payloads(wellness, parse_garmin_fit_into_payload_wellness(file))
+    wellness = WellnessPayload.model_validate(wellness)
+    print(wellness.model_dump_json(indent=JSON_INDENT))
