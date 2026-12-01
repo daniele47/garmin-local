@@ -3,7 +3,7 @@ from pathlib import Path
 
 from .backup import backup_parse, backup_update
 from .course import create_course, create_gpx, validate_courses
-from .dump import dump_raw
+from .dump import dump_raw, dump_wellness
 from .parse import parse_wellness
 from .prompt import Prompt
 from .utils import setup_logging
@@ -22,6 +22,11 @@ def main():
     dump_raw_praser = subparsers.add_parser("dump_raw", help="dump raw fit files content", aliases=["dr"])
     dump_raw_praser.add_argument("filename", help="path to the files to parse", default=None, nargs="+")
     dump_raw_praser.set_defaults(func=dump_raw, command="dump_raw")
+
+    # command 'dump-welness'
+    dump_wellness_praser = subparsers.add_parser("dump_wellness", help="dump parsed welllness fit files content", aliases=["dr"])
+    dump_wellness_praser.add_argument("filename", help="path to the files to parse", default=None, nargs="+")
+    dump_wellness_praser.set_defaults(func=dump_wellness, command="dump_wellness")
 
     # command 'parse-wellness'
     parse_wellness_parser = subparsers.add_parser("parse-wellness", help="parse wellness json files into one", aliases=["pw"])
@@ -126,6 +131,11 @@ def main():
                 file = Path(f)
                 if not file.is_file():
                     dump_raw_praser.error(f"Not a file (arg {i}): {f}")
+        case "dump_wellness":
+            for i, f in enumerate(args.filename, start=1):
+                file = Path(f)
+                if not file.is_file():
+                    dump_wellness_praser.error(f"Not a file (arg {i}): {f}")
 
     # initialize prompt
     Prompt._PROMPT = Prompt(args.assume_yes, args.assume_no)

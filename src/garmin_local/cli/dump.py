@@ -3,7 +3,7 @@ from os import getenv
 from pathlib import Path
 from pprint import pprint
 
-from garmin_local.parsers.garmin import parse_garmin_fit_into_raw_dict
+from ..parsers.garmin import parse_garmin_fit_into_raw_dict
 
 _LOG = logging.getLogger(__name__)
 
@@ -54,3 +54,9 @@ def dump_raw(args):
             key = raw_dict[message]
             print(f"{message}: {len(key)} ({type(key)})")
         print("\n" + "#" * 80 + "\n")
+
+
+def dump_wellness(args):
+    wellness = {}
+    for file in args.filename:
+        pass

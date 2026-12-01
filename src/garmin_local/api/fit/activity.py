@@ -209,7 +209,7 @@ class ActivityPayload(BaseModel):
 
 def _derive_extras(extras: ActivityExtras, points: SortedDict[datetime, TrackPoint], time_range: TimeRange, sports: list[str]):
     if extras.name is None:
-        from garmin_local.cli.utils import query_reverse_geocoder
+        from ...cli.utils import query_reverse_geocoder
 
         geoncode = None
         for time in points.irange(time_range.start, time_range.end):

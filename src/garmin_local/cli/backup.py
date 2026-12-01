@@ -7,9 +7,8 @@ from filecmp import cmp
 from json import dumps, loads
 from pathlib import Path
 
-from garmin_local.api.fit.activity import ActivityPayload
-from garmin_local.api.fit.monitoring import merge_monitoring_payloads
-
+from ..api.fit.activity import ActivityPayload
+from ..api.fit.monitoring import merge_monitoring_payloads
 from ..api.fit.wellness import WellnessPayload, merge_wellness_payloads
 from ..cli.prompt import Prompt
 from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
