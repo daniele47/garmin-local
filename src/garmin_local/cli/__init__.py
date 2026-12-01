@@ -24,9 +24,11 @@ def main():
     dump_raw_praser.set_defaults(func=dump_raw, command="dump_raw")
 
     # command 'dump-welness'
-    dump_wellness_praser = subparsers.add_parser("dump_wellness", help="dump parsed welllness fit files content", aliases=["dw"])
-    dump_wellness_praser.add_argument("filename", help="path to the files to parse", default=None, nargs="+")
-    dump_wellness_praser.set_defaults(func=dump_wellness, command="dump_wellness")
+    dump_wellness_parser = subparsers.add_parser("dump_wellness", help="dump parsed welllness fit files content", aliases=["dw"])
+    dump_wellness_parser.add_argument("filename", help="path to the files to parse", default=None, nargs="+")
+    dump_wellness_parser.add_argument("-o", "--file-output", help="output parsed json to file")
+    dump_wellness_parser.add_argument("-d", "--derive-missing", help="derive missing data where possible", action="store_true")
+    dump_wellness_parser.set_defaults(func=dump_wellness, command="dump_wellness")
 
     # command 'parse-wellness'
     parse_wellness_parser = subparsers.add_parser("parse-wellness", help="parse wellness json files into one", aliases=["pw"])
@@ -135,7 +137,7 @@ def main():
             for i, f in enumerate(args.filename, start=1):
                 file = Path(f)
                 if not file.is_file():
-                    dump_wellness_praser.error(f"Not a file (arg {i}): {f}")
+                    dump_wellness_parser.error(f"Not a file (arg {i}): {f}")
 
     # initialize prompt
     Prompt._PROMPT = Prompt(args.assume_yes, args.assume_no)

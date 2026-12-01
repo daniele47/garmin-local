@@ -6,7 +6,7 @@ from pprint import pprint
 from ..api.fit.wellness import WellnessPayload, merge_wellness_payloads
 from ..parsers.garmin import parse_garmin_fit_into_raw_dict
 from ..parsers.garmin.wellness import parse_garmin_fit_into_payload_wellness
-from .utils import JSON_INDENT
+from .utils import JSON_INDENT, json_handler
 
 _LOG = logging.getLogger(__name__)
 
@@ -60,6 +60,8 @@ def dump_raw(args):
 
 
 def dump_wellness(args):
+    into_file = None if args.file_output is None else Path(args.file_output)
+
     wellness = {}
     nfiles = len(args.filename)
     _LOG.info("Parsing %d files...", nfiles)
@@ -67,4 +69,10 @@ def dump_wellness(args):
         _LOG.debug("(%d/%d) Parsed fit file: '%s'", i, nfiles, file)
         merge_wellness_payloads(wellness, parse_garmin_fit_into_payload_wellness(file))
     wellness = WellnessPayload.model_validate(wellness)
-    print(wellness.model_dump_json(indent=JSON_INDENT))
+
+    # derive missing if requested
+    if args.derive_missing:
+        for activity in wellness.activity:
+            activity.derive_missing()
+
+    json_handler(wellness.model_dump_json(indent=JSON_INDENT), into_file)

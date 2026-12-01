@@ -66,3 +66,11 @@ def write_compressed(path: Path, content: str | bytes):
     if isinstance(content, str):
         content = content.encode("utf-8")
     path.write_bytes(gzip.compress(content, mtime=0, compresslevel=9))
+
+
+def json_handler(json, output_file):
+    if output_file is None:
+        print(json)
+    else:
+        _LOG.info("Writing to output file (%s) ...", output_file)
+        output_file.write_text(json)

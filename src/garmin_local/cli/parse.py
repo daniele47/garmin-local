@@ -2,17 +2,9 @@ import logging
 from pathlib import Path
 
 from ..api.fit.wellness import WellnessPayload, merge_wellness_payloads
-from .utils import JSON_INDENT, read_maybe_compressed_text
+from .utils import JSON_INDENT, json_handler, read_maybe_compressed_text
 
 _LOG = logging.getLogger(__name__)
-
-
-def _json_handler(json, output_file):
-    if output_file is None:
-        print(json)
-    else:
-        _LOG.info("Writing to output file (%s) ...", output_file)
-        output_file.write_text(json)
 
 
 def parse_wellness(args):
@@ -37,4 +29,4 @@ def parse_wellness(args):
 
     # output parsed result to stdout or file
     json = parsed_wellness.model_dump_json(indent=JSON_INDENT)
-    _json_handler(json, into_file)
+    json_handler(json, into_file)
