@@ -39,3 +39,9 @@ export function globalMonth(update = null) {
     if (update != null) month = update;
     return month;
 }
+
+let day = new Date();
+export function globalDay(update = null) {
+    if (update != null) day = update;
+    return day;
+}

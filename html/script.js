@@ -12,14 +12,14 @@ const HASH_SEPARATOR = "@"
 const CATEGORIES = {
     "health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
     "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
-    "monthly_tables": ["movement", "sleep", "hrv", "activity"],
-    "tables": ["movement", "sleep", "hrv", "activity", "activity-svg"],
+    "tables": ["movement", "sleep", "hrv", "activity"],
+    "all_tables": ["movement", "sleep", "hrv", "activity", "activity-svg"],
 }
 const NAMES = {
     "health": "Health", "movement": "Movement", "heart-rate": "Heart rate", "hrv": "Heart rate variancy",
     "respiration": "Respiration rate", "steps": "Steps", "floors": "Floors", "spo2": "Oxygen Saturation",
     "intensity-minutes": "Intensity minutes", "calories": "Calories", "altitude": "Altitude", "stress": "Stress",
-    "sleep": "Sleep", "tables": "Tables", "activity": "Activity", "monthly_tables": "Monthly Tables",
+    "sleep": "Sleep", "tables": "Tables", "activity": "Activity", "all_tables": "All Tables",
     "activity-svg": "Activity with Path"
 };
 const COLORS = {
@@ -49,7 +49,7 @@ function renderGraphs(cat, sub) {
         }
         destroyAllTables()
         MAIN_TABLE = null
-    } else if (cat === "tables" || cat === "monthly_tables") {
+    } else if (cat === "tables" || cat === "all_tables") {
         if (MAIN_TABLE === null) {
             clean_main_div()
         }
@@ -520,7 +520,7 @@ function renderGraphs(cat, sub) {
                 }
             })
         }
-    } else if (cat === "monthly_tables") {
+    } else if (cat === "tables") {
         if (sub === "movement") {
             monthlyTable(document.getElementById("main"), (monthlyData, processData) => movementTable(monthlyData, processData))
         } else if (sub === "sleep") {
@@ -530,7 +530,7 @@ function renderGraphs(cat, sub) {
         } else if (sub == "activity") {
             monthlyTable(document.getElementById("main"), (monthlyData, processData) => activityTable(monthlyData, processData))
         }
-    } else if (cat === "tables") {
+    } else if (cat === "all_tables") {
         if (sub === "movement") {
             loadMonth("all_stats").then(d => { simpleTable(document.getElementById("main"), { ...movementTable(d, i => accumulateByDay(i)), pagination: false, paginationSize: 30, paginationCounter: "rows" }) })
         }
