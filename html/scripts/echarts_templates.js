@@ -271,6 +271,7 @@ export async function dailyGraph(chart, optsFn, date = null) {
         chart.setOption({
             animation: false,
             dataZoom: [{ type: 'inside', filterMode: 'none' }],
+            legend: { selected: {}, },
             title: { text: `${fmt_date}` },
             toolbox: [{
                 right: 0,

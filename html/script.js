@@ -45,7 +45,7 @@ function clean_main_div() {
 
 // utility methods
 function renderGraphs(cat, sub) {
-    if (cat === "health" || cat === "movement" || cat === "daily_health" || cat === "daily_movement" ) {
+    if (cat === "health" || cat === "movement" || cat === "daily_health" || cat === "daily_movement") {
         if (MAIN_GRAPH === null) {
             clean_main_div()
             MAIN_GRAPH = createGraph(document.getElementById("main"))
