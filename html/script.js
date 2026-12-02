@@ -579,11 +579,11 @@ function handleGraphKeys(e) {
     const actions = {
         ArrowLeft: "prev",
         ArrowRight: "next",
+        t: "today",
         d: "pick",
         r: "restore",
         f: "toggle_filter"
     };
-
     const action = actions[e.key];
     if (!action || !MAIN_GRAPH.actions?.[action]) return;
     e.preventDefault();
