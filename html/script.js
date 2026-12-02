@@ -72,6 +72,7 @@ function renderGraphs(cat, sub) {
             for (const session of b.sessions) { arrays.push([a, b, session]) }
             return arrays
         })
+        const toKmh = v => (v == null ? null : Math.round(v * 3.6 * 100) / 100)
         const data = sessions.map(e => ({
             name: e[2].extras.name,
             city: e[2].extras.city,
@@ -84,10 +85,10 @@ function renderGraphs(cat, sub) {
             timer: secondsToHourMinuteSecond(e[2].total_timer_time),
             moving_dur: secondsToHourMinuteSecond(e[2].total_moving_time),
             distance: (e[2].total_distance / 1000).toFixed(3),
-            avg_speed: e[2].avg_speed,
-            avg_timer_speed: e[2].avg_timer_speed,
-            avg_moving_speed: e[2].avg_moving_speed,
-            max_speed: e[2].max_speed,
+            avg_speed: toKmh(e[2].avg_speed),
+            avg_timer_speed: toKmh(e[2].avg_timer_speed),
+            avg_moving_speed: toKmh(e[2].avg_moving_speed),
+            max_speed: toKmh(e[2].max_speed),
             avg_heart_rate: e[2].avg_heart_rate,
             max_heart_rate: e[2].max_heart_rate,
             min_altitude: Math.round(e[2].min_altitude),
@@ -115,10 +116,10 @@ function renderGraphs(cat, sub) {
             { title: "Timer", field: "timer", headerFilter: "input", headerFilterFunc: durationFilter },
             { title: "Moving Time", field: "moving_dur", headerFilter: "input", headerFilterFunc: durationFilter },
             { title: "Distance", field: "distance", headerFilter: "input", headerFilterFunc: numericFilter },
-            { title: "Avg speed", field: "avg_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2), headerFilter: "input", headerFilterFunc: numericFilter },
-            { title: "Avg timer speed", field: "avg_timer_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2), headerFilter: "input", headerFilterFunc: numericFilter },
-            { title: "Avg moving speed", field: "avg_moving_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2), headerFilter: "input", headerFilterFunc: numericFilter },
-            { title: "Max speed", field: "max_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2), headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Avg speed", field: "avg_speed", headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Avg timer speed", field: "avg_timer_speed", headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Avg moving speed", field: "avg_moving_speed", headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Max speed", field: "max_speed", headerFilter: "input", headerFilterFunc: numericFilter },
             { title: "Avg heart rate", field: "avg_heart_rate", headerFilter: "input", headerFilterFunc: numericFilter },
             { title: "Max heart rate", field: "max_heart_rate", headerFilter: "input", headerFilterFunc: numericFilter },
             { title: "Cycles", field: "tot_cycles", headerFilter: "input", headerFilterFunc: numericFilter },
