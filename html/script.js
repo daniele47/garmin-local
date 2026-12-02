@@ -574,7 +574,7 @@ function renderGraphs(cat, sub) {
 
 function handleGraphKeys(e) {
     if (MAIN_GRAPH === null) return;
-    if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return;
+    if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey || e.repeat) return;
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target.isContentEditable) return;
     const actions = {
         ArrowLeft: "prev",
