@@ -7,6 +7,7 @@ import { dateToHourMinuteSecond, dateToYearMonthDay, secondsToHourMinuteSecond }
 import { loadMonth } from "./scripts/utils_loader.js";
 import { accumulateByDay } from "./scripts/utils_data.js";
 import { dailyGraph } from "./scripts/echarts_templates.js";
+import { Cookie } from "./scripts/utils_cookie.js";
 
 // customize categories
 const HASH_SEPARATOR = "@"
@@ -597,16 +598,24 @@ function renderBars(cat, sub) {
 
 
 function render() {
+    const cookie = new Cookie()
+    const cookie_cat_name = "category"
+    const cookie_sub_name = "subcategory"
     const parts = location.hash.slice(1).split(HASH_SEPARATOR);
     let [cat, sub] = parts;
 
-    render.cache ??= {}
+    render.cache ??= {
+        cat: cookie.get_or(cookie_cat_name, null),
+        sub: cookie.get_or(cookie_sub_name, null),
+    }
 
     // restore cached subcategory if missing
     if (!cat || !Object.hasOwn(CATEGORIES, cat)) cat = render.cache.cat ?? Object.keys(CATEGORIES)[0]
     if (!sub || !CATEGORIES[cat].includes(sub)) sub = render.cache[cat] ?? CATEGORIES[cat][0];
     render.cache.cat = cat;
     render.cache[cat] = sub;
+    cookie.set(cookie_cat_name, cat)
+    cookie.set(cookie_sub_name, sub)
 
     // force set hash
     const hash = '#' + [cat, sub].join(HASH_SEPARATOR);
