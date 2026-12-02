@@ -459,11 +459,16 @@ function renderGraphs(cat, sub) {
                 const week_ms = 1000 * 60 * 60 * 24 * 7
                 const tmp1 = Object.entries(monthlyData?.monitoring?.floors_up ?? {})
                 const tmp2 = Object.entries(monthlyData?.monitoring?.floors_down ?? {}).map(([date, value]) => [date, value * -1])
+                const tmp3 = reduceByDay(tmp1, (a, b) => a + b)
+                const tmp4 = reduceByDay(tmp2, (a, b) => a + b)
                 const data1 = processData(tmp1, true);
                 const data2 = processData(tmp2, true);
-                const data3 = reduceByDay(data1, Math.max)
-                const data4 = reduceByDay(data2, Math.min)
+                const data3 = processData(tmp3)
+                const data4 = processData(tmp4)
+                const data5 = processData(reduceByWeek(tmp3, (a, b) => a + b, false, { spanRight: week_ms - 1 }))
+                const data6 = processData(reduceByWeek(tmp4, (a, b) => a + b, false, { spanRight: week_ms - 1 }))
                 const opts = generateCustomAreaOpts(clampDate);
+                const wopts = generateCustomAreaOpts(clampDate, week_ms);
                 return {
                     color: [COLORS.blue, COLORS.yellow, COLORS.dark_blue, COLORS.orange],
                     series: [
@@ -471,6 +476,8 @@ function renderGraphs(cat, sub) {
                         { type: 'line', showSymbol: false, data: data2, name: 'Floors down' },
                         { ...opts, data: data3, name: 'Daily floors up', markLine: { data: [{ type: 'average' }, { type: 'max' }] } },
                         { ...opts, label: { ...opts.label, position: "bottom", }, data: data4, name: 'Daily floors down', markLine: { data: [{ type: 'average' }, { type: 'min' }] } },
+                        { ...wopts, name: 'Weekly floors up', data: data5, itemStyle: { opacity: 0.1 }, markLine: { data: [{ type: 'max' }] } },
+                        { ...wopts, label: { ...wopts.label, position: "bottom" }, name: 'Weekly floors down', data: data6, itemStyle: { opacity: 0.1 }, markLine: { data: [{ type: 'min' }] } },
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} floors`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} floors" } },
@@ -506,7 +513,7 @@ function renderGraphs(cat, sub) {
                 const week_ms = 1000 * 60 * 60 * 24 * 7
                 const tmp_calories = Object.entries(monthlyData?.monitoring?.calories ?? {})
                 const tmpDaily = reduceByDay(tmp_calories, (a, b) => a + b)
-                const data1 = processData(tmp_calories)
+                const data1 = processData(tmp_calories, true)
                 const data2 = processData(tmpDaily)
                 const data3 = processData(reduceByWeek(tmpDaily, (a, b) => a + b), false, { spanRight: week_ms - 1 })
                 return {
