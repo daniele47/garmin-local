@@ -437,13 +437,18 @@ function renderGraphs(cat, sub) {
     } else if (cat === "movement" || cat === "daily_movement") {
         if (sub === "steps") {
             timeGraph(MAIN_GRAPH, (monthlyData, processData, clampDate) => {
-                const data1 = processData(Object.entries(monthlyData?.monitoring?.steps ?? {}), true);
-                const data2 = reduceByDay(data1, Math.max)
+                const week_ms = 1000 * 60 * 60 * 24 * 7
+                const tmpSteps = Object.entries(monthlyData?.monitoring?.steps ?? {})
+                const tmpDaily = reduceByDay(tmpSteps, (a, b) => a + b)
+                const data1 = processData(tmpSteps, true);
+                const data2 = processData(tmpDaily)
+                const data3 = processData(reduceByWeek(tmpDaily, (a, b) => a + b), false, { spanRight: week_ms - 1 })
                 return {
                     color: [COLORS.blue, COLORS.dark_blue],
                     series: [
                         { type: 'line', showSymbol: false, data: data1, name: 'Steps' },
-                        { ...generateCustomAreaOpts(clampDate), data: data2, name: 'Daily steps', markLine: { data: [{ type: 'average' }, { type: 'max' }] } }
+                        { ...generateCustomAreaOpts(clampDate), data: data2, name: 'Daily steps', markLine: { data: [{ type: 'average' }, { type: 'max' }] } },
+                        { ...generateCustomAreaOpts(clampDate, week_ms), data: data3, name: 'Weekly steps', itemStyle: { opacity: 0.1 }, markLine: { data: [{ type: 'average' }, { type: 'max' }] } },
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} steps`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} steps" } },
@@ -486,14 +491,8 @@ function renderGraphs(cat, sub) {
                         { type: 'line', showSymbol: false, data: data1, name: 'Intensity minutes' },
                         { type: 'line', showSymbol: false, data: data2, name: 'Moderate intensity minutes' },
                         { type: 'line', showSymbol: false, data: data3, name: 'Vigorous intensity minutes' },
-                        {
-                            ...generateCustomAreaOpts(clampDate), data: data4, name: 'Daily intensity minutes',
-                            markLine: { data: [{ type: 'max' }, { type: 'average' }] }
-                        },
-                        {
-                            ...generateCustomAreaOpts(clampDate, week_ms), name: 'Weekly intensity minutes', data: data5, itemStyle: { opacity: 0.2 },
-                            markLine: { data: [{ type: 'max' }, { type: 'average' }] }
-                        },
+                        { ...generateCustomAreaOpts(clampDate), data: data4, name: 'Daily intensity minutes', markLine: { data: [{ type: 'max' }, { type: 'average' }] } },
+                        { ...generateCustomAreaOpts(clampDate, week_ms), name: 'Weekly intensity minutes', data: data5, itemStyle: { opacity: 0.1 }, markLine: { data: [{ type: 'max' }, { type: 'average' }] } },
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} min`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} min" } },
@@ -501,13 +500,18 @@ function renderGraphs(cat, sub) {
             })
         } else if (sub === "calories") {
             timeGraph(MAIN_GRAPH, (monthlyData, processData, clampDate) => {
-                const data1 = processData(Object.entries(monthlyData?.monitoring?.calories ?? {}), true)
-                const data2 = reduceByDay(data1, Math.max)
+                const week_ms = 1000 * 60 * 60 * 24 * 7
+                const tmp_calories = Object.entries(monthlyData?.monitoring?.calories ?? {})
+                const tmpDaily = reduceByDay(tmp_calories, (a, b) => a + b)
+                const data1 = processData(tmp_calories)
+                const data2 = processData(tmpDaily)
+                const data3 = processData(reduceByWeek(tmpDaily, (a, b) => a + b), false, { spanRight: week_ms - 1 })
                 return {
                     color: [COLORS.yellow, COLORS.orange],
                     series: [
                         { type: 'line', showSymbol: false, data: data1, name: 'Calories' },
                         { ...generateCustomAreaOpts(clampDate), data: data2, name: 'Daily calories', markLine: { data: [{ type: 'average' }, { type: 'max' }] } },
+                        { ...generateCustomAreaOpts(clampDate, week_ms), data: data3, name: 'Weekly calories', itemStyle: { opacity: 0.1 }, markLine: { data: [{ type: 'average' }, { type: 'max' }] } },
                     ],
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} Kcal`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} Kcal" } },
