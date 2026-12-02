@@ -50,7 +50,7 @@ export async function monthlyTable(tableDom, optsFn, date = null) {
     monthInput.id = "setmonth";
     monthInput.type = "text";
     const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    const display = d => d.toLocaleString("en-US", { month: "long", year: "numeric" });
+    const display = d => d.toLocaleString("en-GB", { month: "long", year: "numeric" });
     monthInput.placeholder = fmt(new Date());
     monthInput.value = display(date);
     monthInput.addEventListener("focus", () => {
@@ -140,8 +140,8 @@ export async function dailyTable(tableDom, optsFn, date = null) {
         String(d.getDate()).padStart(2, "0")
     ].join("-");
 
-    const display = d => d.toLocaleDateString("en-US", {
-        weekday: "long",
+    const display = d => d.toLocaleDateString("en-GB", {
+        weekday: "short",
         day: "numeric",
         month: "long",
         year: "numeric"

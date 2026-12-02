@@ -62,7 +62,7 @@ body.ready {
     background: #34506a;
 }
 
-.bar > .label {
+.bar>.label {
     flex: 0 0 132px;
     width: 132px;
     box-sizing: border-box;
@@ -163,6 +163,7 @@ body.ready {
     user-select: none;
     position: relative;
     z-index: 2;
+    overflow: visible;
 }
 
 #gotoprev,
@@ -223,8 +224,13 @@ body.ready {
     letter-spacing: 0.02em;
     cursor: text;
     flex: 0 0 auto;
+    width: max-content;
+    max-width: none;
+    min-width: max-content;
     outline: none;
     white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
     transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
