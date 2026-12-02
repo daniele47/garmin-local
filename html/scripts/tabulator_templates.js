@@ -50,6 +50,66 @@ export function numericFilter(headerValue, cellValue) {
     });
 };
 
+export function dateFilter(headerValue, cellValue) {
+    function toLocalParts(v) {
+        let d;
+        if (v instanceof Date) d = v;
+        else d = new Date(v);
+        if (isNaN(d)) return null;
+        return { y: d.getFullYear(), mo: d.getMonth() + 1, d: d.getDate() };
+    }
+    function norm(parts, prec) {
+        const pad = (n, w) => String(n).padStart(w, "0");
+        if (prec === 1) return `${parts.y}`;
+        if (prec === 2) return `${parts.y}/${pad(parts.mo, 2)}`;
+        return `${parts.y}/${pad(parts.mo, 2)}/${pad(parts.d, 2)}`;
+    }
+    function parseHeader(s, strict) {
+        s = String(s).trim();
+        const re = strict ? /^(\d{4})(?:\/(\d{1,2})(?:\/(\d{1,2}))?)?$/ : /^(\d{4})(?:\/(\d{1,2})(?:\/(\d{1,2}))?)?/;
+        const m = re.exec(s);
+        if (!m) return null;
+        const y = +m[1], mo = m[2] == null ? null : +m[2], d = m[3] == null ? null : +m[3];
+        if (mo != null && (mo < 1 || mo > 12)) return null;
+        if (d != null && (d < 1 || d > 31)) return null;
+        const prec = d != null ? 3 : mo != null ? 2 : 1;
+        return { y, mo: mo ?? 1, d: d ?? 1, prec };
+    }
+    function trunc(normStr, prec) {
+        return normStr.split("/").slice(0, prec).join("/");
+    }
+    headerValue = String(headerValue ?? "").trim();
+    if (!headerValue) return true;
+    const parts = toLocalParts(cellValue);
+    if (!parts) return false;
+    const cell = norm(parts, 3);
+    if (/^\d{4}(?:\/\d{1,2}(?:\/\d{1,2})?)?$/.test(headerValue)) {
+        const h = parseHeader(headerValue, true);
+        if (!h) return false;
+        return trunc(cell, h.prec) === norm(h, h.prec);
+    }
+    return headerValue.split("|").some(group => {
+        const regex = /(>=|<=|!=|>|<|=)\s*(\d{4}(?:\/\d{1,2}(?:\/\d{1,2})?)?)/g;
+        const conditions = [...group.matchAll(regex)];
+        if (!conditions.length) return false;
+        if (group.replace(regex, "").replace(/\s/g, "")) return false;
+        return conditions.every(([, op, value]) => {
+            const h = parseHeader(value, true);
+            if (!h) return false;
+            const a = trunc(cell, h.prec);
+            const b = norm(h, h.prec);
+            switch (op) {
+                case ">": return a > b;
+                case ">=": return a >= b;
+                case "<": return a < b;
+                case "<=": return a <= b;
+                case "=": return a === b;
+                case "!=": return a !== b;
+            }
+        });
+    });
+}
+
 export function durationFilter(headerValue, cellValue) {
     function isDigits(s) {
         if (s.length === 0) return false;

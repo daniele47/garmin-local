@@ -2,7 +2,7 @@ import { createGraph, resizeAll, destroyAllGraphs } from "/scripts/echarts_utils
 import { monthlyGraph, generateCustomAreaOpts } from "/scripts/echarts_templates.js"
 import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 import { destroyAllTables } from "./scripts/tabulator_utils.js";
-import { dailyTable, durationFilter, monthlyTable, numericFilter, regexFilter, simpleTable } from "./scripts/tabulator_templates.js";
+import { dailyTable, dateFilter, durationFilter, monthlyTable, numericFilter, regexFilter, simpleTable } from "./scripts/tabulator_templates.js";
 import { dateToHourMinuteSecond, dateToYearMonthDay, secondsToHourMinuteSecond } from "./scripts/utils_time.js";
 import { loadMonth } from "./scripts/utils_loader.js";
 import { accumulateByDay } from "./scripts/utils_data.js";
@@ -104,11 +104,11 @@ function renderGraphs(cat, sub) {
             { title: "City", field: "city", headerFilter: "input", headerFilterFunc: regexFilter },
             { title: "Country", field: "country", headerFilter: "input", headerFilterFunc: regexFilter },
             {
-                title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(),
+                title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
                 formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
             },
             {
-                title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(),
+                title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
                 formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
             },
             { title: "Duration", field: "duration", headerFilter: "input", headerFilterFunc: durationFilter },
@@ -181,7 +181,7 @@ function renderGraphs(cat, sub) {
             layout: "fitColumns",
             columns: [
                 {
-                    title: "Date", field: "date", sorter: (a, b) => a.getTime() - b.getTime(),
+                    title: "Date", field: "date", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
                     formatter: cell => { return dateToYearMonthDay(cell.getValue()) }
                 },
                 { title: "Steps", field: "steps", headerFilter: "input", headerFilterFunc: numericFilter },
@@ -223,11 +223,11 @@ function renderGraphs(cat, sub) {
             layout: "fitColumns",
             columns: [
                 {
-                    title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(),
+                    title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
                     formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
                 },
                 {
-                    title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(),
+                    title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
                     formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
                 },
                 { title: "Duration", field: "duration", headerFilter: "input", headerFilterFunc: durationFilter },
@@ -265,11 +265,11 @@ function renderGraphs(cat, sub) {
             layout: "fitColumns",
             columns: [
                 {
-                    title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(),
+                    title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
                     formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
                 },
                 {
-                    title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(),
+                    title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
                     formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
                 },
                 {
