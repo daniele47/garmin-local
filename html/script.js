@@ -2,7 +2,7 @@ import { createGraph, resizeAll, destroyAllGraphs } from "/scripts/echarts_utils
 import { monthlyGraph, generateCustomAreaOpts } from "/scripts/echarts_templates.js"
 import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 import { destroyAllTables } from "./scripts/tabulator_utils.js";
-import { dailyTable, monthlyTable, simpleTable } from "./scripts/tabulator_templates.js";
+import { dailyTable, monthlyTable, regexFilter, simpleTable } from "./scripts/tabulator_templates.js";
 import { dateToHourMinuteSecond, dateToYearMonthDay, secondsToHourMinuteSecond } from "./scripts/utils_time.js";
 import { loadMonth } from "./scripts/utils_loader.js";
 import { accumulateByDay } from "./scripts/utils_data.js";
@@ -100,9 +100,9 @@ function renderGraphs(cat, sub) {
             tot_cycles: e[2].total_cycles,
         }))
         const columns = [
-            { title: "Sport", field: "sport" },
-            { title: "City", field: "city" },
-            { title: "Country", field: "country" },
+            { title: "Sport", field: "sport", headerFilter: "input", headerFilterFunc: regexFilter },
+            { title: "City", field: "city", headerFilter: "input", headerFilterFunc: regexFilter },
+            { title: "Country", field: "country", headerFilter: "input", headerFilterFunc: regexFilter },
             {
                 title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(),
                 formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
@@ -273,7 +273,7 @@ function renderGraphs(cat, sub) {
                     formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
                 },
                 {
-                    title: "Status", field: "status",
+                    title: "Status", field: "status", headerFilter: "input", headerFilterFunc: regexFilter,
                     sorter: (a, b) => {
                         const order = { none: 0, low: 1, unbalanced: 2, balanced: 3 };
                         return order[a] - order[b];

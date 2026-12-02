@@ -3,7 +3,7 @@ import { loadMonth } from "./utils_loader.js"
 import { filterByDate, accumulateByDay } from "./utils_data.js"
 import { globalMonth, globalDay } from "./utils_time.js"
 
-function regexFilter(headerValue, cellValue) {
+export function regexFilter(headerValue, cellValue) {
     if (!headerValue) return true;
     if (cellValue == null) return false;
 
@@ -21,11 +21,7 @@ export async function simpleTable(tableDom, opts) {
             formatter: "rownum",
             headerSort: false,
         },
-        ...opts.columns.map(col => ({
-            ...col,
-            headerFilter: col.headerFilter ?? "input",
-            headerFilterFunc: col.headerFilterFunc ?? regexFilter,
-        }))
+        ...opts.columns,
     ];
 
     new Tabulator(tableDom, { ...opts, columns });
