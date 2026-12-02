@@ -208,8 +208,8 @@ export async function monthlyGraph(chart, optsFn, date = null) {
                     right: 0,
                     feature: {
                         restore: {},
-                        dataView: { readOnly: true },
-                        myFilterMode: { title: 'Toggle filter', icon: 'path://M2,6 L22,6 L14,15 L14,24 L10,21 L10,15 Z', onclick: chart.actions.toggle_filter }
+                        myFilterMode: { title: 'Toggle filter', icon: 'path://M2,6 L22,6 L14,15 L14,24 L10,21 L10,15 Z', onclick: chart.actions.toggle_filter },
+                        saveAsImage: {},
                     }
                 },
                 {
@@ -383,8 +383,8 @@ export async function dailyGraph(chart, optsFn, date = null) {
                     right: 0,
                     feature: {
                         restore: {},
-                        dataView: { readOnly: true },
-                        myFilterMode: { title: 'Toggle filter', icon: 'path://M2,6 L22,6 L14,15 L14,24 L10,21 L10,15 Z', onclick: chart.actions.toggle_filter }
+                        myFilterMode: { title: 'Toggle filter', icon: 'path://M2,6 L22,6 L14,15 L14,24 L10,21 L10,15 Z', onclick: chart.actions.toggle_filter },
+                        saveAsImage: {},
                     }
                 },
                 {
