@@ -131,7 +131,7 @@ export async function dailyTable(tableDom, optsFn, date = null) {
     });
 
     const dateInput = document.createElement("input");
-    dateInput.id = "setdate";
+    dateInput.id = "setmonth";
     dateInput.type = "text";
 
     const fmt = d => [
