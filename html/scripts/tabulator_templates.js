@@ -14,6 +14,42 @@ export function regexFilter(headerValue, cellValue) {
     }
 };
 
+export function numericFilter(headerValue, cellValue) {
+    headerValue = headerValue.trim();
+    if (!headerValue) return true;
+    const n = Number(cellValue);
+    if (!Number.isFinite(n)) return false;
+    // A lone number means equality
+    if (/^-?\d+(?:\.\d+)?$/.test(headerValue)) {
+        return n === Number(headerValue);
+    }
+    return headerValue.split("|").some(group => {
+        const conditions = [
+            ...group.matchAll(
+                /(>=|<=|!=|>|<|=)\s*(-?\d+(?:\.\d+)?)/g
+            )
+        ];
+        if (!conditions.length) return false;
+        // Ensure every character was consumed
+        const remainder = group.replace(
+            /(>=|<=|!=|>|<|=)\s*(-?\d+(?:\.\d+)?)/g,
+            ""
+        ).replace(/\s/g, "");
+        if (remainder) return false;
+        return conditions.every(([, op, value]) => {
+            const v = Number(value);
+            switch (op) {
+                case ">": return n > v;
+                case ">=": return n >= v;
+                case "<": return n < v;
+                case "<=": return n <= v;
+                case "=": return n === v;
+                case "!=": return n !== v;
+            }
+        });
+    });
+};
+
 export async function simpleTable(tableDom, opts) {
     const columns = [
         {

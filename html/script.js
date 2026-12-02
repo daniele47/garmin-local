@@ -2,7 +2,7 @@ import { createGraph, resizeAll, destroyAllGraphs } from "/scripts/echarts_utils
 import { monthlyGraph, generateCustomAreaOpts } from "/scripts/echarts_templates.js"
 import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 import { destroyAllTables } from "./scripts/tabulator_utils.js";
-import { dailyTable, monthlyTable, regexFilter, simpleTable } from "./scripts/tabulator_templates.js";
+import { dailyTable, monthlyTable, numericFilter, regexFilter, simpleTable } from "./scripts/tabulator_templates.js";
 import { dateToHourMinuteSecond, dateToYearMonthDay, secondsToHourMinuteSecond } from "./scripts/utils_time.js";
 import { loadMonth } from "./scripts/utils_loader.js";
 import { accumulateByDay } from "./scripts/utils_data.js";
@@ -111,24 +111,24 @@ function renderGraphs(cat, sub) {
                 title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(),
                 formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
             },
-            { title: "Distance", field: "distance" },
             { title: "Duration", field: "duration" },
             { title: "Timer", field: "timer" },
             { title: "Moving Time", field: "moving_dur" },
-            { title: "Avg speed", field: "avg_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
-            { title: "Avg timer speed", field: "avg_timer_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
-            { title: "Avg moving speed", field: "avg_moving_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
-            { title: "Max speed", field: "max_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2) },
-            { title: "Avg heart rate", field: "avg_heart_rate" },
-            { title: "Max heart rate", field: "max_heart_rate" },
-            { title: "Cycles", field: "tot_cycles" },
-            { title: "Ascent", field: "tot_ascent" },
-            { title: "Descent", field: "tot_descent" },
-            { title: "Min altitude", field: "min_altitude" },
-            { title: "Max altitude", field: "max_altitude" },
-            { title: "Calories", field: "tot_calories" },
-            { title: "Anaerobic", field: "tot_an_train_effect" },
-            { title: "Aerobic", field: "tot_ae_train_effect" },
+            { title: "Distance", field: "distance", headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Avg speed", field: "avg_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2), headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Avg timer speed", field: "avg_timer_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2), headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Avg moving speed", field: "avg_moving_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2), headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Max speed", field: "max_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2), headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Avg heart rate", field: "avg_heart_rate", headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Max heart rate", field: "max_heart_rate", headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Cycles", field: "tot_cycles", headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Ascent", field: "tot_ascent", headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Descent", field: "tot_descent", headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Min altitude", field: "min_altitude", headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Max altitude", field: "max_altitude", headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Calories", field: "tot_calories", headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Anaerobic", field: "tot_an_train_effect", headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Aerobic", field: "tot_ae_train_effect", headerFilter: "input", headerFilterFunc: numericFilter },
         ]
         if (renderSvg) {
             columns.splice(0, 0,
@@ -184,13 +184,13 @@ function renderGraphs(cat, sub) {
                     title: "Date", field: "date", sorter: (a, b) => a.getTime() - b.getTime(),
                     formatter: cell => { return dateToYearMonthDay(cell.getValue()) }
                 },
-                { title: "Steps", field: "steps" },
-                { title: "Floors up", field: "floors_up" },
-                { title: "Floors down", field: "floors_down" },
-                { title: "Moderate Intensity minutes", field: "mod_intensity_min" },
-                { title: "Vigorous Intensity minutes", field: "vig_intensity_min" },
-                { title: "Intensity minutes", field: "intensity_min" },
-                { title: "Calories", field: "calories" },
+                { title: "Steps", field: "steps", headerFilter: "input", headerFilterFunc: numericFilter },
+                { title: "Floors up", field: "floors_up", headerFilter: "input", headerFilterFunc: numericFilter },
+                { title: "Floors down", field: "floors_down", headerFilter: "input", headerFilterFunc: numericFilter },
+                { title: "Moderate Intensity minutes", field: "mod_intensity_min", headerFilter: "input", headerFilterFunc: numericFilter },
+                { title: "Vigorous Intensity minutes", field: "vig_intensity_min", headerFilter: "input", headerFilterFunc: numericFilter },
+                { title: "Intensity minutes", field: "intensity_min", headerFilter: "input", headerFilterFunc: numericFilter },
+                { title: "Calories", field: "calories", headerFilter: "input", headerFilterFunc: numericFilter },
             ],
             data
         }
@@ -232,7 +232,7 @@ function renderGraphs(cat, sub) {
                 },
                 { title: "Duration", field: "duration" },
                 { title: "Uptime", field: "uptime" },
-                { title: "Score", field: "score" },
+                { title: "Score", field: "score", headerFilter: "input", headerFilterFunc: numericFilter },
                 { title: "Awake duration", field: "awake_dur" },
                 { title: "Rem duration", field: "rem_dur" },
                 { title: "Light duration", field: "light_dur" },
@@ -279,12 +279,12 @@ function renderGraphs(cat, sub) {
                         return order[a] - order[b];
                     }
                 },
-                { title: "Weekly average", field: "weekly_average" },
-                { title: "Baseline low upper", field: "low_upper" },
-                { title: "Baseline balanced lower", field: "bal_lower" },
-                { title: "Baseline balanced upper", field: "bal_upper" },
-                { title: "Last night average", field: "last_night_average" },
-                { title: "Last night max", field: "last_night_5_min_hig" },
+                { title: "Weekly average", field: "weekly_average", headerFilter: "input", headerFilterFunc: numericFilter },
+                { title: "Baseline low upper", field: "low_upper", headerFilter: "input", headerFilterFunc: numericFilter },
+                { title: "Baseline balanced lower", field: "bal_lower", headerFilter: "input", headerFilterFunc: numericFilter },
+                { title: "Baseline balanced upper", field: "bal_upper", headerFilter: "input", headerFilterFunc: numericFilter },
+                { title: "Last night average", field: "last_night_average", headerFilter: "input", headerFilterFunc: numericFilter },
+                { title: "Last night max", field: "last_night_5_min_hig", headerFilter: "input", headerFilterFunc: numericFilter },
             ],
             data,
         }
