@@ -1,7 +1,7 @@
 import { TabulatorFull as Tabulator } from '../vendor/tabulator/tabulator.esm.min.js';
 import { loadMonth } from "./utils_loader.js"
 import { filterByDate, accumulateByDay } from "./utils_data.js"
-import { globalMonth } from "./utils_time.js"
+import { globalMonth, globalDay } from "./utils_time.js"
 
 export async function simpleTable(tableDom, opts) {
     const columns = [
@@ -92,6 +92,126 @@ export async function monthlyTable(tableDom, optsFn, date = null) {
     toolbar.appendChild(prev);
     toolbar.appendChild(monthInput);
     toolbar.appendChild(next);
+    tableContainer.appendChild(tableDiv)
+
+    simpleTable(tableDiv, opts)
+}
+
+export async function dailyTable(tableDom, optsFn, date = null) {
+    // default date to current date
+    date = globalDay(date)
+
+    // load monthly data
+    const start = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0)
+    const end = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59)
+
+    const opts = optsFn(await loadMonth(date), (arr, cumDaily, filterOpts = false) => {
+        const filtered = filterByDate(arr, start, end, filterOpts)
+        return cumDaily ? accumulateByDay(filtered) : filtered
+    }, (date) => new Date(Math.max(start.getTime(), Math.min(end.getTime(), new Date(date).getTime()))))
+
+    // add toolbar
+    const toolbar = document.createElement("div");
+    toolbar.id = "toolbar"
+
+    const prev = document.createElement("div");
+    prev.id = "gotoprev"
+    prev.addEventListener("click", () => {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1);
+        tableDom.innerHTML = "";
+        dailyTable(tableDom, optsFn, d);
+    });
+
+    const next = document.createElement("div");
+    next.id = "gotonext"
+    next.addEventListener("click", () => {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+        tableDom.innerHTML = "";
+        dailyTable(tableDom, optsFn, d);
+    });
+
+    const dateInput = document.createElement("input");
+    dateInput.id = "setdate";
+    dateInput.type = "text";
+
+    const fmt = d => [
+        d.getFullYear(),
+        String(d.getMonth() + 1).padStart(2, "0"),
+        String(d.getDate()).padStart(2, "0")
+    ].join("-");
+
+    const display = d => d.toLocaleDateString("en-US", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+    dateInput.placeholder = fmt(new Date());
+    dateInput.value = display(date);
+
+    dateInput.addEventListener("focus", () => {
+        dateInput.value = fmt(date);
+        dateInput.select();
+    });
+
+    dateInput.addEventListener("blur", () => {
+        dateInput.value = display(date);
+    });
+
+    dateInput.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            dateInput.blur();
+            return;
+        }
+        if (e.key !== "Enter") return;
+
+        if (dateInput.value.trim() === "") {
+            dateInput.blur();
+            tableDom.innerHTML = "";
+            dailyTable(tableDom, optsFn, new Date());
+            return;
+        }
+
+        const m = dateInput.value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) {
+            dateInput.value = display(date);
+            dateInput.blur();
+            return;
+        }
+
+        const [, y, mo, day] = m;
+        const d = new Date(Number(y), Number(mo) - 1, Number(day));
+
+        // validate actual calendar date
+        if (
+            d.getFullYear() !== Number(y) ||
+            d.getMonth() !== Number(mo) - 1 ||
+            d.getDate() !== Number(day)
+        ) {
+            dateInput.value = display(date);
+            dateInput.blur();
+            return;
+        }
+
+        dateInput.blur();
+        tableDom.innerHTML = "";
+        dailyTable(tableDom, optsFn, d);
+    });
+
+    const tableContainer = document.createElement("div")
+    tableContainer.id = "tableContainer"
+
+    const tableDiv = document.createElement("div");
+    tableDiv.id = "tableDiv"
+
+    tableDom.appendChild(toolbar);
+    tableDom.appendChild(tableContainer);
+
+    toolbar.appendChild(prev);
+    toolbar.appendChild(dateInput);
+    toolbar.appendChild(next);
+
     tableContainer.appendChild(tableDiv)
 
     simpleTable(tableDiv, opts)

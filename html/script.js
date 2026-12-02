@@ -2,7 +2,7 @@ import { createGraph, resizeAll, destroyAllGraphs } from "/scripts/echarts_utils
 import { monthlyGraph, generateCustomAreaOpts } from "/scripts/echarts_templates.js"
 import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 import { destroyAllTables } from "./scripts/tabulator_utils.js";
-import { monthlyTable, simpleTable } from "./scripts/tabulator_templates.js";
+import { dailyTable, monthlyTable, simpleTable } from "./scripts/tabulator_templates.js";
 import { dateToHourMinuteSecond, dateToYearMonthDay, secondsToHourMinuteSecond } from "./scripts/utils_time.js";
 import { loadMonth } from "./scripts/utils_loader.js";
 import { accumulateByDay } from "./scripts/utils_data.js";
@@ -11,10 +11,11 @@ import { dailyGraph } from "./scripts/echarts_templates.js";
 // customize categories
 const HASH_SEPARATOR = "@"
 const CATEGORIES = {
-    "health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
-    "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
     "daily_health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
     "daily_movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
+    "health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
+    "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
+    "daily_tables": ["movement", "sleep", "hrv", "activity", "activity-svg"],
     "tables": ["movement", "sleep", "hrv", "activity", "activity-svg"],
     "all_tables": ["movement", "sleep", "hrv", "activity", "activity-svg"],
 }
@@ -22,7 +23,7 @@ const NAMES = {
     "health": "Health", "movement": "Movement", "heart-rate": "Heart rate", "hrv": "Heart rate variancy",
     "respiration": "Respiration rate", "steps": "Steps", "floors": "Floors", "spo2": "Oxygen Saturation",
     "intensity-minutes": "Intensity minutes", "calories": "Calories", "altitude": "Altitude", "stress": "Stress",
-    "sleep": "Sleep", "tables": "Tables", "activity": "Activity", "all_tables": "All Tables",
+    "sleep": "Sleep", "tables": "Tables", "activity": "Activity", "all_tables": "All Tables", "daily_tables": "Daily Tables",
     "activity-svg": "Activity with Path", "daily_health": "Daily Health", "daily_movement": "Daily Movement"
 };
 const COLORS = {
@@ -45,14 +46,14 @@ function clean_main_div() {
 
 // utility methods
 function renderGraphs(cat, sub) {
-    if (cat === "health" || cat === "movement" || cat === "daily_health" || cat === "daily_movement") {
+    if (cat.endsWith("health") || cat.endsWith("movement")) {
         if (MAIN_GRAPH === null) {
             clean_main_div()
             MAIN_GRAPH = createGraph(document.getElementById("main"))
         }
         destroyAllTables()
         MAIN_TABLE = null
-    } else if (cat === "tables" || cat === "all_tables") {
+    } else if (cat.endsWith("tables")) {
         if (MAIN_TABLE === null) {
             clean_main_div()
         }
@@ -525,17 +526,18 @@ function renderGraphs(cat, sub) {
                 }
             })
         }
-    } else if (cat === "tables") {
+    } else if (cat === "tables" || cat == "daily_tables") {
+        let timeTable = cat.startsWith("daily") ? dailyTable : monthlyTable
         if (sub === "movement") {
-            monthlyTable(document.getElementById("main"), (monthlyData, processData) => movementTable(monthlyData, processData))
+            timeTable(document.getElementById("main"), (monthlyData, processData) => movementTable(monthlyData, processData))
         } else if (sub === "sleep") {
-            monthlyTable(document.getElementById("main"), (monthlyData, processData) => sleepTable(monthlyData, processData))
+            timeTable(document.getElementById("main"), (monthlyData, processData) => sleepTable(monthlyData, processData))
         } else if (sub == "hrv") {
-            monthlyTable(document.getElementById("main"), (monthlyData, processData) => hrvTable(monthlyData, processData))
+            timeTable(document.getElementById("main"), (monthlyData, processData) => hrvTable(monthlyData, processData))
         } else if (sub == "activity") {
-            monthlyTable(document.getElementById("main"), (monthlyData, processData) => activityTable(monthlyData, processData, false))
+            timeTable(document.getElementById("main"), (monthlyData, processData) => activityTable(monthlyData, processData, false))
         } else if (sub == "activity-svg") {
-            monthlyTable(document.getElementById("main"), (monthlyData, processData) => activityTable(monthlyData, processData, true))
+            timeTable(document.getElementById("main"), (monthlyData, processData) => activityTable(monthlyData, processData, true))
         }
     } else if (cat === "all_tables") {
         if (sub === "movement") {
