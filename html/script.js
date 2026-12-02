@@ -15,7 +15,7 @@ const CATEGORIES = {
     "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
     "daily_health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
     "daily_movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
-    "tables": ["movement", "sleep", "hrv", "activity"],
+    "tables": ["movement", "sleep", "hrv", "activity", "activity-svg"],
     "all_tables": ["movement", "sleep", "hrv", "activity", "activity-svg"],
 }
 const NAMES = {
@@ -533,7 +533,9 @@ function renderGraphs(cat, sub) {
         } else if (sub == "hrv") {
             monthlyTable(document.getElementById("main"), (monthlyData, processData) => hrvTable(monthlyData, processData))
         } else if (sub == "activity") {
-            monthlyTable(document.getElementById("main"), (monthlyData, processData) => activityTable(monthlyData, processData))
+            monthlyTable(document.getElementById("main"), (monthlyData, processData) => activityTable(monthlyData, processData, false))
+        } else if (sub == "activity-svg") {
+            monthlyTable(document.getElementById("main"), (monthlyData, processData) => activityTable(monthlyData, processData, true))
         }
     } else if (cat === "all_tables") {
         if (sub === "movement") {
