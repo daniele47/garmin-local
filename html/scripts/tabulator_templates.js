@@ -50,6 +50,52 @@ export function numericFilter(headerValue, cellValue) {
     });
 };
 
+export function durationFilter(headerValue, cellValue) {
+    function parseDuration(value) {
+        const parts = String(value).trim().split(":");
+        if (parts.length < 1 || parts.length > 3) return null;
+        if (!parts.every(p => /^\d+$/.test(p))) return null;
+        const nums = parts.map(Number);
+        if (nums.some(n => !Number.isSafeInteger(n))) return null;
+        if (parts.length >= 2 && nums.at(-1) > 59) return null;
+        if (parts.length === 3 && nums[1] > 59) return null;
+        switch (nums.length) {
+            case 1: return nums[0];
+            case 2: return nums[0] * 60 + nums[1];
+            case 3: return nums[0] * 3600 + nums[1] * 60 + nums[2];
+        }
+    }
+    headerValue = String(headerValue ?? "").trim();
+    if (!headerValue) return true;
+    const n = parseDuration(cellValue);
+    if (n == null) return false;
+    // Bare duration means equality
+    if (/^\d+(?::\d{1,2}){0,2}$/.test(headerValue)) {
+        const expected = parseDuration(headerValue);
+        return expected != null && n === expected;
+    }
+    return headerValue.split("|").some(group => {
+        const regex = /(>=|<=|!=|>|<|=)\s*(\d+(?::\d{1,2}){0,2})/g;
+        const conditions = [...group.matchAll(regex)];
+        if (!conditions.length) return false;
+        // Reject unparsed characters
+        const remainder = group.replace(regex, "").replace(/\s/g, "");
+        if (remainder) return false;
+        return conditions.every(([, op, value]) => {
+            const v = parseDuration(value);
+            if (v == null) return false;
+            switch (op) {
+                case ">": return n > v;
+                case ">=": return n >= v;
+                case "<": return n < v;
+                case "<=": return n <= v;
+                case "=": return n === v;
+                case "!=": return n !== v;
+            }
+        });
+    });
+}
+
 export async function simpleTable(tableDom, opts) {
     const columns = [
         {

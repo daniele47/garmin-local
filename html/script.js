@@ -2,7 +2,7 @@ import { createGraph, resizeAll, destroyAllGraphs } from "/scripts/echarts_utils
 import { monthlyGraph, generateCustomAreaOpts } from "/scripts/echarts_templates.js"
 import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 import { destroyAllTables } from "./scripts/tabulator_utils.js";
-import { dailyTable, monthlyTable, numericFilter, regexFilter, simpleTable } from "./scripts/tabulator_templates.js";
+import { dailyTable, durationFilter, monthlyTable, numericFilter, regexFilter, simpleTable } from "./scripts/tabulator_templates.js";
 import { dateToHourMinuteSecond, dateToYearMonthDay, secondsToHourMinuteSecond } from "./scripts/utils_time.js";
 import { loadMonth } from "./scripts/utils_loader.js";
 import { accumulateByDay } from "./scripts/utils_data.js";
@@ -111,9 +111,9 @@ function renderGraphs(cat, sub) {
                 title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(),
                 formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
             },
-            { title: "Duration", field: "duration" },
-            { title: "Timer", field: "timer" },
-            { title: "Moving Time", field: "moving_dur" },
+            { title: "Duration", field: "duration", headerFilter: "input", headerFilterFunc: durationFilter },
+            { title: "Timer", field: "timer", headerFilter: "input", headerFilterFunc: durationFilter },
+            { title: "Moving Time", field: "moving_dur", headerFilter: "input", headerFilterFunc: durationFilter },
             { title: "Distance", field: "distance", headerFilter: "input", headerFilterFunc: numericFilter },
             { title: "Avg speed", field: "avg_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2), headerFilter: "input", headerFilterFunc: numericFilter },
             { title: "Avg timer speed", field: "avg_timer_speed", formatter: cell => (cell.getValue() * 3.6).toFixed(2), headerFilter: "input", headerFilterFunc: numericFilter },
@@ -230,13 +230,13 @@ function renderGraphs(cat, sub) {
                     title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(),
                     formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
                 },
-                { title: "Duration", field: "duration" },
-                { title: "Uptime", field: "uptime" },
+                { title: "Duration", field: "duration", headerFilter: "input", headerFilterFunc: durationFilter },
+                { title: "Uptime", field: "uptime", headerFilter: "input", headerFilterFunc: durationFilter },
                 { title: "Score", field: "score", headerFilter: "input", headerFilterFunc: numericFilter },
-                { title: "Awake duration", field: "awake_dur" },
-                { title: "Rem duration", field: "rem_dur" },
-                { title: "Light duration", field: "light_dur" },
-                { title: "Deep duration", field: "deep_dur" },
+                { title: "Awake duration", field: "awake_dur", headerFilter: "input", headerFilterFunc: durationFilter },
+                { title: "Rem duration", field: "rem_dur", headerFilter: "input", headerFilterFunc: durationFilter },
+                { title: "Light duration", field: "light_dur", headerFilter: "input", headerFilterFunc: durationFilter },
+                { title: "Deep duration", field: "deep_dur", headerFilter: "input", headerFilterFunc: durationFilter },
             ],
             data,
         }
