@@ -572,6 +572,24 @@ function renderGraphs(cat, sub) {
     }
 }
 
+function handleGraphKeys(e) {
+    if (MAIN_GRAPH === null) return;
+    if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return;
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target.isContentEditable) return;
+    const actions = {
+        ArrowLeft: "prev",
+        ArrowRight: "next",
+        d: "pick",
+        r: "restore",
+        f: "toggle_filter"
+    };
+
+    const action = actions[e.key];
+    if (!action || !MAIN_GRAPH.actions?.[action]) return;
+    e.preventDefault();
+    MAIN_GRAPH.actions[action]();
+}
+
 function renderBars(cat, sub) {
     let [catBar, subBar] = document.querySelectorAll('.bar');
 
@@ -631,5 +649,6 @@ function render() {
 
 // use fragments as the hook to set categories
 window.addEventListener('resize', resizeAll);
+window.addEventListener("keydown", handleGraphKeys);
 window.addEventListener('hashchange', render);
 window.dispatchEvent(new HashChangeEvent('hashchange'));
