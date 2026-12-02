@@ -51,48 +51,128 @@ export function numericFilter(headerValue, cellValue) {
 };
 
 export function durationFilter(headerValue, cellValue) {
+    function isDigits(s) {
+        if (s.length === 0) return false;
+        for (const c of s) if (c < "0" || c > "9") return false;
+        return true;
+    }
     function parseDuration(value) {
-        const parts = String(value).trim().split(":");
-        if (parts.length < 1 || parts.length > 3) return null;
-        if (!parts.every(p => /^\d+$/.test(p))) return null;
-        const nums = parts.map(Number);
-        if (nums.some(n => !Number.isSafeInteger(n))) return null;
-        if (parts.length >= 2 && nums.at(-1) > 59) return null;
-        if (parts.length === 3 && nums[1] > 59) return null;
-        switch (nums.length) {
-            case 1: return nums[0];
-            case 2: return nums[0] * 60 + nums[1];
-            case 3: return nums[0] * 3600 + nums[1] * 60 + nums[2];
+        const str = String(value).trim();
+        if (!str) return null;
+        if (str.indexOf(":") !== -1) {
+            const parts = str.split(":");
+            if (parts.length < 1 || parts.length > 3) return null;
+            for (const p of parts) if (!isDigits(p)) return null;
+            const nums = parts.map(Number);
+            for (const n of nums) if (!Number.isSafeInteger(n)) return null;
+            if (parts.length >= 2 && nums[nums.length - 1] > 59) return null;
+            if (parts.length === 3 && nums[1] > 59) return null;
+            if (nums.length === 1) return nums[0];
+            if (nums.length === 2) return nums[0] * 60 + nums[1];
+            return nums[0] * 3600 + nums[1] * 60 + nums[2];
         }
+        let total = 0;
+        let i = 0;
+        let sawUnit = false;
+        while (i < str.length) {
+            while (i < str.length && (str[i] === " " || str[i] === "\t")) i++;
+            if (i >= str.length) break;
+            let start = i;
+            while (i < str.length && str[i] >= "0" && str[i] <= "9") i++;
+            if (i === start) return null;
+            const n = Number(str.slice(start, i));
+            if (!Number.isSafeInteger(n)) return null;
+            while (i < str.length && (str[i] === " " || str[i] === "\t")) i++;
+            if (i >= str.length) return null;
+            const u = str[i].toLowerCase();
+            if (u !== "h" && u !== "m" && u !== "s") return null;
+            i++;
+            if (u === "h") total += n * 3600;
+            else if (u === "m") total += n * 60;
+            else total += n;
+            sawUnit = true;
+        }
+        return sawUnit ? total : null;
+    }
+    function isBareDuration(value) {
+        if (value.indexOf(":") !== -1) {
+            const parts = value.split(":");
+            if (parts.length < 1 || parts.length > 3) return false;
+            for (const p of parts) if (!isDigits(p)) return false;
+            return true;
+        }
+        let i = 0;
+        let sawUnit = false;
+        while (i < value.length) {
+            while (i < value.length && (value[i] === " " || value[i] === "\t")) i++;
+            if (i >= value.length) break;
+            let start = i;
+            while (i < value.length && value[i] >= "0" && value[i] <= "9") i++;
+            if (i === start) return false;
+            while (i < value.length && (value[i] === " " || value[i] === "\t")) i++;
+            if (i >= value.length) return false;
+            const u = value[i].toLowerCase();
+            if (u !== "h" && u !== "m" && u !== "s") return false;
+            i++;
+            sawUnit = true;
+        }
+        return sawUnit;
+    }
+    function parseConditions(group) {
+        const out = [];
+        let i = 0;
+        while (i < group.length) {
+            while (i < group.length && (group[i] === " " || group[i] === "\t")) i++;
+            if (i >= group.length) break;
+            let op = "";
+            if (group[i] === ">" || group[i] === "<" || group[i] === "!" || group[i] === "=") {
+                op += group[i];
+                i++;
+                if (i < group.length && group[i] === "=") {
+                    op += "=";
+                    i++;
+                }
+            }
+            if (op !== ">" && op !== ">=" && op !== "<" && op !== "<=" && op !== "=" && op !== "!=") return null;
+            while (i < group.length && (group[i] === " " || group[i] === "\t")) i++;
+            let start = i;
+            while (i < group.length) {
+                const c = group[i];
+                if (c === " " || c === "\t") break;
+                if (c === ">" || c === "<" || c === "!" || c === "=") break;
+                if ((c >= "0" && c <= "9") || c === ":" || c === "h" || c === "H" || c === "m" || c === "M" || c === "s" || c === "S") {
+                    i++;
+                    continue;
+                }
+                return null;
+            }
+            if (i === start) return null;
+            out.push([op, group.slice(start, i)]);
+        }
+        return out.length ? out : null;
     }
     headerValue = String(headerValue ?? "").trim();
     if (!headerValue) return true;
     const n = parseDuration(cellValue);
     if (n == null) return false;
-    // Bare duration means equality
-    if (/^\d+(?::\d{1,2}){0,2}$/.test(headerValue)) {
+    if (isBareDuration(headerValue)) {
         const expected = parseDuration(headerValue);
         return expected != null && n === expected;
     }
     return headerValue.split("|").some(group => {
-        const regex = /(>=|<=|!=|>|<|=)\s*(\d+(?::\d{1,2}){0,2})/g;
-        const conditions = [...group.matchAll(regex)];
-        if (!conditions.length) return false;
-        // Reject unparsed characters
-        const remainder = group.replace(regex, "").replace(/\s/g, "");
-        if (remainder) return false;
-        return conditions.every(([, op, value]) => {
+        const conditions = parseConditions(group);
+        if (!conditions) return false;
+        for (const [op, value] of conditions) {
             const v = parseDuration(value);
             if (v == null) return false;
-            switch (op) {
-                case ">": return n > v;
-                case ">=": return n >= v;
-                case "<": return n < v;
-                case "<=": return n <= v;
-                case "=": return n === v;
-                case "!=": return n !== v;
-            }
-        });
+            if (op === ">" && !(n > v)) return false;
+            if (op === ">=" && !(n >= v)) return false;
+            if (op === "<" && !(n < v)) return false;
+            if (op === "<=" && !(n <= v)) return false;
+            if (op === "=" && !(n === v)) return false;
+            if (op === "!=" && !(n !== v)) return false;
+        }
+        return true;
     });
 }
 
