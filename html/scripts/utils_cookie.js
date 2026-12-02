@@ -29,13 +29,14 @@ export class Cookie {
 
     get(name) {
         const key = `${encodeURIComponent(name)}=`;
-        const cookie = document.cookie.split("; ").find(c => c.startsWith(key));
-        if (!cookie) return null;
-        try {
-            return JSON.parse(decodeURIComponent(cookie.slice(key.length)));
-        } catch {
-            return null;
-        }
+        const cookie = document.cookie
+            .split("; ")
+            .find(c => c.startsWith(key));
+        return JSON.parse(decodeURIComponent(cookie.slice(key.length)));
+    }
+
+    get_or(name, otherwise) {
+        return this.has(name) ? this.get(name) : otherwise
     }
 
     has(name) {

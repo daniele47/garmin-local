@@ -1,3 +1,5 @@
+import { Cookie } from "./utils_cookie.js";
+
 export function dateToYearMonth(date) {
     if (date === null) return null
     const y = date.getFullYear();
@@ -34,14 +36,21 @@ export function secondsToHourMinuteSecond(seconds) {
     ].join(":");
 }
 
+const cookie = new Cookie()
 let month = new Date();
 export function globalMonth(update = null) {
-    if (update != null) month = update;
+    const cookie_name = "global_month"
+    month = update ? update : cookie.get_or(cookie_name, month)
+    cookie.set(cookie_name, month)
+    month = new Date(month)
     return month;
 }
 
 let day = new Date();
 export function globalDay(update = null) {
-    if (update != null) day = update;
+    const cookie_name = "global_day"
+    day = update ? update : cookie.get_or(cookie_name, day)
+    cookie.set(cookie_name, day)
+    day = new Date(day)
     return day;
 }
