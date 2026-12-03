@@ -24,7 +24,7 @@ const NAMES = {
     "respiration": "Respiration rate", "steps": "Steps", "floors": "Floors", "spo2": "Oxygen Saturation",
     "intensity-minutes": "Intensity minutes", "calories": "Calories", "altitude": "Altitude", "stress": "Stress",
     "sleep": "Sleep", "tables": "Tables", "activity": "Activity", "all_tables": "All Tables", "daily_tables": "Daily Tables",
-    "activity-svg": "Activity with Path", "daily_health": "Daily Health", "daily_movement": "Daily Movement"
+    "activity-svg": "Activity Full", "daily_health": "Daily Health", "daily_movement": "Daily Movement"
 };
 const COLORS = {
     red: "red",
@@ -100,7 +100,18 @@ function renderGraphs(cat, sub) {
             tot_ae_train_effect: e[2].total_aerobic_training_effect,
             tot_cycles: e[2].total_cycles,
         }))
-        const columns = [
+        const columns = renderSvg ? [
+            {
+                title: "Path",
+                field: "svg_breadcumbs",
+                headerSort: false,
+                formatter: function(cell) {
+                    const cellValue = cell.getValue()
+                    return !cellValue ? cellValue : cellValue
+                        .replace(/<svg([^>]*)>/, '<svg$1 style="width:75px;height:75px;display:block;">')
+                        .replace(/stroke="black"/g, 'stroke="pink"');
+                }
+            },
             { title: "Sport", field: "sport", headerFilter: "input", headerFilterFunc: regexFilter },
             { title: "City", field: "city", headerFilter: "input", headerFilterFunc: regexFilter },
             { title: "Country", field: "country", headerFilter: "input", headerFilterFunc: regexFilter },
@@ -130,24 +141,29 @@ function renderGraphs(cat, sub) {
             { title: "Calories", field: "tot_calories", headerFilter: "input", headerFilterFunc: numericFilter },
             { title: "Anaerobic", field: "tot_an_train_effect", headerFilter: "input", headerFilterFunc: numericFilter },
             { title: "Aerobic", field: "tot_ae_train_effect", headerFilter: "input", headerFilterFunc: numericFilter },
+        ] : [
+            { title: "Sport", field: "sport", headerFilter: "input", headerFilterFunc: regexFilter },
+            { title: "City", field: "city", headerFilter: "input", headerFilterFunc: regexFilter },
+            { title: "Country", field: "country", headerFilter: "input", headerFilterFunc: regexFilter },
+            {
+                title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
+                formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
+            },
+            {
+                title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
+                formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
+            },
+            { title: "Timer", field: "timer", headerFilter: "input", headerFilterFunc: durationFilter },
+            { title: "Distance", field: "distance", headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Avg timer speed", field: "avg_timer_speed", headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Max speed", field: "max_speed", headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Avg heart rate", field: "avg_heart_rate", headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Max heart rate", field: "max_heart_rate", headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Ascent", field: "tot_ascent", headerFilter: "input", headerFilterFunc: numericFilter },
+            { title: "Max altitude", field: "max_altitude", headerFilter: "input", headerFilterFunc: numericFilter },
         ]
-        if (renderSvg) {
-            columns.splice(0, 0,
-                {
-                    title: "Path",
-                    field: "svg_breadcumbs",
-                    headerSort: false,
-                    formatter: function(cell) {
-                        const cellValue = cell.getValue()
-                        return !cellValue ? cellValue : cellValue
-                            .replace(/<svg([^>]*)>/, '<svg$1 style="width:75px;height:75px;display:block;">')
-                            .replace(/stroke="black"/g, 'stroke="pink"');
-                    }
-                }
-            )
-        }
         return {
-            layout: "fitDataTable",
+            layout: renderSvg ? "fitDataTable" : "fitColumns",
             columns: columns,
             data,
         }
