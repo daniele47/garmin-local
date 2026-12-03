@@ -36,11 +36,11 @@ export function secondsToHourMinuteSecond(seconds) {
     ].join(":");
 }
 
-let month = new Date();
+let month = null;
 export function globalMonth(update = null) {
     const cookie = new Cookie()
     const cookie_name = "global_month"
-    month = update ? update : cookie.get_or(cookie_name, month)
+    month = update ? update : (month ? month : cookie.get_or(cookie_name, month))
     cookie.set(cookie_name, month)
     month = new Date(month)
     return month;
@@ -50,7 +50,7 @@ let day = new Date();
 export function globalDay(update = null) {
     const cookie = new Cookie()
     const cookie_name = "global_day"
-    day = update ? update : cookie.get_or(cookie_name, day)
+    day = update ? update : (day ? day : cookie.get_or(cookie_name, day))
     cookie.set(cookie_name, day)
     day = new Date(day)
     return day;
