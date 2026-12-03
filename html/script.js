@@ -54,11 +54,12 @@ function renderGraphs(cat, sub) {
         destroyAllTables()
         MAIN_TABLE = null
     } else if (cat.endsWith("tables")) {
-        if (MAIN_TABLE === null) {
-            clean_main_div()
+        clean_main_div()
+        MAIN_TABLE = cat
+        if (MAIN_GRAPH != null) {
+            destroyAllGraphs()
+            MAIN_GRAPH = null
         }
-        destroyAllGraphs()
-        MAIN_GRAPH = null
     }
 
     function activityTable(actData, processData = i => i, renderSvg = true) {
