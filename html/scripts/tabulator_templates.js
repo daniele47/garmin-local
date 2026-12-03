@@ -237,19 +237,42 @@ export function durationFilter(headerValue, cellValue) {
 }
 
 export function durationBottomCalcSum(values) {
-    const totalSeconds = values.reduce((total, value) => {
+    let totalSeconds = values.reduce((total, value) => {
         if (!value) return total;
         const [hours, minutes, seconds] = value.split(":").map(Number);
-        return total + hours * 3600 + minutes * 60 + seconds;
+        return (total + (hours * 3600 + minutes * 60 + seconds) || 0);
     }, 0);
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    return [
+    const days = Math.floor(totalSeconds / 86400);
+    const remainingSeconds = totalSeconds % 86400;
+    const hours = Math.floor(remainingSeconds / 3600);
+    const minutes = Math.floor((remainingSeconds % 3600) / 60);
+    const seconds = Math.floor(remainingSeconds % 60);
+    const time = [
         String(hours).padStart(2, "0"),
         String(minutes).padStart(2, "0"),
         String(seconds).padStart(2, "0")
     ].join(":");
+    return days > 0 ? `${days}d ${time}` : time;
+}
+export function durationBottomCalcAvg(values) {
+    let totalSeconds = values.reduce((total, value) => {
+        if (!value) return total;
+        const [hours, minutes, seconds] = value.split(":").map(Number);
+        return (total + (hours * 3600 + minutes * 60 + seconds) || 0);
+    }, 0);
+    const size = values.length
+    totalSeconds = Math.round(size ? totalSeconds / size : 0)
+    const days = Math.floor(totalSeconds / 86400);
+    const remainingSeconds = totalSeconds % 86400;
+    const hours = Math.floor(remainingSeconds / 3600);
+    const minutes = Math.floor((remainingSeconds % 3600) / 60);
+    const seconds = Math.floor(remainingSeconds % 60);
+    const time = [
+        String(hours).padStart(2, "0"),
+        String(minutes).padStart(2, "0"),
+        String(seconds).padStart(2, "0")
+    ].join(":");
+    return days > 0 ? `${days}d ${time}` : time;
 }
 
 export async function simpleTable(tableDom, opts) {

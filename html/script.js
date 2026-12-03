@@ -2,7 +2,7 @@ import { createGraph, resizeAll, destroyAllGraphs } from "/scripts/echarts_utils
 import { monthlyGraph, generateCustomAreaOpts } from "/scripts/echarts_templates.js"
 import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 import { destroyAllTables } from "./scripts/tabulator_utils.js";
-import { dateFilter, durationBottomCalcSum, durationFilter, monthlyTable, numericFilter, regexFilter, simpleTable } from "./scripts/tabulator_templates.js";
+import { dateFilter, durationBottomCalcSum, durationBottomCalcAvg, durationFilter, monthlyTable, numericFilter, regexFilter, simpleTable } from "./scripts/tabulator_templates.js";
 import { dateToHourMinuteSecond, dateToYearMonthDay, secondsToHourMinuteSecond } from "./scripts/utils_time.js";
 import { loadMonth } from "./scripts/utils_loader.js";
 import { accumulateByDay } from "./scripts/utils_data.js";
@@ -247,13 +247,13 @@ function renderGraphs(cat, sub) {
                     title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
                     formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
                 },
-                { title: "Duration", field: "duration", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
-                { title: "Uptime", field: "uptime", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
+                { title: "Duration", field: "duration", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcAvg },
+                { title: "Uptime", field: "uptime", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcAvg },
                 { title: "Score", field: "score", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "avg" },
-                { title: "Awake duration", field: "awake_dur", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
-                { title: "Rem duration", field: "rem_dur", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
-                { title: "Light duration", field: "light_dur", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
-                { title: "Deep duration", field: "deep_dur", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
+                { title: "Awake duration", field: "awake_dur", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcAvg },
+                { title: "Rem duration", field: "rem_dur", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcAvg },
+                { title: "Light duration", field: "light_dur", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcAvg },
+                { title: "Deep duration", field: "deep_dur", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcAvg },
             ],
             data,
         }
