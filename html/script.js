@@ -615,8 +615,8 @@ function handleKeys(e) {
         }
         if (document.querySelector(".tabulator-paginator")) {
             const actions = {
-                ArrowUp: () => document.querySelector(".tabulator-page[data-page='next']").click(),
-                ArrowDown: () => document.querySelector(".tabulator-page[data-page='prev']").click(),
+                ArrowUp: () => document.querySelector(".tabulator-page[data-page='prev']").click(),
+                ArrowDown: () => document.querySelector(".tabulator-page[data-page='next']").click(),
                 Home: () => document.querySelector(".tabulator-page[data-page='first']").click(),
                 End: () => document.querySelector(".tabulator-page[data-page='last']").click(),
             }
