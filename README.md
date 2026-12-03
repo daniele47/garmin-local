@@ -14,5 +14,4 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## IDEAS
 
-- add a selected legends tracking system for each cat/subcat and do the store in memory and cookie trick (load from memory,then cookie fallback)
 - [HARD] activity renderer into a map + charts
