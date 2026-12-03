@@ -2,7 +2,7 @@ import { createGraph, resizeAll, destroyAllGraphs } from "/scripts/echarts_utils
 import { monthlyGraph, generateCustomAreaOpts } from "/scripts/echarts_templates.js"
 import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 import { destroyAllTables } from "./scripts/tabulator_utils.js";
-import { dateFilter, durationBottomCalcSum, durationBottomCalcAvg, durationFilter, monthlyTable, numericFilter, regexFilter, simpleTable } from "./scripts/tabulator_templates.js";
+import { dateFilter, durationBottomCalcSum, durationBottomCalcAvg, durationFilter, monthlyTable, numericFilter, regexFilter, simpleTable, bottomCalcMin, bottomCalcMax } from "./scripts/tabulator_templates.js";
 import { dateToHourMinuteSecond, dateToYearMonthDay, secondsToHourMinuteSecond } from "./scripts/utils_time.js";
 import { loadMonth } from "./scripts/utils_loader.js";
 import { accumulateByDay } from "./scripts/utils_data.js";
@@ -73,13 +73,14 @@ function renderGraphs(cat, sub) {
             return arrays
         })
         const toKmh = v => (v == null ? null : Math.round(v * 3.6 * 100) / 100)
+        const toDatetime = v => (dateToYearMonthDay(v) + " " + dateToHourMinuteSecond(v))
         const data = sessions.map(e => ({
             name: e[2].extras.name,
             city: e[2].extras.city,
             svg_breadcumbs: e[2].extras.svg_breadcumbs,
             country: e[2].extras.country,
-            start: new Date(e[2].time_range.start),
-            end: new Date(e[2].time_range.end),
+            start: toDatetime(new Date(e[2].time_range.start)),
+            end: toDatetime(new Date(e[2].time_range.end)),
             sport: e[2].sport,
             duration: secondsToHourMinuteSecond(e[2].total_time),
             timer: secondsToHourMinuteSecond(e[2].total_timer_time),
@@ -115,14 +116,8 @@ function renderGraphs(cat, sub) {
             { title: "Sport", field: "sport", headerFilter: "input", headerFilterFunc: regexFilter },
             { title: "City", field: "city", headerFilter: "input", headerFilterFunc: regexFilter },
             { title: "Country", field: "country", headerFilter: "input", headerFilterFunc: regexFilter },
-            {
-                title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
-                formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) },
-            },
-            {
-                title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
-                formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
-            },
+            { title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
+            { title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
             { title: "Duration", field: "duration", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
             { title: "Timer", field: "timer", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
             { title: "Moving Time", field: "moving_dur", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
@@ -145,14 +140,8 @@ function renderGraphs(cat, sub) {
             { title: "Sport", field: "sport", headerFilter: "input", headerFilterFunc: regexFilter },
             { title: "City", field: "city", headerFilter: "input", headerFilterFunc: regexFilter },
             { title: "Country", field: "country", headerFilter: "input", headerFilterFunc: regexFilter },
-            {
-                title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
-                formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
-            },
-            {
-                title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
-                formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
-            },
+            { title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
+            { title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
             { title: "Timer", field: "timer", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
             { title: "Distance", field: "distance", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "sum" },
             { title: "Avg timer speed", field: "avg_timer_speed", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
@@ -224,10 +213,11 @@ function renderGraphs(cat, sub) {
         const total_sleep_level = function(levels, level_kind) {
             return secondsToHourMinuteSecond(levels.filter(i => i.value === level_kind).map(i => new Date(i.time_range.end) - new Date(i.time_range.start)).reduce((acc, num) => acc + num, 0) / 1000)
         }
+        const toDatetime = v => (dateToYearMonthDay(v) + " " + dateToHourMinuteSecond(v))
         const data = sleeps
             .map(e => ({
-                start: e[1].start,
-                end: e[1].end,
+                start: toDatetime(e[1].start),
+                end: toDatetime(e[1].end),
                 duration: secondsToHourMinuteSecond((e[1].end - e[1].start) / 1000),
                 uptime: secondsToHourMinuteSecond(e[1].uptime / 1000),
                 score: e[1].stats.overall_sleep_score,
@@ -239,14 +229,8 @@ function renderGraphs(cat, sub) {
         return {
             layout: "fitColumns",
             columns: [
-                {
-                    title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
-                    formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
-                },
-                {
-                    title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
-                    formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
-                },
+                { title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
+                { title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
                 { title: "Duration", field: "duration", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcAvg },
                 { title: "Uptime", field: "uptime", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcAvg },
                 { title: "Score", field: "score", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "avg" },
@@ -267,9 +251,10 @@ function renderGraphs(cat, sub) {
             e.end = new Date(e.values_arr.at(-1)[0])
             return [new Date(e.start), e]
         }))
+        const toDatetime = v => (dateToYearMonthDay(v) + " " + dateToHourMinuteSecond(v))
         const data = hrvs.map(e => ({
-            start: e[1].start,
-            end: e[1].end,
+            start: toDatetime(e[1].start),
+            end: toDatetime(e[1].end),
             status: e[1].stats.status,
             weekly_average: e[1].stats.weekly_average,
             low_upper: e[1].stats.baseline_low_upper,
@@ -281,14 +266,8 @@ function renderGraphs(cat, sub) {
         return {
             layout: "fitColumns",
             columns: [
-                {
-                    title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
-                    formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
-                },
-                {
-                    title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
-                    formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
-                },
+                { title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
+                { title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
                 {
                     title: "Status", field: "status", headerFilter: "input", headerFilterFunc: regexFilter,
                     sorter: (a, b) => {

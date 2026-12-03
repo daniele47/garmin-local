@@ -275,6 +275,13 @@ export function durationBottomCalcAvg(values) {
     return days > 0 ? `${days}d ${time}` : time;
 }
 
+export function bottomCalcMin(values) {
+    return values.sort()[0] || ""
+}
+export function bottomCalcMax(values) {
+    return values.sort().at(-1) || "";
+}
+
 export async function simpleTable(tableDom, opts) {
     const columns = [
         {
