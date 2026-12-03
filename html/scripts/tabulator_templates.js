@@ -1,7 +1,7 @@
 import { TabulatorFull as Tabulator } from '../vendor/tabulator/tabulator.esm.min.js';
 import { loadMonth } from "./utils_loader.js"
 import { filterByDate, accumulateByDay } from "./utils_data.js"
-import { globalMonth, globalDay } from "./utils_time.js"
+import { globalMonth } from "./utils_time.js"
 
 export function regexFilter(headerValue, cellValue) {
     if (!headerValue) return true;

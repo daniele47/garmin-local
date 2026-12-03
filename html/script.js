@@ -568,22 +568,23 @@ function renderGraphs(cat, sub) {
     }
 }
 
-function handleGraphKeys(e) {
-    if (MAIN_GRAPH === null) return;
+function handleKeys(e) {
     if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey || e.repeat) return;
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target.isContentEditable) return;
-    const actions = {
-        ArrowLeft: "prev",
-        ArrowRight: "next",
-        t: "today",
-        d: "pick",
-        r: "restore",
-        f: "toggle_filter"
-    };
-    const action = actions[e.key];
-    if (!action || !MAIN_GRAPH.actions?.[action]) return;
-    e.preventDefault();
-    MAIN_GRAPH.actions[action]();
+    if (MAIN_GRAPH) {
+        const actions = {
+            ArrowLeft: "prev",
+            ArrowRight: "next",
+            t: "today",
+            d: "pick",
+            r: "restore",
+            f: "toggle_filter"
+        };
+        const action = actions[e.key];
+        if (!action || !MAIN_GRAPH.actions?.[action]) return;
+        e.preventDefault();
+        MAIN_GRAPH.actions[action]();
+    }
 }
 
 function renderBars(cat, sub) {
@@ -645,6 +646,6 @@ function render() {
 
 // use fragments as the hook to set categories
 window.addEventListener('resize', resizeAll);
-window.addEventListener("keydown", handleGraphKeys);
+window.addEventListener("keydown", handleKeys);
 window.addEventListener('hashchange', render);
 window.dispatchEvent(new HashChangeEvent('hashchange'));
