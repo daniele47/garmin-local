@@ -18,7 +18,7 @@ _LOG = logging.getLogger(__name__)
 
 
 def backup_update(args):
-    _backup_update(Path(args.src), Path(args.dst), args.delete_src, args.mkdir, args.operator)
+    _backup_update(Path(args.src), Path(args.dst), args.delete_src, args.mkdir, args.operator, args.rewrite)
     if args.parse or Prompt._PROMPT.question(f"Do you want to parse '{args.dst}' files"):
         _backup_parse(Path(args.dst), args.clear, args.clear_aggregated, args.skip_files, args.skip_aggregated)
 
@@ -204,7 +204,7 @@ def _parse_monthly_wellness(wellnesses: list, parsed_dir: Path, parsed_monthly_d
     wellnesses.clear()
 
 
-def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool, mkdir: bool, operator):
+def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool, mkdir: bool, operator, rewrite: bool):
     src_original_dir = src_dir / ORIGINAL_DIR
     dst_original_dir = dst_dir / ORIGINAL_DIR
     missing_dirs = [subdir for dir in DIRS if not (subdir := dst_original_dir / dir).is_dir()]
@@ -241,12 +241,16 @@ def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool, mkdir: bo
                 count_total += 1
                 dst_file = dst_dir_sub / filename
                 if dst_file.is_file():
-                    continue
-                count_missing += 1
+                    if rewrite:
+                        dst_file.unlink()
+                    else:
+                        continue
+                else:
+                    count_missing += 1
                 files.append(f"{mtp_dir}/{filename}")
 
             if files:
-                _LOG.info("Copying %s missing files from directory '%s'", len(files), directory)
+                _LOG.info("Copying %d files (%s were missing) from directory '%s'", len(files), count_missing, directory)
                 subprocess.run([kioclient, "copy", *files, str(dst_dir_sub)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             else:
                 _LOG.info("Nothing to copy from directory '%s'!", directory)

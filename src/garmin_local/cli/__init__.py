@@ -70,6 +70,7 @@ def main():
     backup_update_parser.add_argument(
         "-o", "--operator", help="pick which client to use to copy from src", choices=["kioclient", "none"], default="kioclient"
     )
+    backup_update_parser.add_argument("-r", "--rewrite", help="copy even files that are already present", action="store_true")
     backup_update_parser.add_argument("-m", "--mkdir", help="create destionation directiories without prompting", action="store_true")
     backup_update_parser.add_argument("-d", "--delete-src", help="delete source directory", action="store_true")
     backup_update_parser.add_argument("-p", "--parse", help="parse files in destination directory", action="store_true")
