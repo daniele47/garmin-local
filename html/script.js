@@ -585,6 +585,34 @@ function handleKeys(e) {
         if (!action || !MAIN_GRAPH.actions?.[action]) return;
         e.preventDefault();
         MAIN_GRAPH.actions[action]();
+    } else if (MAIN_TABLE) {
+        if (!MAIN_TABLE.startsWith("all")) {
+            const actions = {
+                ArrowLeft: () => document.getElementById("gotoprev").click(),
+                ArrowRight: () => document.getElementById("gotonext").click(),
+                d: () => document.getElementById("setmonth").focus(),
+                t: () => {
+                    const el = document.getElementById("setmonth");
+                    if (el) {
+                        el.focus();
+                        el.value = "";
+                        el.dispatchEvent(new Event("input", { bubbles: true }));
+                        el.dispatchEvent(new Event("change", { bubbles: true }));
+                        el.dispatchEvent(new KeyboardEvent("keydown", {
+                            key: "Enter",
+                            code: "Enter",
+                            bubbles: true
+                        }));
+                    }
+                }
+            }
+            const action = actions[e.key]
+            console.log(action)
+            if (!action) return;
+            e.preventDefault()
+            console.log(action)
+            action()
+        }
     }
 }
 
