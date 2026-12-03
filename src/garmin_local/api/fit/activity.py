@@ -124,9 +124,6 @@ class ActivityPayload(BaseModel):
             overlap = prev.time_range.end - curr.time_range.start
             if overlap > timedelta() and overlap <= timedelta(seconds=3):
                 _LOG.warning(f"Overlap found between item {i}({prev.time_range.end}) and {i + 1}({curr.time_range.start}): {overlap}")
-                prev.time_range.end = curr.time_range.start
-                prev.total_time -= overlap.seconds
-                prev.total_timer_time -= overlap.seconds
             elif overlap > timedelta(seconds=3):
                 raise ValueError(f"Overlap between item {i}({prev.time_range.end}) and {i + 1}({curr.time_range.start}): : {overlap}")
 
