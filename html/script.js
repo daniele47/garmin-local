@@ -463,8 +463,8 @@ function renderGraphs(cat, sub) {
                 const data2 = processData(tmp2, true);
                 const data3 = processData(tmp3)
                 const data4 = processData(tmp4)
-                const data5 = processData(reduceByWeek(tmp3, (a, b) => a + b, false, { spanRight: week_ms - 1 }))
-                const data6 = processData(reduceByWeek(tmp4, (a, b) => a + b, false, { spanRight: week_ms - 1 }))
+                const data5 = processData(reduceByWeek(tmp3, (a, b) => a + b), false, { spanRight: week_ms - 1 })
+                const data6 = processData(reduceByWeek(tmp4, (a, b) => a + b), false, { spanRight: week_ms - 1 })
                 const opts = generateCustomAreaOpts(clampDate);
                 const wopts = generateCustomAreaOpts(clampDate, week_ms);
                 return {
