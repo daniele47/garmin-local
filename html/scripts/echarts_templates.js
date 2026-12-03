@@ -60,7 +60,7 @@ export function generateCustomAreaOpts(
     };
 }
 
-let legends = {}
+let monthly_legends = null
 export async function monthlyGraph(chart, optsFn, date = null) {
     // show loading animation
     showLoading(chart)
@@ -234,27 +234,26 @@ export async function monthlyGraph(chart, optsFn, date = null) {
         // set legends
         const cookie = new Cookie()
         const cookie_name = "monthly_legends"
-        legends[cookie_name] ??= cookie.get_or(cookie_name, { days: false })
-        cookie.set(cookie_name, legends[cookie_name])
-        chart.setOption({ legend: { selected: legends[cookie_name] } })
-        chart.__kind__ = cookie_name
-        if (!chart.__init__) {
-            chart.__init__ = true
-            chart.on("legendselectchanged", (e) => {
-                legends[chart.__kind__] = e.selected
-                cookie.set(cookie_name, legends[chart.__kind__])
-            })
-            chart.on("restore", (_) => {
-                legends = { "monthly_legends": { days: false }, "daily_legends": {} }
-                cookie.set(cookie_name, legends)
-            })
-        }
+        const def_legends = { days: false }
+        monthly_legends ??= cookie.get_or(cookie_name, { ...def_legends })
+        cookie.set(cookie_name, monthly_legends)
+        chart.setOption({ legend: { selected: monthly_legends } })
+        chart.off()
+        chart.on("legendselectchanged", (e) => {
+            monthly_legends = { ...monthly_legends, ...e.selected }
+            cookie.set(cookie_name, monthly_legends)
+        })
+        chart.on("restore", (_) => {
+            monthly_legends = { ...def_legends }
+            cookie.set(cookie_name, monthly_legends)
+        })
 
         // hide loading animation
         chart.hideLoading();
     }
 }
 
+let daily_legends = null
 export async function dailyGraph(chart, optsFn, date = null) {
     // show loading animation
     showLoading(chart)
@@ -427,21 +426,19 @@ export async function dailyGraph(chart, optsFn, date = null) {
         // set legends
         const cookie = new Cookie()
         const cookie_name = "daily_legends"
-        legends[cookie_name] ??= cookie.get_or(cookie_name, { days: false })
-        cookie.set(cookie_name, legends[cookie_name])
-        chart.setOption({ legend: { selected: legends[cookie_name] } })
-        chart.__kind__ = cookie_name
-        if (!chart.__init__) {
-            chart.__init__ = true
-            chart.on("legendselectchanged", (e) => {
-                legends[chart.__kind__] = e.selected
-                cookie.set(cookie_name, legends[chart.__kind__])
-            })
-            chart.on("restore", (_) => {
-                legends = { "monthly_legends": { days: false }, "daily_legends": {} }
-                cookie.set(cookie_name, legends)
-            })
-        }
+        const def_legends = { days: false }
+        daily_legends ??= cookie.get_or(cookie_name, { ...def_legends })
+        cookie.set(cookie_name, daily_legends)
+        chart.setOption({ legend: { selected: daily_legends } })
+        chart.off()
+        chart.on("legendselectchanged", (e) => {
+            daily_legends = { ...daily_legends, ...e.selected }
+            cookie.set(cookie_name, daily_legends)
+        })
+        chart.on("restore", (_) => {
+            daily_legends = { ...def_legends }
+            cookie.set(cookie_name, daily_legends)
+        })
 
         // hide loading animation
         chart.hideLoading();
