@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timedelta
 from itertools import chain, pairwise
 
@@ -7,6 +8,8 @@ from sortedcontainers_pydantic import SortedDict
 from ...utils.compute import compute_coords_distance, coords_into_svg_breadcumb
 from ..shared.time_range import TimeRange
 from ..shared.values import *
+
+_LOG = logging.getLogger(__name__)
 
 
 class ActivityExtras(BaseModel):
@@ -118,8 +121,14 @@ class ActivityPayload(BaseModel):
     def _check_time_ranges(cls, v):
         # Levels must be contiguous
         for i, (prev, curr) in enumerate(pairwise(v)):
-            if prev.time_range.end > curr.time_range.start:
-                raise ValueError(f"Overlap between item {i}({prev.time_range.end}) and {i + 1}({curr.time_range.start})")
+            overlap = prev.time_range.end - curr.time_range.start
+            if overlap > timedelta() and overlap <= timedelta(seconds=3):
+                _LOG.warning(f"Overlap found between item {i}({prev.time_range.end}) and {i + 1}({curr.time_range.start}): {overlap}")
+                prev.time_range.end = curr.time_range.start
+                prev.total_time -= overlap.seconds
+                prev.total_timer_time -= overlap.seconds
+            elif overlap > timedelta(seconds=3):
+                raise ValueError(f"Overlap between item {i}({prev.time_range.end}) and {i + 1}({curr.time_range.start}): : {overlap}")
 
         return v
 
