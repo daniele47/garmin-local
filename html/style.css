@@ -371,3 +371,26 @@ body.ready {
     border-color: #5ab0e0;
     color: #c8dced;
 }
+
+/* Bottom calculations - Tabulator dark theme */
+
+.tabulator .tabulator-calcs-holder {
+    background-color: #2C2B2B;
+    border-top: 1px solid #444;
+}
+
+.tabulator .tabulator-calcs {
+    background-color: #2C2B2B;
+    color: #ccc;
+    font-weight: 600;
+}
+
+.tabulator .tabulator-calcs .tabulator-cell {
+    background-color: #2C2B2B;
+    color: #ccc;
+    border-right: 1px solid #444;
+}
+
+.tabulator .tabulator-calcs-bottom {
+    border-top: 1px solid #555;
+}
