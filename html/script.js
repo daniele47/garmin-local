@@ -16,8 +16,8 @@ const CATEGORIES = {
     "daily_movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
     "weekly_health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
     "weekly_movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
-    "health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
-    "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
+    "monthly_health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
+    "monthly_movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
     "tables": ["movement", "sleep", "hrv", "activity", "activity-svg"],
     "all_tables": ["movement", "sleep", "hrv", "activity", "activity-svg"],
 }
@@ -27,7 +27,8 @@ const NAMES = {
     "intensity-minutes": "Intensity minutes", "calories": "Calories", "altitude": "Altitude", "stress": "Stress",
     "sleep": "Sleep", "tables": "Tables", "activity": "Activity", "all_tables": "All Tables", "daily_tables": "Daily Tables",
     "activity-svg": "Activity Full", "daily_health": "Daily Health", "daily_movement": "Daily Movement",
-    "weekly_health": "Weekly Health", "weekly_movement": "Weekly Movement"
+    "weekly_health": "Weekly Health", "weekly_movement": "Weekly Movement", "monthly_health": "Monthly Health",
+    "monthly_movement": "Monthly Movement"
 };
 const COLORS = {
     red: "red",

@@ -287,6 +287,25 @@ export async function weeklyGraph(chart, optsFn, date = null) {
             return cumDaily ? accumulateByDay(filtered) : filtered
         }, (date) => new Date(Math.max(start.getTime(), Math.min(end.getTime(), new Date(date).getTime()))))
 
+        // tweaks on input data
+        const days = [];
+        const d = new Date(start);
+        while (d <= end) {
+            days.push(d.getTime());
+            d.setDate(d.getDate() + 1);
+        }
+        opts.series ??= [];
+        opts.series.push(
+            {
+                type: 'scatter', data: [], silent: true, name: "days", color: ["#5ab0e0"],
+                markLine: {
+                    symbol: 'circle', label: { show: false },
+                    lineStyle: { width: 2, type: 'solid', opacity: 0.45 },
+                    data: days.map(t => ({ xAxis: t })),
+                },
+            }
+        );
+
         chart.actions = {
             prev: () => weeklyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth(), date.getDate() - 7)),
             next: () => weeklyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth(), date.getDate() + 7)),
