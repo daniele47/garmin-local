@@ -607,11 +607,24 @@ function handleKeys(e) {
                 }
             }
             const action = actions[e.key]
-            console.log(action)
-            if (!action) return;
-            e.preventDefault()
-            console.log(action)
-            action()
+            if (action) {
+                e.preventDefault()
+                action()
+                return
+            }
+        }
+        if (document.querySelector(".tabulator-paginator")) {
+            const actions = {
+                ArrowUp: () => document.querySelector(".tabulator-page[data-page='next']").click(),
+                ArrowDown: () => document.querySelector(".tabulator-page[data-page='prev']").click(),
+                Home: () => document.querySelector(".tabulator-page[data-page='first']").click(),
+                End: () => document.querySelector(".tabulator-page[data-page='last']").click(),
+            }
+            const action = actions[e.key]
+            if (action) {
+                e.preventDefault()
+                action()
+            }
         }
     }
 }
