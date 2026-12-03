@@ -236,6 +236,22 @@ export function durationFilter(headerValue, cellValue) {
     });
 }
 
+export function durationBottomCalcSum(values) {
+    const totalSeconds = values.reduce((total, value) => {
+        if (!value) return total;
+        const [hours, minutes, seconds] = value.split(":").map(Number);
+        return total + hours * 3600 + minutes * 60 + seconds;
+    }, 0);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    return [
+        String(hours).padStart(2, "0"),
+        String(minutes).padStart(2, "0"),
+        String(seconds).padStart(2, "0")
+    ].join(":");
+}
+
 export async function simpleTable(tableDom, opts) {
     const columns = [
         {

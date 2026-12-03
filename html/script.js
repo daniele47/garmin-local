@@ -2,7 +2,7 @@ import { createGraph, resizeAll, destroyAllGraphs } from "/scripts/echarts_utils
 import { monthlyGraph, generateCustomAreaOpts } from "/scripts/echarts_templates.js"
 import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 import { destroyAllTables } from "./scripts/tabulator_utils.js";
-import { dateFilter, durationFilter, monthlyTable, numericFilter, regexFilter, simpleTable } from "./scripts/tabulator_templates.js";
+import { dateFilter, durationBottomCalcSum, durationFilter, monthlyTable, numericFilter, regexFilter, simpleTable } from "./scripts/tabulator_templates.js";
 import { dateToHourMinuteSecond, dateToYearMonthDay, secondsToHourMinuteSecond } from "./scripts/utils_time.js";
 import { loadMonth } from "./scripts/utils_loader.js";
 import { accumulateByDay } from "./scripts/utils_data.js";
@@ -117,15 +117,15 @@ function renderGraphs(cat, sub) {
             { title: "Country", field: "country", headerFilter: "input", headerFilterFunc: regexFilter },
             {
                 title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
-                formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
+                formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) },
             },
             {
                 title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
                 formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
             },
-            { title: "Duration", field: "duration", headerFilter: "input", headerFilterFunc: durationFilter },
-            { title: "Timer", field: "timer", headerFilter: "input", headerFilterFunc: durationFilter },
-            { title: "Moving Time", field: "moving_dur", headerFilter: "input", headerFilterFunc: durationFilter },
+            { title: "Duration", field: "duration", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
+            { title: "Timer", field: "timer", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
+            { title: "Moving Time", field: "moving_dur", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
             { title: "Distance", field: "distance", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "sum" },
             { title: "Avg speed", field: "avg_speed", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
             { title: "Avg timer speed", field: "avg_timer_speed", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
@@ -153,7 +153,7 @@ function renderGraphs(cat, sub) {
                 title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
                 formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
             },
-            { title: "Timer", field: "timer", headerFilter: "input", headerFilterFunc: durationFilter },
+            { title: "Timer", field: "timer", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
             { title: "Distance", field: "distance", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "sum" },
             { title: "Avg timer speed", field: "avg_timer_speed", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
             { title: "Max speed", field: "max_speed", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
@@ -247,13 +247,13 @@ function renderGraphs(cat, sub) {
                     title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
                     formatter: cell => { return dateToYearMonthDay(cell.getValue()) + " " + dateToHourMinuteSecond(cell.getValue()) }
                 },
-                { title: "Duration", field: "duration", headerFilter: "input", headerFilterFunc: durationFilter },
-                { title: "Uptime", field: "uptime", headerFilter: "input", headerFilterFunc: durationFilter },
-                { title: "Score", field: "score", headerFilter: "input", headerFilterFunc: numericFilter },
-                { title: "Awake duration", field: "awake_dur", headerFilter: "input", headerFilterFunc: durationFilter },
-                { title: "Rem duration", field: "rem_dur", headerFilter: "input", headerFilterFunc: durationFilter },
-                { title: "Light duration", field: "light_dur", headerFilter: "input", headerFilterFunc: durationFilter },
-                { title: "Deep duration", field: "deep_dur", headerFilter: "input", headerFilterFunc: durationFilter },
+                { title: "Duration", field: "duration", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
+                { title: "Uptime", field: "uptime", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
+                { title: "Score", field: "score", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "avg" },
+                { title: "Awake duration", field: "awake_dur", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
+                { title: "Rem duration", field: "rem_dur", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
+                { title: "Light duration", field: "light_dur", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
+                { title: "Deep duration", field: "deep_dur", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
             ],
             data,
         }
@@ -296,12 +296,12 @@ function renderGraphs(cat, sub) {
                         return order[a] - order[b];
                     }
                 },
-                { title: "Weekly average", field: "weekly_average", headerFilter: "input", headerFilterFunc: numericFilter },
-                { title: "Baseline low upper", field: "low_upper", headerFilter: "input", headerFilterFunc: numericFilter },
-                { title: "Baseline balanced lower", field: "bal_lower", headerFilter: "input", headerFilterFunc: numericFilter },
-                { title: "Baseline balanced upper", field: "bal_upper", headerFilter: "input", headerFilterFunc: numericFilter },
-                { title: "Last night average", field: "last_night_average", headerFilter: "input", headerFilterFunc: numericFilter },
-                { title: "Last night max", field: "last_night_5_min_hig", headerFilter: "input", headerFilterFunc: numericFilter },
+                { title: "Weekly average", field: "weekly_average", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "avg" },
+                { title: "Baseline low upper", field: "low_upper", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "avg" },
+                { title: "Baseline balanced lower", field: "bal_lower", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "avg" },
+                { title: "Baseline balanced upper", field: "bal_upper", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "avg" },
+                { title: "Last night average", field: "last_night_average", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "avg" },
+                { title: "Last night max", field: "last_night_5_min_hig", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "avg" },
             ],
             data,
         }
