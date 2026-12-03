@@ -109,7 +109,7 @@ function renderGraphs(cat, sub) {
                 formatter: function(cell) {
                     const cellValue = cell.getValue()
                     return !cellValue ? cellValue : cellValue
-                        .replace(/<svg([^>]*)>/, '<svg$1 style="width:75px;height:75px;display:block;">')
+                        .replace(/<svg([^>]*)>/, '<svg$1 style="width:60px;height:60px;display:block;">')
                         .replace(/stroke="black"/g, 'stroke="pink"');
                 }
             },
@@ -550,16 +550,16 @@ function renderGraphs(cat, sub) {
         }
     } else if (cat === "all_tables") {
         if (sub === "movement") {
-            loadMonth("all_stats").then(d => { simpleTable(document.getElementById("main"), { ...movementTable(d, i => accumulateByDay(i)), pagination: false, paginationSize: 30, paginationCounter: "rows" }) })
+            loadMonth("all_stats").then(d => { simpleTable(document.getElementById("main"), { ...movementTable(d, i => accumulateByDay(i)), pagination: true, paginationSize: 30, paginationCounter: "rows" }) })
         }
         else if (sub === "sleep") {
-            loadMonth("all_sleeps").then(d => { simpleTable(document.getElementById("main"), { ...sleepTable(d, i => i), pagination: false, paginationSize: 30, paginationCounter: "rows" }) })
+            loadMonth("all_sleeps").then(d => { simpleTable(document.getElementById("main"), { ...sleepTable(d, i => i), pagination: true, paginationSize: 30, paginationCounter: "rows" }) })
         }
         else if (sub === "hrv") {
-            loadMonth("all_hrvs").then(d => { simpleTable(document.getElementById("main"), { ...hrvTable(d, i => i), pagination: false, paginationSize: 30, paginationCounter: "rows" }) })
+            loadMonth("all_hrvs").then(d => { simpleTable(document.getElementById("main"), { ...hrvTable(d, i => i), pagination: true, paginationSize: 30, paginationCounter: "rows" }) })
         }
         else if (sub === "activity") {
-            loadMonth("all_activities").then(d => { simpleTable(document.getElementById("main"), { ...activityTable(d, i => i, false), pagination: false, paginationSize: 15, paginationCounter: "rows" }) })
+            loadMonth("all_activities").then(d => { simpleTable(document.getElementById("main"), { ...activityTable(d, i => i, false), pagination: true, paginationSize: 30, paginationCounter: "rows" }) })
         }
         else if (sub === "activity-svg") {
             loadMonth("all_activities").then(d => { simpleTable(document.getElementById("main"), { ...activityTable(d, i => i, true), pagination: true, paginationSize: 10, paginationCounter: "rows" }) })

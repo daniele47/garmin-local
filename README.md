@@ -14,7 +14,7 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## IDEAS
 
-- add shortcuts (p,n,d,t for monthly tables)
+- add shortcuts (<-,->,d,t for monthly tables, <-,-> for global tables to go to next/prev page?)
 - add a selected legends tracking system for each cat/subcat and do the store in memory and cookie trick (load from memory,then cookie fallback)
 - try to see if tabulator tables have footers with computed avg, sum, ...
 - [HARD] activity renderer into a map + charts
