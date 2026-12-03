@@ -282,6 +282,10 @@ export function bottomCalcMax(values) {
     return values.sort().at(-1) || "";
 }
 
+export function uniqueBottomCalc(values) {
+    return new Set(values.filter(value => value != null && value !== "")).size;
+}
+
 export async function simpleTable(tableDom, opts) {
     const columns = [
         {
