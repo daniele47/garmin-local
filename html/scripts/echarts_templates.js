@@ -253,6 +253,219 @@ export async function monthlyGraph(chart, optsFn, date = null) {
     }
 }
 
+
+let weekly_legends = null
+export async function weeklyGraph(chart, optsFn, date = null) {
+    // show loading animation
+    showLoading(chart)
+
+    try {
+        // normalize date to Monday of the selected week
+        date = new Date(globalDay(date))
+        date.setDate(date.getDate() - ((date.getDay() + 6) % 7))
+        date.setHours(0, 0, 0, 0)
+
+        // calculate week boundaries (Monday - Sunday)
+        const start = new Date(date)
+        const end = new Date(date)
+        end.setDate(end.getDate() + 6)
+        end.setHours(23, 59, 59)
+
+        const fmt_date = `${start.toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        })} – ${end.toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        })}`
+
+        // load monthly data and process the entire week
+        const opts = optsFn(await loadMonth(date), (arr, cumDaily, filterOpts = false) => {
+            const filtered = filterByDate(arr, start, end, filterOpts)
+            return cumDaily ? accumulateByDay(filtered) : filtered
+        }, (date) => new Date(Math.max(start.getTime(), Math.min(end.getTime(), new Date(date).getTime()))))
+
+        chart.actions = {
+            prev: () => weeklyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth(), date.getDate() - 7)),
+            next: () => weeklyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth(), date.getDate() + 7)),
+            today: () => weeklyGraph(chart, optsFn, new Date()),
+            restore: () => chart.dispatchAction({ type: "restore" }),
+            toggle_filter: () => {
+                const currentZoom = chart.getOption().dataZoom?.[0];
+                const isFilter = currentZoom?.filterMode === 'filter';
+                const newMode = isFilter ? 'none' : 'filter';
+                chart.setOption({
+                    toolbox: [{ feature: { myFilterMode: { iconStyle: { opacity: newMode === 'filter' ? 0.5 : 1 } } } }],
+                    dataZoom: [{ type: 'inside', filterMode: newMode, ...(currentZoom?.start != null ? { start: currentZoom.start, end: currentZoom.end } : {}) }],
+                });
+            },
+            pick: () => {
+                const currentStr = [
+                    date.getFullYear(),
+                    String(date.getMonth() + 1).padStart(2, '0'),
+                    String(date.getDate()).padStart(2, '0')
+                ].join('-');
+
+                const now = new Date()
+                const nowStr = [
+                    now.getFullYear(),
+                    String(now.getMonth() + 1).padStart(2, '0'),
+                    String(now.getDate()).padStart(2, '0')
+                ].join('-');
+
+                // build overlay
+                const overlay = document.createElement('div');
+                overlay.className = 'gprompt-overlay';
+                const box = document.createElement('div');
+                box.className = 'gprompt';
+                const label = document.createElement('div');
+                label.className = 'gprompt-label';
+                label.textContent = 'Week containing date (YYYY-MM-DD)';
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'gprompt-input';
+                input.value = currentStr;
+                input.placeholder = nowStr;
+
+                const row = document.createElement('div');
+                row.className = 'gprompt-row';
+                const ok = document.createElement('button');
+                ok.className = 'gprompt-btn gprompt-ok';
+                ok.textContent = 'OK';
+                const cancel = document.createElement('button');
+                cancel.className = 'gprompt-btn';
+                cancel.textContent = 'Cancel';
+                row.append(ok, cancel);
+
+                const err = document.createElement('div');
+                err.className = 'gprompt-err';
+                box.append(label, input, err, row);
+                overlay.append(box);
+                document.body.append(overlay);
+
+                let done = false;
+
+                function cleanup() {
+                    if (done) return;
+                    done = true;
+                    document.removeEventListener('keydown', onKey, true);
+                    overlay.remove();
+                }
+
+                function onKey(e) {
+                    if (e.key === 'Escape') {
+                        e.stopPropagation();
+                        cleanup();
+                    }
+                    if (e.key === 'Enter') {
+                        e.stopPropagation();
+                        submit();
+                    }
+                }
+
+                function submit() {
+                    const s = input.value.trim();
+                    let newDate;
+
+                    if (s === '') {
+                        newDate = now;
+                    } else {
+                        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+                        if (!match) {
+                            err.textContent = `Invalid date: "${s}"`;
+                            return;
+                        }
+
+                        const [, y, m, d] = match;
+                        newDate = new Date(Number(y), Number(m) - 1, Number(d));
+
+                        // validate actual calendar date
+                        if (
+                            newDate.getFullYear() !== Number(y) ||
+                            newDate.getMonth() !== Number(m) - 1 ||
+                            newDate.getDate() !== Number(d)
+                        ) {
+                            err.textContent = `Invalid date: "${s}"`;
+                            return;
+                        }
+                    }
+
+                    // normalize selected date to Monday
+                    newDate.setDate(newDate.getDate() - ((newDate.getDay() + 6) % 7));
+
+                    if (newDate.getTime() === date.getTime()) {
+                        cleanup();
+                        return;
+                    }
+
+                    cleanup();
+                    weeklyGraph(chart, optsFn, newDate);
+                }
+
+                ok.onclick = submit;
+                cancel.onclick = cleanup;
+                overlay.onclick = (e) => { if (e.target === overlay) cleanup(); };
+                document.addEventListener('keydown', onKey, true);
+                input.focus();
+                input.select();
+            }
+        };
+
+        // update chart
+        chart.setOption({
+            animation: false,
+            dataZoom: [{ type: 'inside', filterMode: 'none' }],
+            legend: { selected: {} },
+            title: { text: fmt_date },
+            toolbox: [{
+                right: 0,
+                feature: {
+                    restore: {},
+                    myFilterMode: { title: 'Toggle filter', icon: 'path://M2,6 L22,6 L14,15 L14,24 L10,21 L10,15 Z', onclick: chart.actions.toggle_filter },
+                    saveAsImage: {},
+                }
+            },
+            {
+                left: 0,
+                feature: {
+                    myPrev: { title: 'Prev week', icon: 'path://M15,0 L0,15 L15,30 Z', onclick: chart.actions.prev },
+                    myPickDate: { show: true, title: 'Pick Week', icon: 'path://M2,4 L28,4 L28,28 L2,28 Z M2,10 L28,10 M8,2 L8,6 M22,2 L22,6', onclick: chart.actions.pick },
+                    myNext: { title: 'Next week', icon: 'path://M0,0 L15,15 L0,30Z', onclick: chart.actions.next }
+                },
+            }],
+            tooltip: { trigger: 'axis' },
+            xAxis: { type: 'time', min: start.getTime(), max: end.getTime(), splitLine: { show: true } },
+            yAxis: { type: 'value' },
+            ...opts,
+        }, { notMerge: true });
+    }
+
+    finally {
+        // set legends
+        const cookie = new Cookie()
+        const cookie_name = "weekly_legends"
+        const def_legends = {}
+        weekly_legends ??= cookie.get_or(cookie_name, { ...def_legends })
+        cookie.set(cookie_name, weekly_legends)
+        chart.setOption({ legend: { selected: weekly_legends } })
+        chart.off()
+        chart.on("legendselectchanged", (e) => {
+            weekly_legends = { ...weekly_legends, ...e.selected }
+            cookie.set(cookie_name, weekly_legends)
+        })
+        chart.on("restore", (_) => {
+            weekly_legends = { ...def_legends }
+            cookie.set(cookie_name, weekly_legends)
+        })
+
+        // hide loading animation
+        chart.hideLoading();
+    }
+}
+
+
 let daily_legends = null
 export async function dailyGraph(chart, optsFn, date = null) {
     // show loading animation

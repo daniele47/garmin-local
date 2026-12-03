@@ -6,14 +6,16 @@ import { dateFilter, durationBottomCalcSum, durationBottomCalcAvg, durationFilte
 import { dateToHourMinuteSecond, dateToYearMonthDay, secondsToHourMinuteSecond } from "./scripts/utils_time.js";
 import { loadMonth } from "./scripts/utils_loader.js";
 import { accumulateByDay } from "./scripts/utils_data.js";
-import { dailyGraph } from "./scripts/echarts_templates.js";
+import { dailyGraph, weeklyGraph } from "./scripts/echarts_templates.js";
 import { Cookie } from "./scripts/utils_cookie.js";
 
 // customize categories
 const HASH_SEPARATOR = "@"
 const CATEGORIES = {
-    "daily_health": ["heart-rate", "stress", "respiration", "spo2",], // skip sleep+hrv 
+    "daily_health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
     "daily_movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
+    "weekly_health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
+    "weekly_movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
     "health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
     "movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
     "tables": ["movement", "sleep", "hrv", "activity", "activity-svg"],
@@ -24,7 +26,8 @@ const NAMES = {
     "respiration": "Respiration rate", "steps": "Steps", "floors": "Floors", "spo2": "Oxygen Saturation",
     "intensity-minutes": "Intensity minutes", "calories": "Calories", "altitude": "Altitude", "stress": "Stress",
     "sleep": "Sleep", "tables": "Tables", "activity": "Activity", "all_tables": "All Tables", "daily_tables": "Daily Tables",
-    "activity-svg": "Activity Full", "daily_health": "Daily Health", "daily_movement": "Daily Movement"
+    "activity-svg": "Activity Full", "daily_health": "Daily Health", "daily_movement": "Daily Movement",
+    "weekly_health": "Weekly Health", "weekly_movement": "Weekly Movement"
 };
 const COLORS = {
     red: "red",
@@ -288,9 +291,9 @@ function renderGraphs(cat, sub) {
         }
     }
 
-    let timeGraph = cat.startsWith("daily") ? dailyGraph : monthlyGraph
+    let timeGraph = cat.startsWith("daily") ? dailyGraph : (cat.startsWith("weekly") ? weeklyGraph : monthlyGraph)
 
-    if (cat === "health" || cat === "daily_health") {
+    if (cat.endsWith("health")) {
         if (sub === "heart-rate") {
             timeGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.heart_rate ?? {});
@@ -432,7 +435,7 @@ function renderGraphs(cat, sub) {
                 }
             })
         }
-    } else if (cat === "movement" || cat === "daily_movement") {
+    } else if (cat.endsWith("movement")) {
         if (sub === "steps") {
             timeGraph(MAIN_GRAPH, (monthlyData, processData, clampDate) => {
                 const week_ms = 1000 * 60 * 60 * 24 * 7
