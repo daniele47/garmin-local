@@ -13,22 +13,22 @@ import { Cookie } from "./scripts/utils_cookie.js";
 const HASH_SEPARATOR = "@"
 const CATEGORIES = {
     "daily_health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
-    "daily_movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
     "weekly_health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
-    "weekly_movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
     "monthly_health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
+    "daily_movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
+    "weekly_movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
     "monthly_movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
     "tables": ["movement", "sleep", "hrv", "activity", "activity-svg"],
     "all_tables": ["movement", "sleep", "hrv", "activity", "activity-svg"],
 }
 const NAMES = {
-    "health": "Health", "movement": "Movement", "heart-rate": "Heart rate", "hrv": "Heart rate variancy",
-    "respiration": "Respiration rate", "steps": "Steps", "floors": "Floors", "spo2": "Oxygen Saturation",
-    "intensity-minutes": "Intensity minutes", "calories": "Calories", "altitude": "Altitude", "stress": "Stress",
-    "sleep": "Sleep", "tables": "Tables", "activity": "Activity", "all_tables": "All Tables", "daily_tables": "Daily Tables",
-    "activity-svg": "Activity Full", "daily_health": "Daily Health", "daily_movement": "Daily Movement",
-    "weekly_health": "Weekly Health", "weekly_movement": "Weekly Movement", "monthly_health": "Monthly Health",
-    "monthly_movement": "Monthly Movement"
+    "health": "Health", "movement": "Movement", "heart-rate": "Heart-Rate", "hrv": "Heart-Rate-Variancy",
+    "respiration": "Respiration-rate", "steps": "Steps", "floors": "Floors", "spo2": "Oxygen-Saturation",
+    "intensity-minutes": "Intensity-minutes", "calories": "Calories", "altitude": "Altitude", "stress": "Stress",
+    "sleep": "Sleep", "tables": "Tables", "activity": "Activity", "all_tables": "All-Tables", "daily_tables": "Daily-Tables",
+    "activity-svg": "Activity-Full", "daily_health": "Daily-Health", "daily_movement": "Daily-Movement",
+    "weekly_health": "Weekly-Health", "weekly_movement": "Weekly-Movement", "monthly_health": "Monthly-Health",
+    "monthly_movement": "Monthly-Movement"
 };
 const COLORS = {
     red: "red",
