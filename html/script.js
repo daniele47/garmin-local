@@ -83,6 +83,16 @@ function renderGraphs(cat, sub) {
             name: e[2].extras.name,
             city: e[2].extras.city,
             svg_breadcumbs: e[2].extras.svg_breadcumbs,
+            admin1: e[2].extras.admin1,
+            admin2: e[2].extras.admin2,
+            admin3: e[2].extras.admin3,
+            admin_cc: ((e) => {
+                let admin = e[2].extras.admin1
+                admin = admin ? admin : ""
+                let country = e[2].extras.country
+                country = country ? `(${country})` : ""
+                return `${admin} ${country}`.trim()
+            })(e),
             country: e[2].extras.country,
             start: toDatetime(new Date(e[2].time_range.start)),
             end: toDatetime(new Date(e[2].time_range.end)),
@@ -120,6 +130,9 @@ function renderGraphs(cat, sub) {
             },
             { title: "Sport", field: "sport", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
             { title: "City", field: "city", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
+            { title: "Admin1", field: "admin1", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
+            { title: "Admin2", field: "admin2", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
+            { title: "Admin3", field: "admin3", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
             { title: "Country", field: "country", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
             { title: "Start", field: "start", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
             { title: "End", field: "end", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
@@ -144,14 +157,13 @@ function renderGraphs(cat, sub) {
         ] : [
             { title: "Sport", field: "sport", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
             { title: "City", field: "city", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
-            { title: "Country", field: "country", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
+            { title: "Admin", field: "admin_cc", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
             { title: "Start", field: "start", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
             { title: "End", field: "end", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
             { title: "Timer", field: "timer", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
             { title: "Distance", field: "distance", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "sum" },
             { title: "Avg timer speed", field: "avg_timer_speed", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
             { title: "Max speed", field: "max_speed", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
-            { title: "Avg heart rate", field: "avg_heart_rate", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
             { title: "Max heart rate", field: "max_heart_rate", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
             { title: "Ascent", field: "tot_ascent", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "sum" },
             { title: "Max altitude", field: "max_altitude", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
