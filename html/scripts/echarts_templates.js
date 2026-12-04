@@ -234,7 +234,7 @@ export async function monthlyGraph(chart, optsFn, date = null, ns = "all") {
 
     finally {
         // set legends
-        const locstorage_name = "monthly_legends"
+        const locstorage_name = "legends_monthly"
         const monthly_defaults = {}
         monthly_legends ??= locstorage.get_or(locstorage_name, {})
         monthly_legends[ns] ??= { ...monthly_defaults }
@@ -465,7 +465,7 @@ export async function weeklyGraph(chart, optsFn, date = null, ns = "all") {
 
     finally {
         // set legends
-        const locstorage_name = "weekly_legends"
+        const locstorage_name = "legends_weekly"
         const weekly_defaults = {}
         weekly_legends ??= locstorage.get_or(locstorage_name, {})
         weekly_legends[ns] ??= { ...weekly_defaults }
@@ -658,7 +658,7 @@ export async function dailyGraph(chart, optsFn, date = null, ns = "all") {
 
     finally {
         // set legends
-        const locstorage_name = "daily_legends"
+        const locstorage_name = "legends_daily"
         const daily_defaults = {}
         daily_legends ??= locstorage.get_or(locstorage_name, {})
         daily_legends[ns] ??= { ...daily_defaults }
