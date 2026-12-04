@@ -131,6 +131,26 @@ body.ready {
     color: #b8d4e6;
 }
 
+
+.bar>.item {
+    border-right: 2px solid #526d86;
+    border-radius: 0;
+    padding-left: 13px;
+    padding-right: 13px;
+}
+
+.bar>.item:first-of-type {
+    border-left: 2px solid #526d86;
+}
+
+.bar>.item.active {
+    padding-left: 22px;
+}
+
+.bar>.item.active::before {
+    left: 9px;
+}
+
 .bar:nth-of-type(2) .item.active::before {
     border-left-color: #a5d0ea;
 }

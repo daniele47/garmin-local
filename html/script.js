@@ -13,10 +13,10 @@ import { LocalStorage } from "./scripts/utils_localstorage.js";
 const HASH_SEPARATOR = "@"
 const CATEGORIES = {
     "daily_health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
-    "daily_movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
     "weekly_health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
-    "weekly_movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
     "monthly_health": ["heart-rate", "stress", "respiration", "spo2", "sleep", "hrv"],
+    "daily_movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
+    "weekly_movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
     "monthly_movement": ["steps", "floors", "intensity-minutes", "calories", "altitude"],
     "tables": ["movement", "sleep", "hrv", "activity", "activity-svg"],
     "all_tables": ["movement", "sleep", "hrv", "activity", "activity-svg"],
