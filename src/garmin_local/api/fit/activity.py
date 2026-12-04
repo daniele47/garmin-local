@@ -15,6 +15,9 @@ _LOG = logging.getLogger(__name__)
 class ActivityExtras(BaseModel):
     name: str | None = None
     city: str | None = None
+    admin1: str | None = None
+    admin2: str | None = None
+    admin3: str | None = None
     country: str | None = None
     svg_breadcumbs: str | None = None
 
@@ -226,6 +229,9 @@ def _derive_extras(extras: ActivityExtras, points: SortedDict[datetime, TrackPoi
         name = "-".join(sorted(sports))
         if geoncode:
             extras.city = geoncode[0]["name"]
+            extras.admin1 = geoncode[0].get("admin1")
+            extras.admin2 = geoncode[0].get("admin2")
+            extras.admin3 = geoncode[0].get("admin3")
             extras.country = geoncode[0]["cc"]
             name = f"{geoncode[0]['name']} {name}"
         extras.name = name
