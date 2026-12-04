@@ -1,6 +1,6 @@
 import { loadMonth } from "./utils_loader.js"
 import { filterByDate, accumulateByDay } from "./utils_data.js"
-import { globalDay, globalMonth } from "./utils_time.js"
+import { globalDay, globalMonth, globalWday } from "./utils_time.js"
 import { LocalStorage } from "./utils_localstorage.js";
 
 const locstorage = new LocalStorage()
@@ -263,7 +263,7 @@ export async function weeklyGraph(chart, optsFn, date = null, ns = "all") {
 
     try {
         // normalize date to Monday of the selected week
-        date = new Date(globalDay(date))
+        date = new Date(globalWday(date))
         date.setDate(date.getDate() - ((date.getDay() + 6) % 7))
         date.setHours(0, 0, 0, 0)
 

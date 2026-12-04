@@ -46,6 +46,16 @@ export function globalMonth(update = null) {
     return month;
 }
 
+let wday = new Date();
+export function globalWday(update = null) {
+    const locstorage = new LocalStorage()
+    const locstorage_name = "global_wday"
+    wday = update ? update : (wday ? wday : locstorage.get_or(locstorage_name, new Date()))
+    locstorage.set(locstorage_name, wday)
+    wday = new Date(wday)
+    return wday;
+}
+
 let day = new Date();
 export function globalDay(update = null) {
     const locstorage = new LocalStorage()
