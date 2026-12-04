@@ -286,6 +286,10 @@ export function uniqueBottomCalc(values) {
     return new Set(values.filter(value => value != null && value !== "")).size;
 }
 
+export function dateSorter(a, b) {
+    return new Date(a) - new Date(b)
+}
+
 export async function simpleTable(tableDom, opts) {
     const columns = [
         {

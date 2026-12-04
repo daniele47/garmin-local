@@ -2,7 +2,7 @@ import { createGraph, resizeAll, destroyAllGraphs } from "/scripts/echarts_utils
 import { monthlyGraph, generateCustomAreaOpts } from "/scripts/echarts_templates.js"
 import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
 import { destroyAllTables } from "./scripts/tabulator_utils.js";
-import { dateFilter, durationBottomCalcSum, durationBottomCalcAvg, durationFilter, monthlyTable, numericFilter, regexFilter, simpleTable, bottomCalcMin, bottomCalcMax, uniqueBottomCalc } from "./scripts/tabulator_templates.js";
+import { dateFilter, durationBottomCalcSum, durationBottomCalcAvg, durationFilter, monthlyTable, numericFilter, regexFilter, simpleTable, bottomCalcMin, bottomCalcMax, uniqueBottomCalc, dateSorter } from "./scripts/tabulator_templates.js";
 import { dateToHourMinuteSecond, dateToYearMonthDay, secondsToHourMinuteSecond } from "./scripts/utils_time.js";
 import { loadMonth } from "./scripts/utils_loader.js";
 import { accumulateByDay } from "./scripts/utils_data.js";
@@ -121,8 +121,8 @@ function renderGraphs(cat, sub) {
             { title: "Sport", field: "sport", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
             { title: "City", field: "city", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
             { title: "Country", field: "country", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
-            { title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
-            { title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
+            { title: "Start", field: "start", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
+            { title: "End", field: "end", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
             { title: "Duration", field: "duration", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
             { title: "Timer", field: "timer", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
             { title: "Moving Time", field: "moving_dur", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
@@ -145,8 +145,8 @@ function renderGraphs(cat, sub) {
             { title: "Sport", field: "sport", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
             { title: "City", field: "city", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
             { title: "Country", field: "country", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
-            { title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
-            { title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
+            { title: "Start", field: "start", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
+            { title: "End", field: "end", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
             { title: "Timer", field: "timer", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
             { title: "Distance", field: "distance", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "sum" },
             { title: "Avg timer speed", field: "avg_timer_speed", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
@@ -192,10 +192,7 @@ function renderGraphs(cat, sub) {
         return {
             layout: "fitColumns",
             columns: [
-                {
-                    title: "Date", field: "date", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter,
-                    bottomCalc: v => `${uniqueBottomCalc(v)}d`,
-                },
+                { title: "Date", field: "date", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: v => `${uniqueBottomCalc(v)}d` },
                 { title: "Steps", field: "steps", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "sum" },
                 { title: "Floors up", field: "floors_up", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "sum" },
                 { title: "Floors down", field: "floors_down", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "sum" },
@@ -235,8 +232,8 @@ function renderGraphs(cat, sub) {
         return {
             layout: "fitColumns",
             columns: [
-                { title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
-                { title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
+                { title: "Start", field: "start", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
+                { title: "End", field: "end", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
                 { title: "Duration", field: "duration", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcAvg },
                 { title: "Uptime", field: "uptime", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcAvg },
                 { title: "Score", field: "score", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "avg", bottomCalc: uniqueBottomCalc },
@@ -272,8 +269,8 @@ function renderGraphs(cat, sub) {
         return {
             layout: "fitColumns",
             columns: [
-                { title: "Start", field: "start", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
-                { title: "End", field: "end", sorter: (a, b) => a.getTime() - b.getTime(), headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
+                { title: "Start", field: "start", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
+                { title: "End", field: "end", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
                 {
                     title: "Status", field: "status", headerFilter: "input", headerFilterFunc: regexFilter,
                     sorter: (a, b) => {
