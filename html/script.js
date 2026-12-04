@@ -579,9 +579,36 @@ function handleKeys(e) {
         new LocalStorage().clear()
         location.reload();
     }
-    // normal shortcuts
-    if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey || e.repeat) return;
+    // prevent bad input
+    if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target.isContentEditable) return;
+    // category and subcategory navigation
+    const categoryKeys = {
+        "[": -1,
+        "]": 1,
+        "{": -1,
+        "}": 1,
+    };
+    if (Object.hasOwn(categoryKeys, e.key)) {
+        e.preventDefault();
+        const parts = location.hash.slice(1).split(HASH_SEPARATOR);
+        let [cat, sub] = parts;
+        const categories = Object.keys(CATEGORIES);
+        if (e.key === "[" || e.key === "]") {
+            const subs = CATEGORIES[cat];
+            const index = subs.indexOf(sub);
+            const next = (index + categoryKeys[e.key] + subs.length) % subs.length;
+            sub = subs[next];
+        } else {
+            const index = categories.indexOf(cat);
+            const next = (index + categoryKeys[e.key] + categories.length) % categories.length;
+            cat = categories[next];
+            sub = render.cache[cat] ?? CATEGORIES[cat][0];
+        }
+        location.hash = "#" + [cat, sub].join(HASH_SEPARATOR);
+        return;
+    }
+    // normal shortcuts
     if (MAIN_GRAPH) {
         const actions = {
             ArrowLeft: "prev",
