@@ -574,6 +574,12 @@ function renderGraphs(cat, sub) {
 }
 
 function handleKeys(e) {
+    // forceful cleanup
+    if (e.ctrlKey && e.altKey && e.shiftKey && e.key.toLowerCase() === "p") {
+        document.cookie.split(";").forEach(c => document.cookie = c.trim().split("=")[0] + "=;max-age=0;path=/");
+        location.reload();
+    }
+    // normal shortcuts
     if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey || e.repeat) return;
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target.isContentEditable) return;
     if (MAIN_GRAPH) {
