@@ -313,7 +313,7 @@ function renderGraphs(cat, sub) {
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} bpm`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} bpm" } },
                 }
-            })
+            }, null, sub)
         } else if (sub === "stress") {
             timeGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.stress_level ?? {});
@@ -330,7 +330,7 @@ function renderGraphs(cat, sub) {
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} %`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} %" } },
                 }
-            })
+            }, null, sub)
         } else if (sub === "respiration") {
             timeGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.respiration_rate ?? {});
@@ -345,7 +345,7 @@ function renderGraphs(cat, sub) {
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} br/min`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} br/min" } },
                 }
-            })
+            }, null, sub)
         } else if (sub === "spo2") {
             timeGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.oxygen_saturation ?? {});
@@ -357,7 +357,7 @@ function renderGraphs(cat, sub) {
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} %`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} %" }, scale: true },
                 }
-            })
+            }, null, sub)
         } else if (sub === "sleep") {
             timeGraph(MAIN_GRAPH, (monthlyData, processData, clampDate) => {
                 let data1 = [];
@@ -384,7 +384,7 @@ function renderGraphs(cat, sub) {
                         { type: 'value', alignTicks: true, axisLabel: { formatter: "{value} %" }, scale: true, min: 0, max: 100 },
                     ]
                 }
-            })
+            }, null, sub)
         } else if (sub === "hrv") {
             timeGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 let data1 = [];
@@ -434,7 +434,7 @@ function renderGraphs(cat, sub) {
                         { type: 'value', alignTicks: true, axisLabel: { formatter: "{value} ms" } },
                     ]
                 }
-            })
+            }, null, sub)
         }
     } else if (cat.endsWith("movement")) {
         if (sub === "steps") {
@@ -455,7 +455,7 @@ function renderGraphs(cat, sub) {
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} steps`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} steps" } },
                 }
-            })
+            }, null, sub)
         } else if (sub === "floors") {
             timeGraph(MAIN_GRAPH, (monthlyData, processData, clampDate) => {
                 const week_ms = 1000 * 60 * 60 * 24 * 7
@@ -484,7 +484,7 @@ function renderGraphs(cat, sub) {
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} floors`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} floors" } },
                 }
-            })
+            }, null, sub)
         } else if (sub === "intensity-minutes") {
             timeGraph(MAIN_GRAPH, (monthlyData, processData, clampDate) => {
                 const tmp2 = Object.entries(monthlyData?.monitoring?.moderate_activity_minutes ?? {});
@@ -509,7 +509,7 @@ function renderGraphs(cat, sub) {
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} min`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} min" } },
                 }
-            })
+            }, null, sub)
         } else if (sub === "calories") {
             timeGraph(MAIN_GRAPH, (monthlyData, processData, clampDate) => {
                 const week_ms = 1000 * 60 * 60 * 24 * 7
@@ -528,7 +528,7 @@ function renderGraphs(cat, sub) {
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} Kcal`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} Kcal" } },
                 }
-            })
+            }, null, sub)
         } else if (sub === "altitude") {
             timeGraph(MAIN_GRAPH, (monthlyData, processData) => {
                 const data1 = Object.entries(monthlyData?.monitoring?.altitude ?? {});
@@ -540,7 +540,7 @@ function renderGraphs(cat, sub) {
                     tooltip: { trigger: 'axis', valueFormatter: v => v == null ? '—' : `${v} m`, },
                     yAxis: { type: 'value', axisLabel: { formatter: "{value} m" } },
                 }
-            })
+            }, null, sub)
         }
     } else if (cat === "tables" || cat == "daily_tables") {
         if (sub === "movement") {

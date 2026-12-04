@@ -61,7 +61,7 @@ export function generateCustomAreaOpts(
 }
 
 let monthly_legends = null
-export async function monthlyGraph(chart, optsFn, date = null) {
+export async function monthlyGraph(chart, optsFn, date = null, ns = "all") {
     // show loading animation
     showLoading(chart)
 
@@ -108,9 +108,9 @@ export async function monthlyGraph(chart, optsFn, date = null) {
         );
 
         chart.actions = {
-            prev: () => monthlyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth() - 1, 1)),
-            next: () => monthlyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth() + 1, 1)),
-            today: () => monthlyGraph(chart, optsFn, new Date()),
+            prev: () => monthlyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth() - 1, 1), ns),
+            next: () => monthlyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth() + 1, 1), ns),
+            today: () => monthlyGraph(chart, optsFn, new Date(), ns),
             restore: () => chart.dispatchAction({ type: "restore" }),
             toggle_filter: () => {
                 const currentZoom = chart.getOption().dataZoom?.[0];
@@ -188,7 +188,7 @@ export async function monthlyGraph(chart, optsFn, date = null) {
                     }
                     cleanup();
 
-                    monthlyGraph(chart, optsFn, newDate);
+                    monthlyGraph(chart, optsFn, newDate, ns);
                 }
 
                 ok.onclick = submit;
@@ -234,17 +234,18 @@ export async function monthlyGraph(chart, optsFn, date = null) {
         // set legends
         const cookie = new Cookie()
         const cookie_name = "monthly_legends"
-        const monthly_defaults = { days: false }
-        monthly_legends ??= cookie.get_or(cookie_name, { ...monthly_defaults })
+        const monthly_defaults = {}
+        monthly_legends ??= cookie.get_or(cookie_name, {})
+        monthly_legends[ns] ??= { ...monthly_defaults }
         cookie.set(cookie_name, monthly_legends)
-        chart.setOption({ legend: { selected: monthly_legends } })
+        chart.setOption({ legend: { selected: monthly_legends[ns] } })
         chart.off()
         chart.on("legendselectchanged", (e) => {
-            monthly_legends = { ...monthly_legends, ...e.selected }
+            monthly_legends[ns] = { ...monthly_legends, ...e.selected }
             cookie.set(cookie_name, monthly_legends)
         })
         chart.on("restore", (_) => {
-            monthly_legends = { ...monthly_defaults }
+            monthly_legends[ns] = { ...monthly_defaults }
             cookie.set(cookie_name, monthly_legends)
         })
 
@@ -255,7 +256,7 @@ export async function monthlyGraph(chart, optsFn, date = null) {
 
 
 let weekly_legends = null
-export async function weeklyGraph(chart, optsFn, date = null) {
+export async function weeklyGraph(chart, optsFn, date = null, ns = "all") {
     // show loading animation
     showLoading(chart)
 
@@ -307,9 +308,9 @@ export async function weeklyGraph(chart, optsFn, date = null) {
         );
 
         chart.actions = {
-            prev: () => weeklyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth(), date.getDate() - 7)),
-            next: () => weeklyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth(), date.getDate() + 7)),
-            today: () => weeklyGraph(chart, optsFn, new Date()),
+            prev: () => weeklyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth(), date.getDate() - 7), ns),
+            next: () => weeklyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth(), date.getDate() + 7), ns),
+            today: () => weeklyGraph(chart, optsFn, new Date(), ns),
             restore: () => chart.dispatchAction({ type: "restore" }),
             toggle_filter: () => {
                 const currentZoom = chart.getOption().dataZoom?.[0];
@@ -420,7 +421,7 @@ export async function weeklyGraph(chart, optsFn, date = null) {
                     }
 
                     cleanup();
-                    weeklyGraph(chart, optsFn, newDate);
+                    weeklyGraph(chart, optsFn, newDate, ns);
                 }
 
                 ok.onclick = submit;
@@ -466,16 +467,17 @@ export async function weeklyGraph(chart, optsFn, date = null) {
         const cookie = new Cookie()
         const cookie_name = "weekly_legends"
         const weekly_defaults = {}
-        weekly_legends ??= cookie.get_or(cookie_name, { ...weekly_defaults })
+        weekly_legends ??= cookie.get_or(cookie_name, {})
+        weekly_legends[ns] ??= { ...weekly_defaults }
         cookie.set(cookie_name, weekly_legends)
-        chart.setOption({ legend: { selected: weekly_legends } })
+        chart.setOption({ legend: { selected: weekly_legends[ns] } })
         chart.off()
         chart.on("legendselectchanged", (e) => {
-            weekly_legends = { ...weekly_legends, ...e.selected }
+            weekly_legends[ns] = { ...weekly_legends, ...e.selected }
             cookie.set(cookie_name, weekly_legends)
         })
         chart.on("restore", (_) => {
-            weekly_legends = { ...weekly_defaults }
+            weekly_legends[ns] = { ...weekly_defaults }
             cookie.set(cookie_name, weekly_legends)
         })
 
@@ -486,7 +488,7 @@ export async function weeklyGraph(chart, optsFn, date = null) {
 
 
 let daily_legends = null
-export async function dailyGraph(chart, optsFn, date = null) {
+export async function dailyGraph(chart, optsFn, date = null, ns = "all") {
     // show loading animation
     showLoading(chart)
 
@@ -511,9 +513,9 @@ export async function dailyGraph(chart, optsFn, date = null) {
         }, (date) => new Date(Math.max(start.getTime(), Math.min(end.getTime(), new Date(date).getTime()))))
 
         chart.actions = {
-            prev: () => dailyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1)),
-            next: () => dailyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1)),
-            today: () => dailyGraph(chart, optsFn, new Date()),
+            prev: () => dailyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1), ns),
+            next: () => dailyGraph(chart, optsFn, new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1), ns),
+            today: () => dailyGraph(chart, optsFn, new Date(), ns),
             restore: () => chart.dispatchAction({ type: "restore" }),
             toggle_filter: () => {
                 const currentZoom = chart.getOption().dataZoom?.[0];
@@ -613,7 +615,7 @@ export async function dailyGraph(chart, optsFn, date = null) {
                         return;
                     }
                     cleanup();
-                    dailyGraph(chart, optsFn, newDate);
+                    dailyGraph(chart, optsFn, newDate, ns);
                 }
 
                 ok.onclick = submit;
@@ -659,16 +661,17 @@ export async function dailyGraph(chart, optsFn, date = null) {
         const cookie = new Cookie()
         const cookie_name = "daily_legends"
         const daily_defaults = {}
-        daily_legends ??= cookie.get_or(cookie_name, { ...daily_defaults })
+        daily_legends ??= cookie.get_or(cookie_name, {})
+        daily_legends[ns] ??= { ...daily_defaults }
         cookie.set(cookie_name, daily_legends)
-        chart.setOption({ legend: { selected: daily_legends } })
+        chart.setOption({ legend: { selected: daily_legends[ns] } })
         chart.off()
         chart.on("legendselectchanged", (e) => {
-            daily_legends = { ...daily_legends, ...e.selected }
+            daily_legends[ns] = { ...daily_legends, ...e.selected }
             cookie.set(cookie_name, daily_legends)
         })
         chart.on("restore", (_) => {
-            daily_legends = { ...daily_defaults }
+            daily_legends[ns] = { ...daily_defaults }
             cookie.set(cookie_name, daily_legends)
         })
 
