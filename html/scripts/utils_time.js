@@ -46,7 +46,7 @@ export function globalMonth(update = null) {
     return month;
 }
 
-let wday = new Date();
+let wday = null;
 export function globalWday(update = null) {
     const locstorage = new LocalStorage()
     const locstorage_name = "global_wday"
@@ -56,7 +56,7 @@ export function globalWday(update = null) {
     return wday;
 }
 
-let day = new Date();
+let day = null;
 export function globalDay(update = null) {
     const locstorage = new LocalStorage()
     const locstorage_name = "global_day"
