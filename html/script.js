@@ -693,23 +693,17 @@ function renderBars(cat, sub) {
 
 function render() {
     const locstorage = new LocalStorage()
-    const locstorage_cat_name = "category"
-    const locstorage_sub_name = "subcategory"
+    const locstorage_name = "categories"
     const parts = location.hash.slice(1).split(HASH_SEPARATOR);
     let [cat, sub] = parts;
 
-    render.cache ??= {
-        cat: locstorage.get_or(locstorage_cat_name, null),
-        sub: locstorage.get_or(locstorage_sub_name, null),
-    }
-
     // restore cached subcategory if missing
+    render.cache ??= locstorage.get_or(locstorage_name, {})
     if (!cat || !Object.hasOwn(CATEGORIES, cat)) cat = render.cache.cat ?? Object.keys(CATEGORIES)[0]
     if (!sub || !CATEGORIES[cat].includes(sub)) sub = render.cache[cat] ?? CATEGORIES[cat][0];
     render.cache.cat = cat;
     render.cache[cat] = sub;
-    locstorage.set(locstorage_cat_name, cat)
-    locstorage.set(locstorage_sub_name, sub)
+    locstorage.set(locstorage_name, render.cache)
 
     // force set hash
     const hash = '#' + [cat, sub].join(HASH_SEPARATOR);
