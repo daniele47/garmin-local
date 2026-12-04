@@ -61,7 +61,6 @@ export function generateCustomAreaOpts(
 }
 
 let monthly_legends = null
-const monthly_defaults = { days: false }
 export async function monthlyGraph(chart, optsFn, date = null) {
     // show loading animation
     showLoading(chart)
@@ -235,6 +234,7 @@ export async function monthlyGraph(chart, optsFn, date = null) {
         // set legends
         const cookie = new Cookie()
         const cookie_name = "monthly_legends"
+        const monthly_defaults = { days: false }
         monthly_legends ??= cookie.get_or(cookie_name, { ...monthly_defaults })
         cookie.set(cookie_name, monthly_legends)
         chart.setOption({ legend: { selected: monthly_legends } })
@@ -245,8 +245,6 @@ export async function monthlyGraph(chart, optsFn, date = null) {
         })
         chart.on("restore", (_) => {
             monthly_legends = { ...monthly_defaults }
-            weekly_legends = { ...weekly_defaults }
-            daily_legends = { ...daily_defaults }
             cookie.set(cookie_name, monthly_legends)
         })
 
@@ -257,7 +255,6 @@ export async function monthlyGraph(chart, optsFn, date = null) {
 
 
 let weekly_legends = null
-let weekly_defaults = {}
 export async function weeklyGraph(chart, optsFn, date = null) {
     // show loading animation
     showLoading(chart)
@@ -468,6 +465,7 @@ export async function weeklyGraph(chart, optsFn, date = null) {
         // set legends
         const cookie = new Cookie()
         const cookie_name = "weekly_legends"
+        const weekly_defaults = {}
         weekly_legends ??= cookie.get_or(cookie_name, { ...weekly_defaults })
         cookie.set(cookie_name, weekly_legends)
         chart.setOption({ legend: { selected: weekly_legends } })
@@ -477,9 +475,7 @@ export async function weeklyGraph(chart, optsFn, date = null) {
             cookie.set(cookie_name, weekly_legends)
         })
         chart.on("restore", (_) => {
-            monthly_legends = { ...monthly_defaults }
             weekly_legends = { ...weekly_defaults }
-            daily_legends = { ...daily_defaults }
             cookie.set(cookie_name, weekly_legends)
         })
 
@@ -490,7 +486,6 @@ export async function weeklyGraph(chart, optsFn, date = null) {
 
 
 let daily_legends = null
-let daily_defaults = {}
 export async function dailyGraph(chart, optsFn, date = null) {
     // show loading animation
     showLoading(chart)
@@ -663,6 +658,7 @@ export async function dailyGraph(chart, optsFn, date = null) {
         // set legends
         const cookie = new Cookie()
         const cookie_name = "daily_legends"
+        const daily_defaults = {}
         daily_legends ??= cookie.get_or(cookie_name, { ...daily_defaults })
         cookie.set(cookie_name, daily_legends)
         chart.setOption({ legend: { selected: daily_legends } })
@@ -672,8 +668,6 @@ export async function dailyGraph(chart, optsFn, date = null) {
             cookie.set(cookie_name, daily_legends)
         })
         chart.on("restore", (_) => {
-            monthly_legends = { ...monthly_defaults }
-            weekly_legends = { ...weekly_defaults }
             daily_legends = { ...daily_defaults }
             cookie.set(cookie_name, daily_legends)
         })
