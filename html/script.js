@@ -7,7 +7,7 @@ import { dateToHourMinuteSecond, dateToYearMonthDay, secondsToHourMinuteSecond }
 import { loadMonth } from "./scripts/utils_loader.js";
 import { accumulateByDay } from "./scripts/utils_data.js";
 import { dailyGraph, weeklyGraph } from "./scripts/echarts_templates.js";
-import { Cookie } from "./scripts/utils_cookie.js";
+import { LocalStorage } from "./scripts/utils_localstorage.js";
 
 // customize categories
 const HASH_SEPARATOR = "@"
@@ -576,7 +576,7 @@ function renderGraphs(cat, sub) {
 function handleKeys(e) {
     // forceful cleanup
     if (e.ctrlKey && e.altKey && e.shiftKey && e.key.toLowerCase() === "p") {
-        document.cookie.split(";").forEach(c => document.cookie = c.trim().split("=")[0] + "=;max-age=0;path=/");
+        new LocalStorage().clear()
         location.reload();
     }
     // normal shortcuts
@@ -665,15 +665,15 @@ function renderBars(cat, sub) {
 
 
 function render() {
-    const cookie = new Cookie()
-    const cookie_cat_name = "category"
-    const cookie_sub_name = "subcategory"
+    const locstorage = new LocalStorage()
+    const locstorage_cat_name = "category"
+    const locstorage_sub_name = "subcategory"
     const parts = location.hash.slice(1).split(HASH_SEPARATOR);
     let [cat, sub] = parts;
 
     render.cache ??= {
-        cat: cookie.get_or(cookie_cat_name, null),
-        sub: cookie.get_or(cookie_sub_name, null),
+        cat: locstorage.get_or(locstorage_cat_name, null),
+        sub: locstorage.get_or(locstorage_sub_name, null),
     }
 
     // restore cached subcategory if missing
@@ -681,8 +681,8 @@ function render() {
     if (!sub || !CATEGORIES[cat].includes(sub)) sub = render.cache[cat] ?? CATEGORIES[cat][0];
     render.cache.cat = cat;
     render.cache[cat] = sub;
-    cookie.set(cookie_cat_name, cat)
-    cookie.set(cookie_sub_name, sub)
+    locstorage.set(locstorage_cat_name, cat)
+    locstorage.set(locstorage_sub_name, sub)
 
     // force set hash
     const hash = '#' + [cat, sub].join(HASH_SEPARATOR);

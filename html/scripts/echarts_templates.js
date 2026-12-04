@@ -1,7 +1,9 @@
 import { loadMonth } from "./utils_loader.js"
 import { filterByDate, accumulateByDay } from "./utils_data.js"
 import { globalDay, globalMonth } from "./utils_time.js"
-import { Cookie } from "./utils_cookie.js";
+import { LocalStorage } from "./utils_localstorage.js";
+
+const locstorage = new LocalStorage()
 
 export function showLoading(chart) {
     chart.showLoading({
@@ -232,21 +234,20 @@ export async function monthlyGraph(chart, optsFn, date = null, ns = "all") {
 
     finally {
         // set legends
-        const cookie = new Cookie()
-        const cookie_name = "monthly_legends"
+        const locstorage_name = "monthly_legends"
         const monthly_defaults = {}
-        monthly_legends ??= cookie.get_or(cookie_name, {})
+        monthly_legends ??= locstorage.get_or(locstorage_name, {})
         monthly_legends[ns] ??= { ...monthly_defaults }
-        cookie.set(cookie_name, monthly_legends)
+        locstorage.set(locstorage_name, monthly_legends)
         chart.setOption({ legend: { selected: monthly_legends[ns] } })
         chart.off()
         chart.on("legendselectchanged", (e) => {
             monthly_legends[ns] = { ...monthly_legends, ...e.selected }
-            cookie.set(cookie_name, monthly_legends)
+            locstorage.set(locstorage_name, monthly_legends)
         })
         chart.on("restore", (_) => {
             monthly_legends[ns] = { ...monthly_defaults }
-            cookie.set(cookie_name, monthly_legends)
+            locstorage.set(locstorage_name, monthly_legends)
         })
 
         // hide loading animation
@@ -464,21 +465,20 @@ export async function weeklyGraph(chart, optsFn, date = null, ns = "all") {
 
     finally {
         // set legends
-        const cookie = new Cookie()
-        const cookie_name = "weekly_legends"
+        const locstorage_name = "weekly_legends"
         const weekly_defaults = {}
-        weekly_legends ??= cookie.get_or(cookie_name, {})
+        weekly_legends ??= locstorage.get_or(locstorage_name, {})
         weekly_legends[ns] ??= { ...weekly_defaults }
-        cookie.set(cookie_name, weekly_legends)
+        locstorage.set(locstorage_name, weekly_legends)
         chart.setOption({ legend: { selected: weekly_legends[ns] } })
         chart.off()
         chart.on("legendselectchanged", (e) => {
             weekly_legends[ns] = { ...weekly_legends, ...e.selected }
-            cookie.set(cookie_name, weekly_legends)
+            locstorage.set(locstorage_name, weekly_legends)
         })
         chart.on("restore", (_) => {
             weekly_legends[ns] = { ...weekly_defaults }
-            cookie.set(cookie_name, weekly_legends)
+            locstorage.set(locstorage_name, weekly_legends)
         })
 
         // hide loading animation
@@ -658,21 +658,20 @@ export async function dailyGraph(chart, optsFn, date = null, ns = "all") {
 
     finally {
         // set legends
-        const cookie = new Cookie()
-        const cookie_name = "daily_legends"
+        const locstorage_name = "daily_legends"
         const daily_defaults = {}
-        daily_legends ??= cookie.get_or(cookie_name, {})
+        daily_legends ??= locstorage.get_or(locstorage_name, {})
         daily_legends[ns] ??= { ...daily_defaults }
-        cookie.set(cookie_name, daily_legends)
+        locstorage.set(locstorage_name, daily_legends)
         chart.setOption({ legend: { selected: daily_legends[ns] } })
         chart.off()
         chart.on("legendselectchanged", (e) => {
             daily_legends[ns] = { ...daily_legends, ...e.selected }
-            cookie.set(cookie_name, daily_legends)
+            locstorage.set(locstorage_name, daily_legends)
         })
         chart.on("restore", (_) => {
             daily_legends[ns] = { ...daily_defaults }
-            cookie.set(cookie_name, daily_legends)
+            locstorage.set(locstorage_name, daily_legends)
         })
 
         // hide loading animation

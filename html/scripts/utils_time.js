@@ -1,4 +1,4 @@
-import { Cookie } from "./utils_cookie.js";
+import { LocalStorage } from "./utils_localstorage.js";
 
 export function dateToYearMonth(date) {
     if (date === null) return null
@@ -38,20 +38,20 @@ export function secondsToHourMinuteSecond(seconds) {
 
 let month = null;
 export function globalMonth(update = null) {
-    const cookie = new Cookie()
-    const cookie_name = "global_month"
-    month = update ? update : (month ? month : cookie.get_or(cookie_name, new Date()))
-    cookie.set(cookie_name, month)
+    const locstorage = new LocalStorage()
+    const locstorage_name = "global_month"
+    month = update ? update : (month ? month : locstorage.get_or(locstorage_name, new Date()))
+    locstorage.set(locstorage_name, month)
     month = new Date(month)
     return month;
 }
 
 let day = new Date();
 export function globalDay(update = null) {
-    const cookie = new Cookie()
-    const cookie_name = "global_day"
-    day = update ? update : (day ? day : cookie.get_or(cookie_name, new Date()))
-    cookie.set(cookie_name, day)
+    const locstorage = new LocalStorage()
+    const locstorage_name = "global_day"
+    day = update ? update : (day ? day : locstorage.get_or(locstorage_name, new Date()))
+    locstorage.set(locstorage_name, day)
     day = new Date(day)
     return day;
 }
