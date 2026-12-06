@@ -15,6 +15,7 @@ def main():
 
     # global flags
     parser.add_argument("-v", "--verbose", action="count", default=0, help="show verbose output")
+    parser.add_argument("-q", "--quiet", action="store_true", help="suppress logging output")
     parser.add_argument("-y", "--assume-yes", action="store_true", help="auto answer yes to prompts")
     parser.add_argument("-n", "--assume-no", action="store_true", help="auto answer no to prompts")
 
@@ -144,7 +145,8 @@ def main():
     Prompt._PROMPT = Prompt(args.assume_yes, args.assume_no)
 
     # enable logging
-    setup_logging(args.verbose)
+    if not args.quiet:
+        setup_logging(args.verbose)
 
     # execute based on parsed args
     args.func(args)
