@@ -11,5 +11,4 @@ fi
 
 . "$VENV_DIR/bin/activate"
 
-pip install -r "$SCRIPT_DIR/requirements.txt"
 pip install -e "$SCRIPT_DIR"

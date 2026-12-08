@@ -1,0 +1,38 @@
+{
+    "sessions": [
+        {
+            "time_range": {
+                "start": "2026-09-16T10:00:00Z",
+                "end": "2026-09-16t10:00:20z"
+            },
+            "sport": "running"
+        }
+    ],
+    "points": {
+        "2026-09-16T10:00:00Z": {
+            "latitude": 40.7575,
+            "longitude": -73.9857,
+            "altitude": 10.0
+        },
+        "2026-09-16T10:00:05Z": {
+            "latitude": 40.7580,
+            "longitude": -73.9855,
+            "altitude": 12.0
+        },
+        "2026-09-16T10:00:10Z": {
+            "latitude": 40.7585,
+            "longitude": -73.9853,
+            "altitude": 14.0
+        },
+        "2026-09-16T10:00:15Z": {
+            "latitude": 40.7589,
+            "longitude": -73.9851,
+            "altitude": 15.0
+        },
+        "2026-09-16T10:00:20Z": {
+            "latitude": 40.7594,
+            "longitude": -73.9849,
+            "altitude": 16.0
+        }
+    }
+}

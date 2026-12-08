@@ -17,18 +17,6 @@ dev = [
     "pyinstaller>=6.22.3",
     "pytest>=9.1.1",
 ]
-graph = [
-    "pyqtgraph>=0.13",
-    "pyqt6>=6.7",
-    "numpy>=2.5.3",
-]
-
-[project.scripts]
-gl = "garmin_local.cli:main"
-
-[build-system]
-requires = ["uv_build>=0.12.16,<0.13.0"]
-build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 python_files = "*.py"
