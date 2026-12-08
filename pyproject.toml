@@ -1,34 +1,6 @@
 [project]
 name = "garmin_local"
 version = "0.1.0"
-description = "CLI and GUI tool to manage and visualize fit files from a garmin device"
-readme = "README.md"
-authors = [ { name = "Private", email = "private@invalid.local" } ]
-requires-python = ">=3.14"
-dependencies = [
-    "garmin-fit-sdk>=21.214.0",
-    "gpxpy>=1.6.2",
-    "reverse-geocoder>=1.5.1",
-    "sortedcontainers-pydantic>=2.0.0",
-]
-
-[dependency-groups]
-dev = [
-    "pyinstaller>=6.22.3",
-    "pytest>=9.1.1",
-]
-graph = [
-    "pyqtgraph>=0.13",
-    "pyqt6>=6.7",
-    "numpy>=2.5.3",
-]
-
-[project.scripts]
-gl = "garmin_local.cli:main"
-
-[build-system]
-requires = ["uv_build>=0.12.16,<0.13.0"]
-build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 python_files = "*.py"
