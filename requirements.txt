@@ -2,4 +2,3 @@ garmin-fit-sdk
 gpxpy
 reverse-geocoder
 sortedcontainers-pydantic
-pytest
