@@ -248,7 +248,7 @@ function renderGraphs(cat, sub) {
                 { title: "End", field: "end", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
                 { title: "Duration", field: "duration", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcAvg },
                 { title: "Uptime", field: "uptime", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcAvg },
-                { title: "Score", field: "score", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "avg", bottomCalc: uniqueBottomCalc },
+                { title: "Score", field: "score", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "avg" },
                 { title: "Awake duration", field: "awake_dur", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcAvg },
                 { title: "Rem duration", field: "rem_dur", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcAvg },
                 { title: "Light duration", field: "light_dur", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcAvg },
