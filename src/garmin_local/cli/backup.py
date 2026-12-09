@@ -223,10 +223,10 @@ def _backup_update(src_dir: Path, dst_dir: Path, delete_src_dir: bool, mkdir: bo
             _LOG.warning("Directory '%s' is missing, falling back to using '%s' as root directory...", ORIGINAL_DIR, src_dir)
             src_original_dir = src_dir
 
-        count_missing = 0
-        count_total = 0
-
         for directory in DIRS:
+            count_missing = 0
+            count_total = 0
+
             mtp_dir = f"{src_original_dir}/{directory}"
             dst_dir_sub = dst_original_dir / directory
 
