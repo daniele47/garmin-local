@@ -296,6 +296,8 @@ export async function simpleTable(tableDom, opts) {
             title: "#",
             formatter: "rownum",
             headerSort: false,
+            width: 30,
+            hozAlign: "center",
         },
         ...opts.columns,
     ];
