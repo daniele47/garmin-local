@@ -170,6 +170,7 @@ function renderGraphs(cat, sub) {
         ]
         return {
             layout: renderSvg ? "fitDataTable" : "fitColumns",
+            initialSort: [{ column: "start", dir: "desc" }],
             columns: columns,
             data,
         }
@@ -203,6 +204,7 @@ function renderGraphs(cat, sub) {
         }
         return {
             layout: "fitColumns",
+            initialSort: [{ column: "date", dir: "desc" }],
             columns: [
                 { title: "Date", field: "date", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: v => `${uniqueBottomCalc(v)}d` },
                 { title: "Steps", field: "steps", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "sum" },
@@ -243,6 +245,7 @@ function renderGraphs(cat, sub) {
             }))
         return {
             layout: "fitColumns",
+            initialSort: [{ column: "start", dir: "desc" }],
             columns: [
                 { title: "Start", field: "start", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
                 { title: "End", field: "end", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
@@ -280,6 +283,7 @@ function renderGraphs(cat, sub) {
         }))
         return {
             layout: "fitColumns",
+            initialSort: [{ column: "start", dir: "desc" }],
             columns: [
                 { title: "Start", field: "start", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
                 { title: "End", field: "end", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
