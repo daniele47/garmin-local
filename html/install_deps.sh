@@ -18,7 +18,13 @@ trap 'rm -rf "$TMPDIR"' EXIT
 (
     cd "$TMPDIR"
     echo "- Initializing npm environment..."
-    npm init -y >/dev/null
+    printf '%s\n' \
+        '{' \
+        '  "name": "wellness-visualizer",' \
+        '  "version": "1.0.0",' \
+        '  "private": true' \
+        '}' \
+        >package.json
     echo "- Installing dependencies..."
     npm install --no-audit --no-fund echarts tabulator-tables
     echo "- Installed:"
@@ -31,6 +37,9 @@ mkdir -p "$SCRIPT_DIR/vendor/echarts" "$SCRIPT_DIR/vendor/tabulator"
 cp "$TMPDIR/node_modules/echarts/dist/echarts.esm.min.js" "$SCRIPT_DIR/vendor/echarts/echarts.esm.min.js"
 cp "$TMPDIR/node_modules/tabulator-tables/dist/js/tabulator_esm.min.mjs" "$SCRIPT_DIR/vendor/tabulator/tabulator.esm.min.js"
 cp "$TMPDIR/node_modules/tabulator-tables/dist/css/tabulator_midnight.min.css" "$SCRIPT_DIR/vendor/tabulator/tabulator_midnight.css"
+
+# copy package.json
+cp "$TMPDIR/package.json" "$SCRIPT_DIR/vendor/package.json"
 
 # scan for vulnerabilities
 echo "- Scanning vendor/ for known vulnerabilities..."
