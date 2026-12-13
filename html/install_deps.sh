@@ -3,7 +3,6 @@
 set -e
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-VENDOR_DIR="$SCRIPT_DIR/vendor"
 
 # assert dependencies exist
 for dep in npm; do
@@ -26,4 +25,9 @@ trap 'rm -rf "$TMP"' EXIT
     npm ls --depth=0 --json | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8"));for(const[k,v]of Object.entries(d.dependencies||{}))console.log(`  ${k}@${v.version}`)'
 )
 
-# TODO: npx retire
+# copy files from tmp install into vendor/
+rm -rf "$SCRIPT_DIR/vendor"
+mkdir -p "$SCRIPT_DIR/vendor/echarts" "$SCRIPT_DIR/vendor/tabulator"
+cp "$TMPDIR/node_modules/echarts/dist/echarts.esm.min.js" "$SCRIPT_DIR/vendor/echarts/echarts.esm.min.js"
+cp "$TMPDIR/node_modules/tabulator-tables/dist/js/tabulator_esm.min.mjs" "$SCRIPT_DIR/vendor/tabulator/tabulator.esm.min.js"
+cp "$TMPDIR/node_modules/tabulator-tables/dist/css/tabulator_midnight.min.css" "$SCRIPT_DIR/vendor/tabulator/tabulator_midnight.css"
