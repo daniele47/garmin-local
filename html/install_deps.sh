@@ -14,7 +14,7 @@ done
 
 # create temporary npm directory
 TMPDIR="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+trap 'rm -rf "$TMPDIR"' EXIT
 (
     cd "$TMPDIR"
     echo "- Initializing npm environment..."
@@ -31,3 +31,7 @@ mkdir -p "$SCRIPT_DIR/vendor/echarts" "$SCRIPT_DIR/vendor/tabulator"
 cp "$TMPDIR/node_modules/echarts/dist/echarts.esm.min.js" "$SCRIPT_DIR/vendor/echarts/echarts.esm.min.js"
 cp "$TMPDIR/node_modules/tabulator-tables/dist/js/tabulator_esm.min.mjs" "$SCRIPT_DIR/vendor/tabulator/tabulator.esm.min.js"
 cp "$TMPDIR/node_modules/tabulator-tables/dist/css/tabulator_midnight.min.css" "$SCRIPT_DIR/vendor/tabulator/tabulator_midnight.css"
+
+# scan for vulnerabilities
+echo "- Scanning vendor/ for known vulnerabilities..."
+npx --yes retire --path "$SCRIPT_DIR/vendor" --outputformat text || true
