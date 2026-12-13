@@ -13,6 +13,13 @@ This project aims to replace garmin connect for data visualization, using garmin
 - execute `OPEN= ./www.sh` to launch a web browser gui
 - NOTE: put device data in `/device_data` directory, so the symlink at `/gui/data` works automagically, and so code and data can be kept in one place!
 
+### dependencies, libraries and online resources
+
+- see `pyproject.toml` for a list of python dependencies
+- see `html/vendor/package.json` for a list of js dependencies
+- python uses reverse-geocoder to compute cities from coordinates, and `data/rg_cities1000.csv.gz` is downloaded from `https://github.com/thampiman/reverse-geocoder`
+- html server uses openstreetmap to download map tiles
+
 ## IDEAS
 
 - [HARD] activity renderer into a map + charts
