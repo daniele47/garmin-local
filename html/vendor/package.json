@@ -4,6 +4,7 @@
   "private": true,
   "dependencies": {
     "echarts": "^6.1.0",
+    "leaflet": "^1.9.4",
     "tabulator-tables": "^6.7.1"
   }
 }
