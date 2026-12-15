@@ -24,9 +24,9 @@
 <body>
     <div id="map"></div>
     <script type="module">
-        import {renderPaths} from "./scripts/leaflet_templates.js"
+        import {renderActivities} from "./scripts/leaflet_templates.js"
         (function () {
-            renderPaths(document.getElementById("map"))
+            renderActivities(document.getElementById("map"), [new Date("2026/12/12 14:17:51")])
         })();
     </script>
 </body>
