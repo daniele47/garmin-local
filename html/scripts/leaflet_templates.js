@@ -57,7 +57,7 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
         // rendering path
         new Polyline(points, { color: colorForSport(session.sport), weight: 3 }).addTo(map)
         bounds.extend(new LatLngBounds(points))
+        map.fitBounds(bounds, { padding: [30, 30] });
     }
 
-    map.fitBounds(bounds, { padding: [30, 30] });
 }
