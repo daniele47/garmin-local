@@ -2,6 +2,7 @@ import { TabulatorFull as Tabulator } from '../vendor/tabulator/tabulator.esm.mi
 import { loadMonth } from "./utils_loader.js"
 import { filterByDate, accumulateByDay } from "./utils_data.js"
 import { globalMonth } from "./utils_time.js"
+import { createTable } from './tabulator_utils.js';
 
 export function regexFilter(headerValue, cellValue) {
     if (!headerValue) return true;
@@ -303,7 +304,7 @@ export async function simpleTable(tableDom, opts) {
         ...opts.columns,
     ];
 
-    new Tabulator(tableDom, { ...opts, columns });
+    createTable(tableDom, { ...opts, columns });
 }
 
 export async function monthlyTable(tableDom, optsFn, date = null) {
