@@ -179,6 +179,24 @@ function renderGraphs(cat, sub) {
                 hozAlign: "center",
                 headerHozAlign: "center",
                 width: 30,
+                bottomCalc: () => "",
+                bottomCalcFormatter: (_) => {
+                    const btn = document.createElement("button");
+                    btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
+                    btn.style.cssText = "background:#2C2B2B;border:1px solid #444;border-radius:4px;color:#ccc;cursor:pointer;padding:3px 6px;display:inline-flex;align-items:center;";
+                    btn.addEventListener("mouseenter", () => {
+                        btn.style.background = "#3a3a3a";
+                        btn.style.color = "#fff";
+                    });
+                    btn.addEventListener("mouseleave", () => {
+                        btn.style.background = "#2C2B2B";
+                        btn.style.color = "#ccc";
+                    });
+                    btn.addEventListener("click", () => {
+                        // WIP: ACTUALLY OPEN PATHS!
+                    });
+                    return btn;
+                }
             },
             initialSort: [{ column: "start", dir: "desc" }],
             columns: columns,
