@@ -170,7 +170,6 @@ function renderGraphs(cat, sub) {
         ]
         return {
             layout: renderSvg ? "fitDataTable" : "fitColumns",
-            selectableRows: true,
             rowHeader: {
                 formatter: "rowSelection",
                 titleFormatter: "rowSelection",
