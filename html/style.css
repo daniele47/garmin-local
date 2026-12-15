@@ -414,3 +414,19 @@ body.ready {
 .tabulator .tabulator-calcs-bottom {
     border-top: 1px solid #555;
 }
+
+/* Selected row — dark blue tint instead of pitch black */
+.tabulator .tabulator-row.tabulator-selected {
+    background-color: #1e3a52;
+    color: #d6e4f0;
+}
+
+/* Hover on selected row — brighter than selected, distinct from normal hover */
+.tabulator .tabulator-row.tabulator-selected:hover {
+    background-color: #2a506e;
+}
+
+/* Selected row cells (if cells have their own bg) */
+.tabulator .tabulator-row.tabulator-selected .tabulator-cell {
+    background-color: transparent;
+}
