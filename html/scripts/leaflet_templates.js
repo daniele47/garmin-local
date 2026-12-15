@@ -10,7 +10,10 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
     new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {}).addTo(map)
     const bounds = new LatLngBounds();
 
-    for (const path_start_datetime of paths_start_datetime) {
+    // sort paths by date, to make proper use of loadMonth caching system!
+    const sorted_path_starts = [...paths_start_datetime].sort((a, b) => new Date(a) - new Date(b));
+
+    for (const path_start_datetime of sorted_path_starts) {
         // load entire month worth of data
         const month = await loadMonth(new Date(path_start_datetime))
 
