@@ -26,7 +26,8 @@ trap 'rm -rf "$TMPDIR"' EXIT
         '}' \
         >package.json
     echo "- Installing dependencies..."
-    npm install --no-audit --no-fund echarts tabulator-tables leaflet
+    # NOTE: ONCE LEAFLET 2.0 IS NO LONGER BETA, DROP THE BETA TAG!
+    npm install --no-audit --no-fund echarts tabulator-tables leaflet@beta
     echo "- Installed:"
     npm ls --depth=0 --json | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8"));for(const[k,v]of Object.entries(d.dependencies||{}))console.log(`  ${k}@${v.version}`)'
 )
@@ -39,7 +40,6 @@ cp "$TMPDIR/node_modules/tabulator-tables/dist/js/tabulator_esm.min.mjs" "$SCRIP
 cp "$TMPDIR/node_modules/tabulator-tables/dist/css/tabulator_midnight.min.css" "$SCRIPT_DIR/vendor/tabulator/tabulator_midnight.css"
 cp "$TMPDIR/node_modules/leaflet/dist/leaflet.js" "$SCRIPT_DIR/vendor/leaflet/leaflet.js"
 cp "$TMPDIR/node_modules/leaflet/dist/leaflet.css" "$SCRIPT_DIR/vendor/leaflet/leaflet.css"
-cp -r "$TMPDIR/node_modules/leaflet/dist/images" "$SCRIPT_DIR/vendor/leaflet/images"
 
 # copy package.json
 cp "$TMPDIR/package.json" "$SCRIPT_DIR/vendor/package.json"
