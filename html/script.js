@@ -170,6 +170,17 @@ function renderGraphs(cat, sub) {
         ]
         return {
             layout: renderSvg ? "fitDataTable" : "fitColumns",
+            selectableRows: true,
+            rowHeader: {
+                formatter: "rowSelection",
+                titleFormatter: "rowSelection",
+                headerSort: false,
+                resizable: false,
+                frozen: true,
+                hozAlign: "center",
+                headerHozAlign: "center",
+                width: 30,
+            },
             initialSort: [{ column: "start", dir: "desc" }],
             columns: columns,
             data,
@@ -578,7 +589,7 @@ function renderGraphs(cat, sub) {
             loadMonth("all_hrvs").then(d => { simpleTable(document.getElementById("main"), { ...hrvTable(d, i => i), pagination: true, paginationSize: 30, paginationCounter: "rows" }) })
         }
         else if (sub === "activity") {
-            loadMonth("all_activities").then(d => { simpleTable(document.getElementById("main"), { ...activityTable(d, i => i, false), pagination: true, paginationSize: 30, paginationCounter: "rows" }) })
+            loadMonth("all_activities").then(d => { simpleTable(document.getElementById("main"), { ...activityTable(d, i => i, false), pagination: true, paginationSize: 25, paginationCounter: "rows" }) })
         }
         else if (sub === "activity-svg") {
             loadMonth("all_activities").then(d => { simpleTable(document.getElementById("main"), { ...activityTable(d, i => i, true), pagination: true, paginationSize: 10, paginationCounter: "rows" }) })

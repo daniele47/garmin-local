@@ -298,6 +298,7 @@ export async function simpleTable(tableDom, opts) {
             headerSort: false,
             width: 30,
             hozAlign: "center",
+            resizable: false,
         },
         ...opts.columns,
     ];
