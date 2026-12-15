@@ -13,6 +13,26 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
     // sort paths by date, to make proper use of loadMonth caching system!
     const sorted_path_starts = [...paths_start_datetime].sort((a, b) => new Date(a) - new Date(b));
 
+    const overlay = document.createElement('div');
+    overlay.textContent = `Loading 0 / ${sorted_path_starts.length}`;
+    Object.assign(overlay.style, {
+        position: 'absolute',
+        top: '10px',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        zIndex: '1000',
+        padding: '4px 8px',
+        background: 'rgba(0,0,0,0.6)',
+        color: 'white',
+        fontFamily: 'sans-serif',
+        fontSize: '12px',
+        borderRadius: '4px',
+        pointerEvents: 'none',
+    });
+    document.getElementById(mapDomId).appendChild(overlay);
+
+    let loaded = 0;
+
     for (const path_start_datetime of sorted_path_starts) {
         // load entire month worth of data
         const month = await loadMonth(new Date(path_start_datetime))
@@ -25,6 +45,8 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
         );
         if (!activity) {
             console.warn(`No activity found with a session starting at '${path_start_datetime}'! Skipping...`);
+            loaded++;
+            overlay.textContent = `Loading ${loaded} / ${sorted_path_starts.length}`;
             continue;
         }
         const session = activity.sessions.find(session =>
@@ -58,6 +80,9 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
         new Polyline(points, { color: colorForSport(session.sport), weight: 3 }).addTo(map)
         bounds.extend(new LatLngBounds(points))
         map.fitBounds(bounds, { padding: [30, 30] });
+        loaded++;
+        overlay.textContent = `Loading ${loaded} / ${sorted_path_starts.length}`;
     }
 
+    setTimeout(() => overlay.remove(), 1000);
 }
