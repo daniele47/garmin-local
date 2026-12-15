@@ -1,10 +1,11 @@
-import { LeafletMap } from '../vendor/leaflet/leaflet.js';
+import { LeafletMap, Canvas } from '../vendor/leaflet/leaflet.js';
 
 const maps = [];
 
 export function createMap(dom, options = {}) {
     const map = new LeafletMap(dom, {
         attributionControl: false,
+        renderer: new Canvas(),
         ...options
     });
     maps.push(map);
