@@ -3,11 +3,11 @@ import { createMap } from './leaflet_utils.js';
 
 // paths = ["START-DATE", ...]
 // this allows me to lazy load it, instead of needing to load all at once!
-export async function renderPaths(mapDom, paths) {
+export async function renderPaths(mapDomId, paths) {
 
 
     // THIS IS JUST EXPERIMENTAL!!!
-    const map = createMap('map')
+    const map = createMap(mapDomId)
 
     new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {}).addTo(map)
 
@@ -21,10 +21,19 @@ export async function renderPaths(mapDom, paths) {
         opacity: 1,
     }).addTo(map);
 
+    const points2 = [[45.040, 9.040], [45.042, 9.045], [45.044, 9.050], [45.046, 9.054], [45.048, 9.057], [45.050, 9.058], [45.052, 9.056],
+    [45.054, 9.052], [45.056, 9.047], [45.058, 9.042], [45.060, 9.038], [45.062, 9.035], [45.064, 9.034], [45.066, 9.036],
+    [45.068, 9.040], [45.070, 9.044], [45.072, 9.048], [45.074, 9.051], [45.076, 9.053], [45.078, 9.054]];
+    new Polyline(points2, {
+        color: 'red',
+        weight: 3,
+        opacity: 1,
+    }).addTo(map);
+
     // fit map
-    map.fitBounds(new LatLngBounds(points), {
-        padding: [30, 30]
-    });
+    const bounds = new LatLngBounds(points);
+    bounds.extend(new LatLngBounds(points2));
+    map.fitBounds(bounds, { padding: [30, 30] });
     /// DELETE AFTER START IMPLEMENTING PROPER VERSION!!!
 
 }
