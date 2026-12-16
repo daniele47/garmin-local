@@ -75,11 +75,11 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
         // utility to color paths
         function colorForSport(sport) {
             const SPORT_COLORS = {
-                walking: 'green',
-                running: 'red',
-                cycling: 'blue',
+                walking: '#FF2D55',  // Vivid pink
+                running: '#FF9500',  // Bright orange
+                cycling: '#00B8D9',  // Cyan
             };
-            const DEFAULT_COLOR = 'gray';
+            const DEFAULT_COLOR = '#B45AFF'; // Purple
             return SPORT_COLORS[sport] ?? DEFAULT_COLOR;
         }
 
