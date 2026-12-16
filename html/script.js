@@ -192,7 +192,10 @@ async function renderGraphs(cat, sub) {
                         btn.style.color = "#ccc";
                     });
                     btn.addEventListener("click", () => {
-                        // WIP: ACTUALLY OPEN PATHS!
+                        const start_times = MAIN_TABLE.getSelectedRows().map(row => row.getData().start)
+                        sessionStorage.setItem("selected_start_times", JSON.stringify(start_times));
+                        window.open("maps.html", "_blank");
+                        sessionStorage.removeItem("selected_start_times");
                     });
                     return btn;
                 }
@@ -616,8 +619,6 @@ async function renderGraphs(cat, sub) {
             MAIN_TABLE = await simpleTable(document.getElementById("main"), { ...activityTable(all_activities, i => i, true), pagination: true, paginationSize: 10, paginationCounter: "rows" })
         }
     }
-    console.log("graph:", MAIN_GRAPH)
-    console.log("table:", MAIN_TABLE)
 }
 
 function handleKeys(e) {
