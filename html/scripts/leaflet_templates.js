@@ -8,7 +8,7 @@ import { secondsToHourMinuteSecond } from './utils_time.js';
 export async function renderActivities(mapDomId, paths_start_datetime) {
     // create map and specify the open street map as the tile provider
     const map = createMap(mapDomId)
-    new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {}).addTo(map)
+    new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map)
     const bounds = new LatLngBounds();
 
     // sort paths by date, to make proper use of loadMonth caching system!
