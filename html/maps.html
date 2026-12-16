@@ -56,6 +56,25 @@
         import {renderActivities} from "./scripts/leaflet_templates.js"
         const start_times = JSON.parse(sessionStorage.getItem("selected_start_times") || "[]");
         renderActivities("map", start_times);
+
+        function handleKeys(e) {
+            // prevent bad input
+            if (e.repeat) return;
+            if (e.ctrlKey || e.altKey || e.metaKey) return;
+            if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target.isContentEditable) return;
+            const actions = {
+                r: () => document.getElementById("map").actions.restore_bounds()
+            }
+            const action = actions[e.key]
+            if (action) {
+                e.preventDefault()
+                action()
+                return
+            }
+        }
+        window.addEventListener("keydown", handleKeys);
+
+
     </script>
 </body>
 
