@@ -33,6 +33,7 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
     document.getElementById(mapDomId).appendChild(overlay);
 
     let loaded = 0;
+    let failed = 0;
 
     for (const path_start_datetime of sorted_path_starts) {
         // load entire month worth of data
@@ -46,8 +47,8 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
         );
         if (!activity) {
             console.warn(`No activity found with a session starting at '${path_start_datetime}'! Skipping...`);
-            loaded++;
             overlay.textContent = `Loading ${loaded} / ${sorted_path_starts.length}`;
+            failed++;
             continue;
         }
         const session = activity.sessions.find(session =>
@@ -67,6 +68,7 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
             .map(p => [p.latitude, p.longitude]);
         if (points.length === 0) {
             console.warn(`Activity starting at '${path_start_datetime}' has no coordinates to render! Skipping...`);
+            failed++;
             continue
         }
 
@@ -108,8 +110,10 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
         bounds.extend(new LatLngBounds(points))
         map.fitBounds(bounds, { padding: [30, 30] });
         loaded++;
-        overlay.textContent = `Loading ${loaded} / ${sorted_path_starts.length}`;
+        overlay.textContent = failed ?
+            `Loading ${loaded} / ${sorted_path_starts.length} (${failed} failed)` :
+            `Loading ${loaded} / ${sorted_path_starts.length}`;
     }
 
-    setTimeout(() => overlay.remove(), 1000);
+    setTimeout(() => overlay.textContent = `${loaded} Activities`, 3000);
 }
