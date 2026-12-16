@@ -1,3 +1,4 @@
+import { Tabulator } from "/vendor/tabulator/tabulator.esm.min.js"
 import { createGraph, resizeAll, destroyAllGraphs } from "/scripts/echarts_utils.js"
 import { monthlyGraph, generateCustomAreaOpts } from "/scripts/echarts_templates.js"
 import { mergeEntries, reduceByDay, reduceByWeek } from "/scripts/utils_data.js"
@@ -191,13 +192,16 @@ async function renderGraphs(cat, sub) {
                         btn.style.color = "#ccc";
                     });
                     btn.addEventListener("click", () => {
-                        const start_times = MAIN_TABLE.getRows("active")
+                        const tableElement = btn.closest(".tabulator");
+                        const table = Tabulator.findTable(tableElement)[0];
+                        const start_times = table.getRows("active")
                             .filter(row => row.isSelected())
                             .map(row => row.getData())
                             .filter(d => d.city)
                             .map(d => d.start);
+                        console.log(start_times)
                         if (start_times.length === 0) {
-                            console.warn("No activities to visualize!")
+                            console.warn("No activities to visualize!");
                             return;
                         }
                         sessionStorage.setItem("selected_start_times", JSON.stringify(start_times));
