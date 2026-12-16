@@ -1,13 +1,61 @@
-import { LeafletMap, Canvas } from '../vendor/leaflet/leaflet.js';
+import { LeafletMap, Canvas, TileLayer, LayersControl } from '../vendor/leaflet/leaflet.js';
 
 const maps = [];
 
 export function createMap(dom, options = {}) {
+
+    const tiles = [
+        {
+            "openstreetmap": {
+                "name": "OpenStreetMap",
+                "url": "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+                "attribution": "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors",
+                "maxZoom": 19
+            }
+        },
+        {
+            "opentopomap": {
+                "name": "OpenTopoMap",
+                "url": "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+                "attribution": "&copy; <a href=\"https://opentopomap.org/\">OpenTopoMap</a> (CC-BY-SA) &copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors",
+                "maxZoom": 17
+            }
+        },
+        {
+            "esri-satellite": {
+                "name": "Esri Satellite",
+                "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                "attribution": "Tiles &copy; Esri, Vantor, Earthstar Geographics, and the GIS User Community",
+                "maxZoom": 19
+            }
+        }
+    ];
+
+    const baseLayers = {};
+    let defaultLayer = null;
+
+    for (const tile of tiles) {
+        const [_, config] = Object.entries(tile)[0];
+        const layer = new TileLayer(config.url, {
+            maxZoom: config.maxZoom,
+            attribution: config.attribution
+        });
+        baseLayers[config.name] = layer;
+        if (!defaultLayer) {
+            defaultLayer = layer;
+        }
+    }
+
     const map = new LeafletMap(dom, {
-        attributionControl: false,
         renderer: new Canvas(),
+        layers: defaultLayer ? [defaultLayer] : [],
         ...options
     });
+
+    map.attributionControl.setPrefix(false);
+
+    new LayersControl(baseLayers).addTo(map);
+
     maps.push(map);
     return map;
 }
