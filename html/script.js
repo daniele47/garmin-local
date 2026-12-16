@@ -192,7 +192,11 @@ async function renderGraphs(cat, sub) {
                         btn.style.color = "#ccc";
                     });
                     btn.addEventListener("click", () => {
-                        const start_times = MAIN_TABLE.getRows("active").filter(row => row.isSelected()).map(row => row.getData().start);
+                        const start_times = MAIN_TABLE.getRows("active")
+                            .filter(row => row.isSelected())
+                            .map(row => row.getData())
+                            .filter(d => d.city)
+                            .map(d => d.start);
                         if (start_times.length === 0) {
                             console.warn("No activities to visualize!")
                             return;
