@@ -65,6 +65,10 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
             .map(([, p]) => p)
             .filter(p => p.latitude != null && p.longitude != null)
             .map(p => [p.latitude, p.longitude]);
+        if (points.length === 0) {
+            console.warn(`Activity starting at '${path_start_datetime}' has no coordinates to render! Skipping...`);
+            continue
+        }
 
         // utility to color paths
         function colorForSport(sport) {

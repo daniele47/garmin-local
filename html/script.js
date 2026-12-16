@@ -199,7 +199,6 @@ async function renderGraphs(cat, sub) {
                             .map(row => row.getData())
                             .filter(d => d.city)
                             .map(d => d.start);
-                        console.log(start_times)
                         if (start_times.length === 0) {
                             console.warn("No activities to visualize!");
                             return;
@@ -681,6 +680,30 @@ function handleKeys(e) {
         e.preventDefault();
         MAIN_GRAPH.actions[action]();
     } else if (MAIN_TABLE) {
+        if (sub.startsWith("activity")) {
+            const actions = {
+                Enter: () => {
+                    const tableElement = document.querySelectorAll("button")[0].closest(".tabulator");
+                    const table = Tabulator.findTable(tableElement)[0];
+                    const start_times = table.getRows("active")
+                        .map(row => row.getData())
+                        .filter(d => d.city)
+                        .map(d => d.start);
+                    if (start_times.length === 0) {
+                        console.warn("No activities to visualize!");
+                        return;
+                    }
+                    sessionStorage.setItem("selected_start_times", JSON.stringify(start_times));
+                    window.open("maps.html", "_blank");
+                }
+            }
+            const action = actions[e.key]
+            if (action) {
+                e.preventDefault()
+                action()
+                return
+            }
+        }
         if (!cat.startsWith("all")) {
             const actions = {
                 ArrowLeft: () => document.getElementById("gotoprev").click(),
