@@ -687,9 +687,9 @@ function handleKeys(e) {
                 Enter: () => {
                     const tableElement = document.querySelectorAll("button")[0].closest(".tabulator");
                     const table = Tabulator.findTable(tableElement)[0];
-                    const start_times = table.getRows("active")
-                        .map(row => row.getData())
-                        .map(d => d.start);
+                    const rows = table.getRows("active")
+                    const filtered_rows = e.ctrlKey ? rows : rows.filter(row => row.isSelected())
+                    const start_times = filtered_rows.map(row => row.getData()).map(d => d.start);
                     if (start_times.length === 0) {
                         console.warn("No activities to visualize!");
                         return;
