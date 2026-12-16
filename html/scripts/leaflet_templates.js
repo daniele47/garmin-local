@@ -106,6 +106,12 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
                 outline.setStyle({ weight: 0 });
                 line.setStyle({ weight: 3 });
             })
+            .on('click', () => {
+                const old_value = sessionStorage.getItem("selected_start_times")
+                sessionStorage.setItem("selected_start_times", JSON.stringify([path_start_datetime]));
+                window.open("maps.html", "_blank");
+                sessionStorage.setItem("selected_start_times", old_value);
+            })
             .addTo(map)
         bounds.extend(new LatLngBounds(points))
         map.fitBounds(bounds, { padding: [30, 30] });
