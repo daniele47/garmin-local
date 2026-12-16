@@ -3,7 +3,6 @@ import { LeafletMap, Canvas, TileLayer, LayersControl } from '../vendor/leaflet/
 const maps = [];
 
 export function createMap(dom, options = {}) {
-
     const tiles = [
         {
             "openstreetmap": {
@@ -28,10 +27,30 @@ export function createMap(dom, options = {}) {
                 "attribution": "Tiles &copy; Esri, Vantor, Earthstar Geographics, and the GIS User Community",
                 "maxZoom": 19
             }
+        },
+        {
+            "cyclosm": {
+                "name": "CyclOSM",
+                "url": "https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png",
+                "attribution": "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors · <a href=\"https://www.cyclosm.org/\">CyclOSM</a>",
+                "maxZoom": 20
+            }
+        }
+    ];
+
+    const overlays = [
+        {
+            "openrailwaymap": {
+                "name": "OpenRailwayMap",
+                "url": "https://tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png",
+                "attribution": "&copy; OpenRailwayMap · OpenStreetMap contributors",
+                "maxZoom": 19
+            }
         }
     ];
 
     const baseLayers = {};
+    const overlayLayers = {};
     let defaultLayer = null;
 
     for (const tile of tiles) {
@@ -45,6 +64,14 @@ export function createMap(dom, options = {}) {
             defaultLayer = layer;
         }
     }
+    for (const tile of overlays) {
+        const [_, config] = Object.entries(tile)[0];
+        const layer = new TileLayer(config.url, {
+            maxZoom: config.maxZoom,
+            attribution: config.attribution
+        });
+        overlayLayers[config.name] = layer;
+    }
 
     const map = new LeafletMap(dom, {
         renderer: new Canvas(),
@@ -54,7 +81,7 @@ export function createMap(dom, options = {}) {
 
     map.attributionControl.setPrefix(false);
 
-    new LayersControl(baseLayers).addTo(map);
+    new LayersControl(baseLayers, overlayLayers).addTo(map);
 
     maps.push(map);
     return map;
