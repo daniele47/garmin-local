@@ -197,7 +197,6 @@ async function renderGraphs(cat, sub) {
                         const start_times = table.getRows("active")
                             .filter(row => row.isSelected())
                             .map(row => row.getData())
-                            .filter(d => d.city)
                             .map(d => d.start);
                         if (start_times.length === 0) {
                             console.warn("No activities to visualize!");
@@ -687,7 +686,6 @@ function handleKeys(e) {
                     const table = Tabulator.findTable(tableElement)[0];
                     const start_times = table.getRows("active")
                         .map(row => row.getData())
-                        .filter(d => d.city)
                         .map(d => d.start);
                     if (start_times.length === 0) {
                         console.warn("No activities to visualize!");

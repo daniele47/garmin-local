@@ -115,5 +115,8 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
             `Loading ${loaded} / ${sorted_path_starts.length}`;
     }
 
+    overlay.textContent = failed ?
+        `Loading ${loaded} / ${sorted_path_starts.length} (${failed} failed)` :
+        `Loading ${loaded} / ${sorted_path_starts.length}`;
     setTimeout(() => overlay.textContent = `${loaded} Activities`, 3000);
 }
