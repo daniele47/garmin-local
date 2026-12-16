@@ -192,7 +192,7 @@ async function renderGraphs(cat, sub) {
                         btn.style.color = "#ccc";
                     });
                     btn.addEventListener("click", () => {
-                        const start_times = MAIN_TABLE.getSelectedRows().map(row => row.getData().start)
+                        const start_times = MAIN_TABLE.getRows("active").filter(row => row.isSelected()).map(row => row.getData().start);
                         sessionStorage.setItem("selected_start_times", JSON.stringify(start_times));
                         window.open("maps.html", "_blank");
                         sessionStorage.removeItem("selected_start_times");
