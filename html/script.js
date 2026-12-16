@@ -636,8 +636,11 @@ function handleKeys(e) {
         location.reload();
     }
     // prevent bad input
-    if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
-    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target.isContentEditable) return;
+    if (e.repeat) return;
+    if (e.key !== "Enter") {
+        if (e.ctrlKey || e.altKey || e.metaKey) return;
+        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target.isContentEditable) return;
+    }
     // category and subcategory navigation
     const categoryKeys = {
         "[": -1,
