@@ -304,7 +304,7 @@ export async function simpleTable(tableDom, opts) {
         ...opts.columns,
     ];
 
-    createTable(tableDom, { ...opts, columns });
+    return createTable(tableDom, { ...opts, columns });
 }
 
 export async function monthlyTable(tableDom, optsFn, date = null) {
@@ -385,6 +385,6 @@ export async function monthlyTable(tableDom, optsFn, date = null) {
     toolbar.appendChild(next);
     tableContainer.appendChild(tableDiv)
 
-    simpleTable(tableDiv, opts)
+    return simpleTable(tableDiv, opts)
 }
 
