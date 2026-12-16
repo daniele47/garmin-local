@@ -20,6 +20,9 @@ This project aims to replace garmin connect for data visualization, using garmin
 - python uses reverse-geocoder to compute cities from coordinates, and `data/rg_cities1000.csv.gz` is downloaded from `https://github.com/thampiman/reverse-geocoder`
 - html server uses openstreetmap to download map tiles
 
-## IDEAS
+### useful links
 
-- [HARD] activity renderer into a map + charts
+- Leaflet tile providers:
+    - [View examples](https://leaflet-extras.github.io/leaflet-providers/preview)
+    - [See how to use them](https://github.com/leaflet-extras/leaflet-providers/blob/master/leaflet-providers.js)
+    
