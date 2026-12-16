@@ -1,6 +1,7 @@
 import { LatLngBounds, Polyline, TileLayer } from '../vendor/leaflet/leaflet.js';
 import { createMap } from './leaflet_utils.js';
 import { loadMonth } from './utils_loader.js';
+import { secondsToHourMinuteSecond } from './utils_time.js';
 
 // paths = ["START-DATE", ...]
 // this allows me to lazy load it, instead of needing to load all at once!
@@ -77,7 +78,28 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
         }
 
         // rendering path
-        new Polyline(points, { color: colorForSport(session.sport), weight: 3 }).addTo(map)
+        const outline = new Polyline(points, {
+            color: '#000',
+            weight: 0,        // invisible at rest
+            opacity: 1,
+        }).addTo(map);
+        const line = new Polyline(points, { color: colorForSport(session.sport), weight: 3 })
+            .bindTooltip(`
+                            Start:     ${path_start_datetime}<br>
+                            Duration:  ${secondsToHourMinuteSecond(session.total_timer_time)}<br>
+                            Distance:  ${(session.total_distance / 1000.0).toFixed(2)}km<br>
+                            Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h
+                         `,
+                { sticky: true })
+            .on('pointerover', () => {
+                outline.setStyle({ weight: 8 }).bringToFront();
+                line.setStyle({ weight: 5 }).bringToFront();
+            })
+            .on('pointerout', () => {
+                outline.setStyle({ weight: 0 });
+                line.setStyle({ weight: 3 });
+            })
+            .addTo(map)
         bounds.extend(new LatLngBounds(points))
         map.fitBounds(bounds, { padding: [30, 30] });
         loaded++;
