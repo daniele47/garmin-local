@@ -131,7 +131,6 @@ async function renderGraphs(cat, sub) {
             { title: "City", field: "city", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
             { title: "Admin1", field: "admin1", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
             { title: "Admin2", field: "admin2", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
-            { title: "Admin3", field: "admin3", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
             { title: "Country", field: "country", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
             { title: "Start", field: "start", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
             { title: "End", field: "end", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
