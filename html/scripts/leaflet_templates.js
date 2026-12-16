@@ -86,7 +86,8 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
         const line = new Polyline(points, { color: colorForSport(session.sport), weight: 3 })
             .bindTooltip(`
                             Start:     ${path_start_datetime}<br>
-                            Duration:  ${secondsToHourMinuteSecond(session.total_timer_time)}<br>
+                            Sport:     ${session.sport}<br>
+                            Duration:  ${secondsToHourMinuteSecond(session.total_time)}<br>
                             Distance:  ${(session.total_distance / 1000.0).toFixed(2)}km<br>
                             Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h
                          `,
