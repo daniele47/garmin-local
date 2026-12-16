@@ -49,7 +49,7 @@ function clean_main_div() {
 }
 
 // utility methods
-function renderGraphs(cat, sub) {
+async function renderGraphs(cat, sub) {
     if (cat.endsWith("health") || cat.endsWith("movement")) {
         if (MAIN_GRAPH === null) {
             clean_main_div()
@@ -59,7 +59,6 @@ function renderGraphs(cat, sub) {
         MAIN_TABLE = null
     } else if (cat.endsWith("tables")) {
         clean_main_div()
-        MAIN_TABLE = cat
         if (MAIN_GRAPH != null) {
             destroyAllGraphs()
             MAIN_GRAPH = null
@@ -585,33 +584,40 @@ function renderGraphs(cat, sub) {
         }
     } else if (cat === "tables" || cat == "daily_tables") {
         if (sub === "movement") {
-            monthlyTable(document.getElementById("main"), (monthlyData, processData) => movementTable(monthlyData, processData))
+            MAIN_TABLE = await monthlyTable(document.getElementById("main"), (monthlyData, processData) => movementTable(monthlyData, processData))
         } else if (sub === "sleep") {
-            monthlyTable(document.getElementById("main"), (monthlyData, processData) => sleepTable(monthlyData, processData))
+            MAIN_TABLE = await monthlyTable(document.getElementById("main"), (monthlyData, processData) => sleepTable(monthlyData, processData))
         } else if (sub == "hrv") {
-            monthlyTable(document.getElementById("main"), (monthlyData, processData) => hrvTable(monthlyData, processData))
+            MAIN_TABLE = await monthlyTable(document.getElementById("main"), (monthlyData, processData) => hrvTable(monthlyData, processData))
         } else if (sub == "activity") {
-            monthlyTable(document.getElementById("main"), (monthlyData, processData) => activityTable(monthlyData, processData, false))
+            MAIN_TABLE = await monthlyTable(document.getElementById("main"), (monthlyData, processData) => activityTable(monthlyData, processData, false))
         } else if (sub == "activity-svg") {
-            monthlyTable(document.getElementById("main"), (monthlyData, processData) => activityTable(monthlyData, processData, true))
+            MAIN_TABLE = await monthlyTable(document.getElementById("main"), (monthlyData, processData) => activityTable(monthlyData, processData, true))
         }
     } else if (cat === "all_tables") {
         if (sub === "movement") {
-            loadMonth("all_stats").then(d => { simpleTable(document.getElementById("main"), { ...movementTable(d, i => accumulateByDay(i)), pagination: true, paginationSize: 30, paginationCounter: "rows" }) })
+            const all_stats = await loadMonth("all_stats")
+            MAIN_TABLE = await simpleTable(document.getElementById("main"), { ...movementTable(all_stats, i => accumulateByDay(i)), pagination: true, paginationSize: 30, paginationCounter: "rows" })
         }
         else if (sub === "sleep") {
-            loadMonth("all_sleeps").then(d => { simpleTable(document.getElementById("main"), { ...sleepTable(d, i => i), pagination: true, paginationSize: 30, paginationCounter: "rows" }) })
+            const all_sleeps = await loadMonth("all_sleeps")
+            MAIN_TABLE = await simpleTable(document.getElementById("main"), { ...sleepTable(all_sleeps, i => i), pagination: true, paginationSize: 30, paginationCounter: "rows" })
         }
         else if (sub === "hrv") {
-            loadMonth("all_hrvs").then(d => { simpleTable(document.getElementById("main"), { ...hrvTable(d, i => i), pagination: true, paginationSize: 30, paginationCounter: "rows" }) })
+            const all_hrvs = await loadMonth("all_hrvs")
+            MAIN_TABLE = await simpleTable(document.getElementById("main"), { ...hrvTable(all_hrvs, i => i), pagination: true, paginationSize: 30, paginationCounter: "rows" })
         }
         else if (sub === "activity") {
-            loadMonth("all_activities").then(d => { simpleTable(document.getElementById("main"), { ...activityTable(d, i => i, false), pagination: true, paginationSize: 25, paginationCounter: "rows" }) })
+            const all_activities = await loadMonth("all_activities")
+            MAIN_TABLE = await simpleTable(document.getElementById("main"), { ...activityTable(all_activities, i => i, false), pagination: true, paginationSize: 25, paginationCounter: "rows" })
         }
         else if (sub === "activity-svg") {
-            loadMonth("all_activities").then(d => { simpleTable(document.getElementById("main"), { ...activityTable(d, i => i, true), pagination: true, paginationSize: 10, paginationCounter: "rows" }) })
+            const all_activities = await loadMonth("all_activities")
+            MAIN_TABLE = await simpleTable(document.getElementById("main"), { ...activityTable(all_activities, i => i, true), pagination: true, paginationSize: 10, paginationCounter: "rows" })
         }
     }
+    console.log("graph:", MAIN_GRAPH)
+    console.log("table:", MAIN_TABLE)
 }
 
 function handleKeys(e) {
@@ -630,10 +636,10 @@ function handleKeys(e) {
         "{": -1,
         "}": 1,
     };
+    const parts = location.hash.slice(1).split(HASH_SEPARATOR);
+    let [cat, sub] = parts;
     if (Object.hasOwn(categoryKeys, e.key)) {
         e.preventDefault();
-        const parts = location.hash.slice(1).split(HASH_SEPARATOR);
-        let [cat, sub] = parts;
         const categories = Object.keys(CATEGORIES);
         if (e.key === "[" || e.key === "]") {
             const subs = CATEGORIES[cat];
@@ -664,7 +670,7 @@ function handleKeys(e) {
         e.preventDefault();
         MAIN_GRAPH.actions[action]();
     } else if (MAIN_TABLE) {
-        if (!MAIN_TABLE.startsWith("all")) {
+        if (!cat.startsWith("all")) {
             const actions = {
                 ArrowLeft: () => document.getElementById("gotoprev").click(),
                 ArrowRight: () => document.getElementById("gotonext").click(),
@@ -751,8 +757,8 @@ function render() {
     if (location.pathname + location.search + location.hash !== `${location.pathname}${hash}`) history.replaceState(history.state, '', `${location.pathname}${hash}`);
 
     // render category/subcategory
-    renderBars(cat, sub)
-    renderGraphs(cat, sub)
+    renderBars(cat, sub);
+    (async () => { await renderGraphs(cat, sub); })();
 
     // make body visible (avoids artifacts)
     document.body.style.visibility = "";
