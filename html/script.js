@@ -193,9 +193,12 @@ async function renderGraphs(cat, sub) {
                     });
                     btn.addEventListener("click", () => {
                         const start_times = MAIN_TABLE.getRows("active").filter(row => row.isSelected()).map(row => row.getData().start);
+                        if (start_times.length === 0) {
+                            console.warn("No activities to visualize!")
+                            return;
+                        }
                         sessionStorage.setItem("selected_start_times", JSON.stringify(start_times));
                         window.open("maps.html", "_blank");
-                        sessionStorage.removeItem("selected_start_times");
                     });
                     return btn;
                 }
