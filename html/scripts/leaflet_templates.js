@@ -125,6 +125,8 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
             `Loading ${loaded} / ${sorted_path_starts.length}`;
     }
 
+    if (loaded === 0) { window.close() }
+
     overlay.textContent = failed ?
         `Loading ${loaded} / ${sorted_path_starts.length} (${failed} failed)` :
         `Loading ${loaded} / ${sorted_path_starts.length}`;
@@ -136,4 +138,39 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
     }
 }
 
-export async function renderActivity(mapDomId, path_start_datetime) { }
+export async function renderActivity(mapDomId, path_start_datetime) {
+    const map = createMap(mapDomId)
+
+    const overlay = document.createElement('div');
+    overlay.textContent = `Loading activity...`;
+    Object.assign(overlay.style, {
+        position: 'absolute',
+        top: '10px',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        zIndex: '1000',
+        padding: '4px 8px',
+        background: 'rgba(0,0,0,0.6)',
+        color: 'white',
+        fontFamily: 'sans-serif',
+        fontSize: '12px',
+        borderRadius: '4px',
+        pointerEvents: 'none',
+    });
+    document.getElementById(mapDomId).appendChild(overlay);
+
+    const month = await loadMonth(new Date(path_start_datetime))
+    const activity = month.activity.find(item =>
+        item.sessions.some(session =>
+            new Date(session.time_range.start) - new Date(path_start_datetime) === 0
+        )
+    );
+    if (!activity) {
+        console.warn(`No activity found with a session starting at '${path_start_datetime}'! Skipping...`);
+        overlay.textContent = `Failed to load activity!`;
+        window.close()
+    }
+    const session = activity.sessions.find(session => new Date(session.time_range.start) - new Date(path_start_datetime) === 0);
+
+    setTimeout(() => overlay.textContent = `${path_start_datetime} Activity`, 3000);
+}
