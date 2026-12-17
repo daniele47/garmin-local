@@ -6,6 +6,8 @@ import { secondsToHourMinuteSecond } from './utils_time.js';
 // paths = ["START-DATE", ...]
 // this allows me to lazy load it, instead of needing to load all at once!
 export async function renderActivities(mapDomId, paths_start_datetime) {
+    if (paths_start_datetime.length === 0) { window.close() }
+
     // create map and specify the open street map as the tile provider
     const map = createMap(mapDomId)
     const bounds = new LatLngBounds();
@@ -165,14 +167,15 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     document.getElementById(mapDomId).appendChild(overlay);
 
     const month = await loadMonth(new Date(path_start_datetime))
+    if (!month) { window.close() }
     const activity = month.activity.find(item =>
         item.sessions.some(session =>
             new Date(session.time_range.start) - new Date(path_start_datetime) === 0
         )
     );
     if (!activity) {
-        console.warn(`No activity found with a session starting at '${path_start_datetime}'! Skipping...`);
-        overlay.textContent = `Failed to load activity!`;
+        // console.warn(`No activity found with a session starting at '${path_start_datetime}'! Skipping...`);
+        // overlay.textContent = `Failed to load activity!`;
         window.close()
     }
     const session = activity.sessions.find(session => new Date(session.time_range.start) - new Date(path_start_datetime) === 0);
