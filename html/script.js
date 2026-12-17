@@ -169,6 +169,7 @@ async function renderGraphs(cat, sub) {
         ]
         return {
             layout: renderSvg ? "fitDataTable" : "fitColumns",
+            selectableRows: true,
             rowHeader: {
                 formatter: "rowSelection",
                 titleFormatter: "rowSelection",
@@ -690,7 +691,7 @@ function handleKeys(e) {
                     const rows = table.getRows("active");
                     const hasSelection = rows.some(row => row.isSelected());
                     const start_times = rows
-                        .filter(row => !hasSelection || row.isSelected())
+                        .filter(row => !hasSelection || e.ctrlKey || row.isSelected())
                         .map(row => row.getData().start);
                     if (start_times.length === 0) {
                         console.warn("No activities to visualize!");
