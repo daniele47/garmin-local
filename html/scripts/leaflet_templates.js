@@ -90,21 +90,20 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
             opacity: 1,
         }).addTo(map);
         const line = new Polyline(points, { color: colorForSport(session.sport), weight: 3 })
-            .bindTooltip(`
-                            Start:     ${path_start_datetime}<br>
-                            Sport:     ${session.sport}<br>
-                            Duration:  ${secondsToHourMinuteSecond(session.total_time)}<br>
-                            Distance:  ${(session.total_distance / 1000.0).toFixed(2)}km<br>
-                            Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h
-                         `,
-                { sticky: true })
             .on('pointerover', () => {
                 outline.setStyle({ weight: 8 }).bringToFront();
                 line.setStyle({ weight: 5 }).bringToFront();
+                overlay.style.whiteSpace = 'pre-wrap';
+                overlay.textContent = `Start: ${path_start_datetime}
+Sport: ${session.sport}
+Duration: ${secondsToHourMinuteSecond(session.total_time)}
+Distance: ${(session.total_distance / 1000.0).toFixed(2)}km
+Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
             })
             .on('pointerout', () => {
                 outline.setStyle({ weight: 0 });
                 line.setStyle({ weight: 3 });
+                overlay.textContent = `${loaded} Activities`
             })
             .on('click', (event) => {
                 if (event.originalEvent.ctrlKey) {
