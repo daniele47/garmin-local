@@ -1,7 +1,7 @@
-import { LatLngBounds, Polyline, TileLayer } from '../vendor/leaflet/leaflet.js';
+import { LatLngBounds, Polyline } from '../vendor/leaflet/leaflet.js';
 import { createMap } from './leaflet_utils.js';
 import { loadMonth } from './utils_loader.js';
-import { secondsToHourMinuteSecond } from './utils_time.js';
+import { dateToHourMinuteSecond, secondsToHourMinuteSecond } from './utils_time.js';
 
 // paths = ["START-DATE", ...]
 // this allows me to lazy load it, instead of needing to load all at once!
@@ -180,5 +180,22 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     if (!activity) { window.close() }
     const session = activity.sessions.find(session => new Date(session.time_range.start) - new Date(path_start_datetime) === 0);
 
-    overlay.textContent = `${activity.extras.name || "Generic activity"}`
+    const d = new Date(activity.sessions[0].time_range.start)
+    overlay.innerHTML = `
+  <div style="text-align: center;">
+    ${activity.extras.name || "Generic activity"}<br>
+    ${d.getDate()} ${d.toLocaleString('en-GB', { month: 'long' })} ${d.getFullYear()}
+  </div>
+`;
+
+    // compute on activity
+    const points = Object.values(activity.points).filter(point => point.latitude != null && point.longitude != null).map(point => [point.latitude, point.longitude])
+    const pathBounds = new LatLngBounds(points)
+    const line = new Polyline(points, { weight: 3 }).addTo(map)
+    map.fitBounds(pathBounds, { padding: [30, 30] })
+
+    // hacky hook for shortcuts!
+    document.getElementById(mapDomId).actions = {
+        "restore_bounds": () => map.fitBounds(pathBounds, { padding: [30, 30] })
+    }
 }
