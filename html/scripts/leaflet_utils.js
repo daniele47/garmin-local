@@ -96,17 +96,6 @@ export function createMap(dom, options = {}) {
         }
     ];
 
-    const overlays = [
-        {
-            "openrailwaymap": {
-                "name": "OpenRailwayMap",
-                "url": "https://tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png",
-                "attribution": "&copy; OpenRailwayMap · OpenStreetMap contributors",
-                "maxZoom": 19
-            }
-        }
-    ];
-
     const baseLayers = {};
     const overlayLayers = {};
     let defaultLayer = null;
@@ -121,14 +110,6 @@ export function createMap(dom, options = {}) {
         if (!defaultLayer) {
             defaultLayer = layer;
         }
-    }
-    for (const tile of overlays) {
-        const [_, config] = Object.entries(tile)[0];
-        const layer = new TileLayer(config.url, {
-            maxZoom: config.maxZoom,
-            attribution: config.attribution
-        });
-        overlayLayers[config.name] = layer;
     }
 
     const map = new LeafletMap(dom, {
