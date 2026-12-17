@@ -39,6 +39,12 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
     for (const path_start_datetime of sorted_path_starts) {
         // load entire month worth of data
         const month = await loadMonth(new Date(path_start_datetime))
+        if (!month) {
+            console.warn(`Invalid activity start date '${path_start_datetime}'! Skipping...`);
+            overlay.textContent = `Loading ${loaded} / ${sorted_path_starts.length}` + failed ? ` (${failed} failed)` : "";
+            failed++
+            continue
+        }
 
         // find activity and session
         const activity = month.activity.find(item =>
@@ -48,7 +54,7 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
         );
         if (!activity) {
             console.warn(`No activity found with a session starting at '${path_start_datetime}'! Skipping...`);
-            overlay.textContent = `Loading ${loaded} / ${sorted_path_starts.length}`;
+            overlay.textContent = `Loading ${loaded} / ${sorted_path_starts.length}` + failed ? ` (${failed} failed)` : "";
             failed++;
             continue;
         }
@@ -96,7 +102,8 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
                 outline.setStyle({ weight: 8 }).bringToFront();
                 line.setStyle({ weight: 5 }).bringToFront();
                 overlay.style.whiteSpace = 'pre-wrap';
-                overlay.textContent = `Start: ${path_start_datetime}
+                overlay.textContent = `${session.extras.name}
+Start: ${path_start_datetime}
 Sport: ${session.sport}
 Duration: ${secondsToHourMinuteSecond(session.total_time)}
 Distance: ${(session.total_distance / 1000.0).toFixed(2)}km
@@ -129,11 +136,8 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
 
     if (loaded === 0) { window.close() }
 
-    overlay.textContent = failed ?
-        `Loading ${loaded} / ${sorted_path_starts.length} (${failed} failed)` :
-        `Loading ${loaded} / ${sorted_path_starts.length}`;
+    overlay.textContent = failed ? `Loading ${loaded} / ${sorted_path_starts.length} (${failed} failed)` : `Loading ${loaded} / ${sorted_path_starts.length}`;
     if (failed) {
-        overlay.textContent = `${loaded} Activities (${failed} failed)`
         setTimeout(() => overlay.textContent = `${loaded} Activities`, 3000)
     } else {
         overlay.textContent = `${loaded} Activities`
@@ -173,11 +177,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             new Date(session.time_range.start) - new Date(path_start_datetime) === 0
         )
     );
-    if (!activity) {
-        // console.warn(`No activity found with a session starting at '${path_start_datetime}'! Skipping...`);
-        // overlay.textContent = `Failed to load activity!`;
-        window.close()
-    }
+    if (!activity) { window.close() }
     const session = activity.sessions.find(session => new Date(session.time_range.start) - new Date(path_start_datetime) === 0);
 
     overlay.textContent = `${activity.extras.name || "Generic activity"}`
