@@ -58,6 +58,20 @@ export function createMap(dom, options = {}) {
                 "attribution": "&copy; <a href=\"https://stadiamaps.com/attribution/\">Stadia Maps</a> &copy; <a href=\"https://openmaptiles.org/\">OpenMapTiles</a> &copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors",
                 "maxZoom": 20
             }
+        }, {
+            "stadia-alidade-smooth-dark": {
+                "name": "Alidade Smooth Dark",
+                "url": "https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png",
+                "attribution": "&copy; <a href=\"https://stadiamaps.com/attribution/\">Stadia Maps</a> &copy; OpenMapTiles &copy; OpenStreetMap contributors",
+                "maxZoom": 20
+            }
+        }, {
+            "stadia-alidade-satellite": {
+                "name": "Alidade Satellite",
+                "url": "https://tiles.stadiamaps.com/tiles/alidade_satellite/{z}/{x}/{y}{r}.jpg",
+                "attribution": "&copy; CNES, Distribution Airbus DS, &copy; Airbus DS, &copy; PlanetObserver (Contains Copernicus Data) | &copy; <a href=\"https://stadiamaps.com/attribution/\">Stadia Maps</a> &copy; OpenMapTiles &copy; OpenStreetMap contributors",
+                "maxZoom": 20
+            }
         }
     ];
 
