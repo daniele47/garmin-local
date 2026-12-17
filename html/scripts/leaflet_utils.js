@@ -52,6 +52,13 @@ export function createMap(dom, options = {}) {
                 "maxZoom": 20
             }
         }, {
+            "stadia-osm-bright": {
+                "name": "Alidade OSM Bright",
+                "url": "https://tiles.stadiamaps.com/tiles/osm_bright/{z}/{x}/{y}{r}.png",
+                "attribution": "&copy; <a href=\"https://stadiamaps.com/attribution/\">Stadia Maps</a> &copy; <a href=\"https://openmaptiles.org/\">OpenMapTiles</a> &copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors",
+                "maxZoom": 20
+            }
+        }, {
             "stadia-alidade-smooth": {
                 "name": "Alidade Smooth",
                 "url": "https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png",
@@ -71,6 +78,20 @@ export function createMap(dom, options = {}) {
                 "url": "https://tiles.stadiamaps.com/tiles/alidade_satellite/{z}/{x}/{y}{r}.jpg",
                 "attribution": "&copy; CNES, Distribution Airbus DS, &copy; Airbus DS, &copy; PlanetObserver (Contains Copernicus Data) | &copy; <a href=\"https://stadiamaps.com/attribution/\">Stadia Maps</a> &copy; OpenMapTiles &copy; OpenStreetMap contributors",
                 "maxZoom": 20
+            }
+        }, {
+            "topplusopen-color": {
+                "name": "TopPlusOpen Color",
+                "url": "https://sgx.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web/default/WEBMERCATOR/{z}/{y}/{x}.png",
+                "attribution": "&copy; <a href=\"https://www.bkg.bund.de/\">BKG</a> (dl-de/by-2-0)",
+                "maxZoom": 18
+            }
+        }, {
+            "topplusopen-grey": {
+                "name": "TopPlusOpen Grey",
+                "url": "https://sgx.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_grau/default/WEBMERCATOR/{z}/{y}/{x}.png",
+                "attribution": "&copy; <a href=\"https://www.bkg.bund.de/\">BKG</a> (dl-de/by-2-0)",
+                "maxZoom": 18
             }
         }
     ];
