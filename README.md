@@ -22,7 +22,4 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ### useful links
 
-- Leaflet tile providers:
-    - [View examples](https://leaflet-extras.github.io/leaflet-providers/preview)
-    - [See how to use them](https://github.com/leaflet-extras/leaflet-providers/blob/master/leaflet-providers.js)
-    
+- [Map provider examples](https://leaflet-extras.github.io/leaflet-providers/preview)
