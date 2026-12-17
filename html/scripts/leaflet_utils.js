@@ -35,6 +35,29 @@ export function createMap(dom, options = {}) {
                 "attribution": "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors · <a href=\"https://www.cyclosm.org/\">CyclOSM</a>",
                 "maxZoom": 20
             }
+        },
+        {
+            "opnvkarte": {
+                "name": "ÖPNVKarte",
+                "url": "https://tile.memomaps.de/tilegen/{z}/{x}/{y}.png",
+                "attribution": "Map &copy; <a href=\"https://memomaps.de/\">memomaps.de</a> (CC-BY-SA) · &copy; OpenStreetMap contributors",
+                "maxZoom": 18
+            }
+        },
+        {
+            "queeniemella": {
+                "name": "Queeniemella",
+                "url": "https://basemap.queeniemella.cc/tiles/countries/{z}/{x}/{y}.png",
+                "attribution": "&copy; queeniemella &copy; OpenStreetMap contributors",
+                "maxZoom": 20
+            }
+        }, {
+            "stadia-alidade-smooth": {
+                "name": "Alidade Smooth",
+                "url": "https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png",
+                "attribution": "&copy; <a href=\"https://stadiamaps.com/attribution/\">Stadia Maps</a> &copy; <a href=\"https://openmaptiles.org/\">OpenMapTiles</a> &copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors",
+                "maxZoom": 20
+            }
         }
     ];
 
