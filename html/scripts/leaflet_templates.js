@@ -135,3 +135,5 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
         "restore_bounds": () => map.fitBounds(bounds, { padding: [30, 30] })
     }
 }
+
+export async function renderActivity(mapDomId, path_start_datetime) { }

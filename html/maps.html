@@ -25,9 +25,17 @@
 <body>
     <div id="map"></div>
     <script type="module">
-        import {renderActivities} from "./scripts/leaflet_templates.js"
+        import {renderActivity, renderActivities} from "./scripts/leaflet_templates.js"
         const start_times = JSON.parse(sessionStorage.getItem("selected_start_times") || "[]");
-        renderActivities("map", start_times);
+        if (start_times.length === 0) {
+            document.getElementById("map").innerHTML = '<div style="display: flex; justify-content: center; align-items: center; height: 100%; color: red; font-size:40px;">No activities to display!</div>'
+        }
+        else if (start_times.length === 1) {
+            renderActivity("map", start_times[0])
+        }
+        else {
+            renderActivities("map", start_times);
+        }
 
         function handleKeys(e) {
             // prevent bad input
