@@ -13,6 +13,9 @@ PORT="${PORT:-8080}"
 echo "Using address: 'http://$HOST:$PORT'"
 
 if [[ -v OPEN ]]; then
-    xdg-open "http://$HOST:$PORT" &
+    {
+        sleep 1
+        xdg-open "http://$HOST:$PORT"
+    } &
 fi
 python -m http.server -d "$SCRIPT_DIR/html" -b "$HOST" "$PORT"
