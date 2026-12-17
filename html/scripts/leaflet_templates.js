@@ -130,7 +130,12 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
     overlay.textContent = failed ?
         `Loading ${loaded} / ${sorted_path_starts.length} (${failed} failed)` :
         `Loading ${loaded} / ${sorted_path_starts.length}`;
-    setTimeout(() => overlay.textContent = `${loaded} Activities`, 3000);
+    if (failed) {
+        overlay.textContent = `${loaded} Activities (${failed} failed)`
+        setTimeout(() => overlay.textContent = `${loaded} Activities`, 3000)
+    } else {
+        overlay.textContent = `${loaded} Activities`
+    }
 
     // hacky hook for shortcuts!
     document.getElementById(mapDomId).actions = {
@@ -172,5 +177,5 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     }
     const session = activity.sessions.find(session => new Date(session.time_range.start) - new Date(path_start_datetime) === 0);
 
-    setTimeout(() => overlay.textContent = `${path_start_datetime} Activity`, 3000);
+    overlay.textContent = `${activity.extras.name || "Generic activity"}`
 }
