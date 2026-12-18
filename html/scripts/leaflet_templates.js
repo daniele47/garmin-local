@@ -215,17 +215,17 @@ class ActivityControls extends Control {
     }
     _makeGroup(title, html) {
         const g = DomUtil.create('div', 'group', this._panel);
-        Object.assign(g.style, { marginTop: g.previousSibling ? '12px' : '0' });
+        Object.assign(g.style, { marginTop: g.previousSibling ? '6px' : '0' });
         const h = DomUtil.create('h4', '', g);
         h.textContent = title;
         Object.assign(h.style, {
-            margin: '0 0 6px',
+            margin: '0 0 4px',
             fontSize: '12px',
             textTransform: 'uppercase',
             letterSpacing: '.06em',
             color: '#555',
             borderBottom: '1px solid #e5e5e5',
-            paddingBottom: '4px',
+            paddingBottom: '3px',
         });
         g.insertAdjacentHTML('beforeend', html);
         for (const label of g.querySelectorAll('label')) {
@@ -233,7 +233,7 @@ class ActivityControls extends Control {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
-                padding: '3px 0',
+                padding: '1px 0',
                 cursor: 'pointer',
                 userSelect: 'none',
             });

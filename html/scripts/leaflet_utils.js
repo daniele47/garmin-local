@@ -72,7 +72,7 @@ export function createMap(dom, options = {}) {
                 "attribution": "&copy; CNES, Distribution Airbus DS, &copy; Airbus DS, &copy; PlanetObserver (Contains Copernicus Data) | &copy; <a href=\"https://stadiamaps.com/attribution/\">Stadia Maps</a> &copy; OpenMapTiles &copy; OpenStreetMap contributors",
                 "maxZoom": 20
             }
-        }, 
+        },
         // {
         //     "topplusopen-color": {
         //         "name": "TopPlusOpen Color",
@@ -115,6 +115,23 @@ export function createMap(dom, options = {}) {
     map.attributionControl.setPrefix(false);
 
     new LayersControl(baseLayers, overlayLayers).addTo(map);
+    const list = map.getContainer().querySelector('.leaflet-control-layers-list');
+    if (list) {
+        const h = document.createElement('div');
+        h.textContent = 'Map layers';
+        Object.assign(h.style, {
+            margin: '0 0 6px',
+            padding: '0 12px 4px',
+            fontSize: '12px',
+            fontWeight: 'bold',
+            fontFamily: 'system-ui, sans-serif',
+            textTransform: 'uppercase',
+            letterSpacing: '.06em',
+            color: '#555',
+            borderBottom: '1px solid #e5e5e5',
+        });
+        list.prepend(h);
+    }
 
     maps.push(map);
     return map;
