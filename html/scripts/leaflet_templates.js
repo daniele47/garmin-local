@@ -159,7 +159,7 @@ function coloredPolyline(points, field, opts = {}) {
     const values = points.filter(p => p[field]).map(point => point[field]);
     if (values.length === 0) {
         const llpoints = points.map(p => [p.latitude, p.longitude]);
-        new Polyline(llpoints, { color: 'grey', weight: 3, ...opts }).addTo(group);
+        new Polyline(llpoints, { color: '#ccc', weight: 3, ...opts }).addTo(group);
         return group;
     }
     const min = Math.min(...values);
@@ -175,7 +175,7 @@ function coloredPolyline(points, field, opts = {}) {
         [1, [255, 0, 0]]
     ];
     const getColor = value => {
-        if (!Number.isFinite(value)) return 'grey';
+        if (!Number.isFinite(value)) return '#ccc';
         const t = max === min ? 0 : normFn((value - min) / (max - min));
         let i = 0;
         while (i < color_gradient.length - 2 && t > color_gradient[i + 1][0]) i++;
