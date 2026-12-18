@@ -118,7 +118,7 @@ export function createMap(dom, options = {}) {
     const list = map.getContainer().querySelector('.leaflet-control-layers-list');
     if (list) {
         const h = document.createElement('div');
-        h.textContent = 'Map layers';
+        h.textContent = 'Base map';
         Object.assign(h.style, {
             margin: '0 0 6px',
             padding: '0 12px 4px',

@@ -428,7 +428,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     const pretty = f => f.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
     if (default_field) {
         const radio_group = {
-            title: 'Color path by',
+            title: 'Path color',
             html: colorable_fields.map(f =>
                 `<label><input type="radio" name="colorBy" value="${f}"${f === default_field ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_colored_by('${f}')"> ${pretty(f)}</label>`
             ).join('')
@@ -438,7 +438,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     }
 
     marker_control.addGroup({
-        title: 'Markers',
+        title: 'Show markers',
         html: `<label><input type="checkbox" checked onchange="document.getElementById('${mapDomId}').actions.set_marker('start_end', this.checked)">Endpoints</label>`
     });
 }
