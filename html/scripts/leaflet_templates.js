@@ -1,6 +1,7 @@
 import { Control, DomUtil, DomEvent, LatLngBounds, Polyline, Icon, Marker, LatLng, LayerGroup } from '../vendor/leaflet/leaflet.js';
 import { createMap } from './leaflet_utils.js';
 import { loadMonth } from './utils_loader.js';
+import { secondsToHourMinuteSecond } from './utils_time.js';
 
 // paths = ["START-DATE", ...]
 // this allows me to lazy load it, instead of needing to load all at once!
@@ -340,13 +341,17 @@ export async function renderActivity(mapDomId, path_start_datetime) {
 `;
 
     // compute on activity
-    const data = Object.entries(activity.points).map(([timestamp, fields]) => ({ ...fields, timestamp }));
+    const data = Object.entries(activity.points).map(([timestamp, fields]) => ({ ...fields, timestamp: new Date(timestamp).getTime() }));
+    let acc = 0;
+    for (const point of data) {
+        if (Number.isFinite(point.distance)) acc += point.distance;
+        point.distance = acc;
+    }
     const filtered_data = data.filter(point => Number.isFinite(point.latitude) && Number.isFinite(point.longitude));
     const fields = ["none", ...new Set(filtered_data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value)).map(([key]) => key)))];
     const points = filtered_data.map(p => [p.latitude, p.longitude])
     const pathBounds = new LatLngBounds(points)
     new Polyline(points, { color: '#000', weight: 6, opacity: 1 }).addTo(map);
-    // const altitude_group = coloredPolyline(filtered_data, "altitude").addTo(map);
     map.fitBounds(pathBounds, { padding: [30, 30] })
 
     let fields_lines = {}
