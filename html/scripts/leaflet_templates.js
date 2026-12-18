@@ -388,4 +388,18 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         "list_colorable_by": () => fields,
         "set_colored_by": (field) => { color_by(field) }
     }
+
+    // setup control options
+    const colorable_fields = fields.filter(f => !['latitude', 'longitude', 'timestamp', 'distance'].includes(f));
+    const default_field = colorable_fields.includes('speed') ? 'speed' : colorable_fields[0];
+    if (default_field) {
+        const radio_group = {
+            title: 'Color path by',
+            html: colorable_fields.map(f =>
+                `<label><input type="radio" name="colorBy" value="${f}"${f === default_field ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_colored_by('${f}')"> ${f}</label>`
+            ).join('')
+        };
+        control.addGroup(radio_group);
+        color_by(default_field);
+    }
 }
