@@ -148,7 +148,14 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
     }
 }
 
-function coloredPolyline(points, field, map, opts = {}, normFn = t => t) {
+function coloredPolyline(points, field, map, opts = {}) {
+    const ATAN_SIGMOID = (p = 5, center = 0.5) => t => {
+        const a = Math.atan(-center * p);
+        const b = Math.atan((1 - center) * p);
+        return (
+            Math.atan((t - center) * p) - a
+        ) / (b - a);
+    };
     const values = points.filter(p => p[field]).map(point => point[field]);
     // if no valid field value, render whole line grey
     if (values.length === 0) {
@@ -158,12 +165,16 @@ function coloredPolyline(points, field, map, opts = {}, normFn = t => t) {
     }
     const min = Math.min(...values);
     const max = Math.max(...values);
+    const avg = values.reduce((mean, value, i) => mean + (value - mean) / (i + 1), 0);
+    const center = max === min ? 0.5 : (avg - min) / (max - min);
+    const normFn = ATAN_SIGMOID(5, center);
 
-    // Blue -> Green -> Yellow -> Red.
+    // Blue -> Cyan -> Green -> Yellow -> Red.
     const color_gradient = [
         [0, [0, 0, 255]],
-        [1 / 3, [0, 255, 0]],
-        [2 / 3, [255, 255, 0]],
+        [0.25, [0, 128, 128]],
+        [0.5, [0, 255, 0]],
+        [0.75, [255, 255, 0]],
         [1, [255, 0, 0]]
     ];
     const getColor = value => {
@@ -188,7 +199,6 @@ function coloredPolyline(points, field, map, opts = {}, normFn = t => t) {
         ).addTo(map);
     }
 }
-const PARAM_NORMFN_ATAN_SIGMOID = p => t => 0.5 + Math.atan((t - 0.5) * p) / (2 * Math.atan(p / 2));
 
 export async function renderActivity(mapDomId, path_start_datetime) {
     const map = createMap(mapDomId)
@@ -234,7 +244,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     const points = filtered_data.map(p => [p.latitude, p.longitude])
     const pathBounds = new LatLngBounds(points)
     new Polyline(points, { color: '#000', weight: 6, opacity: 1 }).addTo(map);
-    coloredPolyline(filtered_data, "speed", map, { weight: 3 }, PARAM_NORMFN_ATAN_SIGMOID(5))
+    coloredPolyline(filtered_data, "altitude", map)
     map.fitBounds(pathBounds, { padding: [30, 30] })
 
     // hacky hook for shortcuts!
