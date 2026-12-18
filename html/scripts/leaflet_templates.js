@@ -149,10 +149,11 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
 }
 
 export async function renderActivity(mapDomId, path_start_datetime) {
-    const map = createMap(mapDomId)
+    const map = createMap(mapDomId);
 
     const overlay = document.createElement('div');
-    overlay.textContent = `Loading activity...`;
+    overlay.textContent = 'Loading activity...';
+
     Object.assign(overlay.style, {
         position: 'absolute',
         top: '10px',
@@ -167,34 +168,126 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         borderRadius: '4px',
         pointerEvents: 'none',
     });
+
     document.getElementById(mapDomId).appendChild(overlay);
 
-    const month = await loadMonth(new Date(path_start_datetime))
-    if (!month) { window.close() }
+    const month = await loadMonth(new Date(path_start_datetime));
+
+    if (!month) {
+        window.close();
+        return;
+    }
+
     const activity = month.activity.find(item =>
         item.sessions.some(session =>
             new Date(session.time_range.start) - new Date(path_start_datetime) === 0
         )
     );
-    if (!activity) { window.close() }
 
-    const d = new Date(activity.sessions[0].time_range.start)
-    overlay.innerHTML = `
-  <div style="text-align: center;">
-    ${activity.extras.name || "Generic activity"}<br>
-    ${d.getDate()} ${d.toLocaleString('en-GB', { month: 'long' })} ${d.getFullYear()}
-  </div>
-`;
-
-    // compute on activity
-    const points = Object.values(activity.points).filter(point => point.latitude != null && point.longitude != null).map(point => [point.latitude, point.longitude])
-    const pathBounds = new LatLngBounds(points)
-    new Polyline(points, { color: '#000', weight: 6, opacity: 1 }).addTo(map);
-    new Polyline(points, { weight: 3 }).addTo(map)
-    map.fitBounds(pathBounds, { padding: [30, 30] })
-
-    // hacky hook for shortcuts!
-    document.getElementById(mapDomId).actions = {
-        "restore_bounds": () => map.fitBounds(pathBounds, { padding: [30, 30] })
+    if (!activity) {
+        window.close();
+        return;
     }
+
+    const d = new Date(activity.sessions[0].time_range.start);
+
+    overlay.innerHTML = `
+        <div style="text-align: center;">
+            ${activity.extras.name || "Generic activity"}<br>
+            ${d.getDate()} ${d.toLocaleString('en-GB', { month: 'long' })} ${d.getFullYear()}
+        </div>
+    `;
+
+    // Get GPS points, preserving their original order.
+    const points = Object.values(activity.points).filter(point =>
+        point.latitude != null && point.longitude != null
+    );
+    console.log(points)
+
+    if (points.length < 2) {
+        return;
+    }
+
+    // Calculate altitude range.
+    const altitudes = points
+        .map(point => point.altitude)
+        .filter(altitude => Number.isFinite(altitude));
+
+    const minAltitude = altitudes.length ? Math.min(...altitudes) : 0;
+    const maxAltitude = altitudes.length ? Math.max(...altitudes) : 0;
+
+    // Blue -> Green -> Yellow -> Red.
+    const gradient = [
+        [0, [0, 0, 255]],
+        [1 / 3, [0, 255, 0]],
+        [2 / 3, [255, 255, 0]],
+        [1, [255, 0, 0]]
+    ];
+
+    const getAltitudeColor = altitude => {
+        if (!Number.isFinite(altitude) || altitudes.length === 0) {
+            return '#888888';
+        }
+
+        const t = maxAltitude === minAltitude
+            ? 0
+            : (altitude - minAltitude) / (maxAltitude - minAltitude);
+
+        let i = 0;
+
+        while (i < gradient.length - 2 && t > gradient[i + 1][0]) {
+            i++;
+        }
+
+        const [t1, c1] = gradient[i];
+        const [t2, c2] = gradient[i + 1];
+
+        const ratio = (t - t1) / (t2 - t1);
+
+        const rgb = c1.map((c, j) =>
+            Math.round(c + (c2[j] - c) * ratio)
+        );
+
+        return `rgb(${rgb.join(',')})`;
+    };
+
+    const latLngs = points.map(point => [
+        point.latitude,
+        point.longitude
+    ]);
+
+    const pathBounds = new LatLngBounds(latLngs);
+
+    // Black outline underneath the route.
+    new Polyline(latLngs, {
+        color: '#000',
+        weight: 6,
+        opacity: 1
+    }).addTo(map);
+
+    // Draw altitude-colored segments.
+    points.slice(1).forEach((point, i) => {
+        const previous = points[i];
+
+        const altitude =
+            Number.isFinite(previous.altitude) &&
+                Number.isFinite(point.altitude)
+                ? (previous.altitude + point.altitude) / 2
+                : null;
+
+        new Polyline([
+            [previous.latitude, previous.longitude],
+            [point.latitude, point.longitude]
+        ], {
+            color: getAltitudeColor(altitude),
+            weight: 3
+        }).addTo(map);
+    });
+
+    map.fitBounds(pathBounds, { padding: [30, 30] });
+
+    // Shortcuts.
+    document.getElementById(mapDomId).actions = {
+        restore_bounds: () => map.fitBounds(pathBounds, { padding: [30, 30] })
+    };
 }
