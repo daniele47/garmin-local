@@ -148,6 +148,47 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
     }
 }
 
+function coloredPolyline(points, field, map, opts = {}) {
+    const values = points.filter(p => p[field]).map(point => point[field]);
+    // if no valid field value, render whole line grey
+    if (values.length === 0) {
+        const llpoints = points.map(p => [p.latitude, p.longitude]);
+        new Polyline(llpoints, { color: 'grey', width: 3, ...opts }).addTo(map);
+        return;
+    }
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+
+    // Blue -> Green -> Yellow -> Red.
+    const color_gradient = [
+        [0, [0, 0, 255]],
+        [1 / 3, [0, 255, 0]],
+        [2 / 3, [255, 255, 0]],
+        [1, [255, 0, 0]]
+    ];
+    const getColor = value => {
+        if (!Number.isFinite(value)) return 'grey';
+        const t = max === min ? 0 : (value - min) / (max - min);
+        let i = 0;
+        while (i < color_gradient.length - 2 && t > color_gradient[i + 1][0]) i++;
+        const [t1, c1] = color_gradient[i];
+        const [t2, c2] = color_gradient[i + 1];
+        const ratio = (t - t1) / (t2 - t1);
+        const rgb = c1.map((c, j) => Math.round(c + (c2[j] - c) * ratio));
+        return `rgb(${rgb.join(', ')})`;
+    };
+
+    // One colored polyline per consecutive point pair.
+    for (let i = 0; i < points.length - 1; i++) {
+        const previous = points[i];
+        const current = points[i + 1];
+        new Polyline(
+            [[previous.latitude, previous.longitude], [current.latitude, current.longitude]],
+            { color: getColor(previous[field]), weight: 3, ...opts }
+        ).addTo(map);
+    }
+}
+
 export async function renderActivity(mapDomId, path_start_datetime) {
     const map = createMap(mapDomId)
 
@@ -187,10 +228,12 @@ export async function renderActivity(mapDomId, path_start_datetime) {
 `;
 
     // compute on activity
-    const points = Object.values(activity.points).filter(point => point.latitude != null && point.longitude != null).map(point => [point.latitude, point.longitude])
+    const data = Object.entries(activity.points).map(([timestamp, fields]) => ({ ...fields, timestamp }));
+    const filtered_data = data.filter(point => Number.isFinite(point.latitude) && Number.isFinite(point.longitude));
+    const points = filtered_data.map(p => [p.latitude, p.longitude])
     const pathBounds = new LatLngBounds(points)
     new Polyline(points, { color: '#000', weight: 6, opacity: 1 }).addTo(map);
-    new Polyline(points, { weight: 3 }).addTo(map)
+    coloredPolyline(filtered_data, "altitude", map, { weight: 3 })
     map.fitBounds(pathBounds, { padding: [30, 30] })
 
     // hacky hook for shortcuts!
