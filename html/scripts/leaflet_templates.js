@@ -342,16 +342,27 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     // compute on activity
     const data = Object.entries(activity.points).map(([timestamp, fields]) => ({ ...fields, timestamp }));
     const filtered_data = data.filter(point => Number.isFinite(point.latitude) && Number.isFinite(point.longitude));
-    const fields = [...new Set(
-        filtered_data.flatMap(point =>
-            Object.entries(point).filter(([_, value]) => Number.isFinite(value)).map(([key]) => key)
-        )
-    )];
+    const fields = [...new Set(filtered_data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value)).map(([key]) => key)))];
     const points = filtered_data.map(p => [p.latitude, p.longitude])
     const pathBounds = new LatLngBounds(points)
     new Polyline(points, { color: '#000', weight: 6, opacity: 1 }).addTo(map);
-    const altitude_group = coloredPolyline(filtered_data, "altitude").addTo(map);
+    // const altitude_group = coloredPolyline(filtered_data, "altitude").addTo(map);
     map.fitBounds(pathBounds, { padding: [30, 30] })
+
+    let fields_lines = {}
+    let curr_field = ""
+    function color_by(field) {
+        if (field === curr_field) return
+        let old_cache = fields_lines[curr_field]
+        if (old_cache) map.removeLayer(old_cache)
+        curr_field = field
+        let cached = fields_lines[field]
+        if (!cached) {
+            cached = coloredPolyline(filtered_data, field);
+            fields_lines[field] = cached
+        }
+        cached.addTo(map)
+    }
 
     // TODO: EVENTUALLY ALLOW TOGGLING ON/OFF IN CONTROL BUTTON!
     function pinIcon(color, inner) {
@@ -373,6 +384,8 @@ export async function renderActivity(mapDomId, path_start_datetime) {
 
     // hacky hook for shortcuts!
     document.getElementById(mapDomId).actions = {
-        "restore_bounds": () => map.fitBounds(pathBounds, { padding: [30, 30] })
+        "restore_bounds": () => map.fitBounds(pathBounds, { padding: [30, 30] }),
+        "list_colorable_by": () => fields,
+        "set_colored_by": (field) => { color_by(field) }
     }
 }
