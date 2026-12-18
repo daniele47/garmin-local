@@ -301,9 +301,11 @@ class ActivityControls extends Control {
     }
 }
 
+const COLOR_BUTTON = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"><defs><linearGradient id="bh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#c2c2c2"/></linearGradient><linearGradient id="bb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8d8d8"/><stop offset="1" stop-color="#9e9e9e"/></linearGradient><filter id="bs" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity="0.25"/></filter></defs><g filter="url(#bs)"><path d="M4 20c0-2 1-3 2.5-3.5L18 5c.7-.7 1.9-.7 2.6 0l.4.4c.7.7.7 1.9 0 2.6L9.5 19.5C9 21 8 22 6 22c-1 0-2-.5-2-2z" fill="url(#bh)" stroke="#666" stroke-width="1"/><path d="M15.5 7.5l3 3" stroke="#666" stroke-width="1"/></g></svg>';
+
 export async function renderActivity(mapDomId, path_start_datetime) {
     const map = createMap(mapDomId)
-    const control = new ActivityControls().addTo(map)
+    const color_control = new ActivityControls({ icon: COLOR_BUTTON }).addTo(map)
 
     const overlay = document.createElement('div');
     overlay.textContent = `Loading activity...`;
@@ -407,7 +409,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
                 `<label><input type="radio" name="colorBy" value="${f}"${f === default_field ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_colored_by('${f}')"> ${pretty(f)}</label>`
             ).join('')
         };
-        control.addGroup(radio_group);
+        color_control.addGroup(radio_group);
         color_by(default_field);
     }
 }
