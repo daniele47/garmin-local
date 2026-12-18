@@ -396,18 +396,23 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     }
     const first = filtered_data[0];
     const last = filtered_data[filtered_data.length - 1];
-    const markers_group = new LayerGroup().addTo(map);
+    const markers_group = new LayerGroup()
     new Marker(new LatLng(first.latitude, first.longitude), { icon: pinIcon('#2ecc40', `<polygon points="10,8 10,17 17,12.5" fill="#fff"/>`) }).addTo(markers_group);
     new Marker(new LatLng(last.latitude, last.longitude), { icon: pinIcon('#e74c3c', `<rect x="9" y="8" width="7" height="9" fill="#fff"/>`) }).addTo(markers_group);
 
-    // hacky hook for shortcuts!
+    // setup markers
     const marker_types = {
         start_end: markers_group,
     };
     const marker_state = {
-        start_end: false,
+        start_end: true,
     };
+    for (const [type, group] of Object.entries(marker_types)) {
+        if (marker_state[type]) group.addTo(map);
+        else map.removeLayer(group);
+    }
 
+    // hacky hook for shortcuts!
     document.getElementById(mapDomId).actions = {
         "restore_bounds": () => map.fitBounds(pathBounds, { padding: [30, 30] }),
         "list_colorable_by": () => fields,
@@ -439,6 +444,6 @@ export async function renderActivity(mapDomId, path_start_datetime) {
 
     marker_control.addGroup({
         title: 'Show markers',
-        html: `<label><input type="checkbox" checked onchange="document.getElementById('${mapDomId}').actions.set_marker('start_end', this.checked)">Endpoints</label>`
+        html: `<label><input type="checkbox"${marker_state.start_end ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('start_end', this.checked)">Endpoints</label>`
     });
 }
