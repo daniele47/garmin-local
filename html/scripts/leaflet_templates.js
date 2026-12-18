@@ -1,4 +1,4 @@
-import { LatLngBounds, Polyline, Marker, DivIcon } from '../vendor/leaflet/leaflet.js';
+import { LatLngBounds, Polyline } from '../vendor/leaflet/leaflet.js';
 import { createMap } from './leaflet_utils.js';
 import { loadMonth } from './utils_loader.js';
 
@@ -241,6 +241,11 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     // compute on activity
     const data = Object.entries(activity.points).map(([timestamp, fields]) => ({ ...fields, timestamp }));
     const filtered_data = data.filter(point => Number.isFinite(point.latitude) && Number.isFinite(point.longitude));
+    const fields = [...new Set(
+        filtered_data.flatMap(point =>
+            Object.entries(point).filter(([_, value]) => Number.isFinite(value)).map(([key]) => key)
+        )
+    )];
     const points = filtered_data.map(p => [p.latitude, p.longitude])
     const pathBounds = new LatLngBounds(points)
     new Polyline(points, { color: '#000', weight: 6, opacity: 1 }).addTo(map);
