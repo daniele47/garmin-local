@@ -381,7 +381,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         cached.addTo(map)
     }
 
-    // TODO: EVENTUALLY ALLOW TOGGLING ON/OFF IN CONTROL BUTTON!
+    // start/end markers
     function pinIcon(color, inner) {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="25" height="41" viewBox="0 0 25 41">
         <path d="M12.5 0C5.6 0 0 5.6 0 12.5C0 21.9 12.5 41 12.5 41S25 21.9 25 12.5C25 5.6 19.4 0 12.5 0Z" fill="${color}" stroke="#000" stroke-opacity="0.3" stroke-width="1"/>
@@ -396,14 +396,30 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     }
     const first = filtered_data[0];
     const last = filtered_data[filtered_data.length - 1];
-    new Marker(new LatLng(first.latitude, first.longitude), { icon: pinIcon('#2ecc40', `<polygon points="10,8 10,17 17,12.5" fill="#fff"/>`) }).addTo(map);
-    new Marker(new LatLng(last.latitude, last.longitude), { icon: pinIcon('#e74c3c', `<rect x="9" y="8" width="7" height="9" fill="#fff"/>`) }).addTo(map);
+    const markers_group = new LayerGroup().addTo(map);
+    new Marker(new LatLng(first.latitude, first.longitude), { icon: pinIcon('#2ecc40', `<polygon points="10,8 10,17 17,12.5" fill="#fff"/>`) }).addTo(markers_group);
+    new Marker(new LatLng(last.latitude, last.longitude), { icon: pinIcon('#e74c3c', `<rect x="9" y="8" width="7" height="9" fill="#fff"/>`) }).addTo(markers_group);
 
     // hacky hook for shortcuts!
+    const marker_types = {
+        start_end: markers_group,
+    };
+    const marker_state = {
+        start_end: false,
+    };
+
     document.getElementById(mapDomId).actions = {
         "restore_bounds": () => map.fitBounds(pathBounds, { padding: [30, 30] }),
         "list_colorable_by": () => fields,
-        "set_colored_by": (field) => { color_by(field) }
+        "set_colored_by": (field) => { color_by(field) },
+        "set_marker": (type, value) => {
+            const group = marker_types[type];
+            if (!group) return;
+            const next = value === null ? !marker_state[type] : value;
+            marker_state[type] = next;
+            if (next) group.addTo(map);
+            else map.removeLayer(group);
+        },
     }
 
     // setup control options
@@ -420,4 +436,9 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         color_control.addGroup(radio_group);
         color_by(default_field);
     }
+
+    marker_control.addGroup({
+        title: 'Markers',
+        html: `<label><input type="checkbox" checked onchange="document.getElementById('${mapDomId}').actions.set_marker('start_end', this.checked)">Endpoints</label>`
+    });
 }
