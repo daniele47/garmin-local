@@ -1,4 +1,4 @@
-import { LatLngBounds, Polyline } from '../vendor/leaflet/leaflet.js';
+import { Control, DomUtil, DomEvent, LatLngBounds, Polyline } from '../vendor/leaflet/leaflet.js';
 import { createMap } from './leaflet_utils.js';
 import { loadMonth } from './utils_loader.js';
 
@@ -200,8 +200,116 @@ function coloredPolyline(points, field, map, opts = {}) {
     }
 }
 
+
+// --- the control (module-level, reused) ---
+class ActivityControls extends Control {
+    static defaultOptions = { position: 'topright' };
+    onAdd(map) {
+        const container = DomUtil.create('div', 'my-control');
+        DomEvent.disableClickPropagation(container);
+        const ref = map.getContainer().querySelector('.leaflet-control-layers');
+        const refToggle = ref?.querySelector('.leaflet-control-layers-toggle');
+        const cs = ref ? getComputedStyle(ref) : null;
+        const csToggle = refToggle ? getComputedStyle(refToggle) : null;
+        const size = csToggle?.width || '44px';
+        const bigSize = `${parseFloat(size) + 4}px`;
+        const border = '2px solid rgba(0,0,0,0.15)';
+        const look = {
+            background: '#fff',
+            backgroundClip: 'padding-box',
+            borderRadius: cs?.borderRadius || '5px',
+            border,
+            boxSizing: 'border-box',
+        };
+        Object.assign(container.style, {
+            position: 'relative',
+            width: bigSize,
+            height: bigSize,
+        });
+        const icon = DomUtil.create('div', 'my-control-icon', container);
+        icon.textContent = '⚙';
+        Object.assign(icon.style, {
+            position: 'absolute',
+            inset: '0',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: '21px',
+            cursor: 'pointer',
+            userSelect: 'none',
+            ...look,
+        });
+        const panel = DomUtil.create('div', 'my-panel', container);
+        Object.assign(panel.style, {
+            position: 'absolute',
+            top: '0',
+            right: '0',
+            display: 'none',
+            padding: '10px 12px',
+            width: 'max-content',
+            font: '13px/1.4 system-ui, sans-serif',
+            color: cs?.color || '#333',
+            zIndex: '1000',
+            ...look,
+        });
+        const makeGroup = (title, html) => {
+            const g = DomUtil.create('div', 'group', panel);
+            Object.assign(g.style, { marginTop: g.previousSibling ? '12px' : '0' });
+            const h = DomUtil.create('h4', '', g);
+            h.textContent = title;
+            Object.assign(h.style, {
+                margin: '0 0 6px',
+                fontSize: '12px',
+                textTransform: 'uppercase',
+                letterSpacing: '.06em',
+                color: '#555',
+                borderBottom: '1px solid #e5e5e5',
+                paddingBottom: '4px',
+            });
+            g.insertAdjacentHTML('beforeend', html);
+            for (const label of g.querySelectorAll('label')) {
+                Object.assign(label.style, {
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '3px 0',
+                    cursor: 'pointer',
+                    userSelect: 'none',
+                });
+            }
+        };
+        makeGroup('Color path by', `
+            <label><input type="radio" name="colorBy" checked> Speed</label>
+            <label><input type="radio" name="colorBy"> Elevation</label>
+            <label><input type="radio" name="colorBy"> Heart rate</label>
+            <label><input type="radio" name="colorBy"> Pace</label>
+        `);
+        makeGroup('Show on map', `
+            <label><input type="checkbox" checked> Laps</label>
+            <label><input type="checkbox" checked> Sessions</label>
+            <label><input type="checkbox"> Pauses</label>
+            <label><input type="checkbox"> Stopped</label>
+        `);
+        makeGroup('Markers & labels', `
+            <label><input type="checkbox"> Kilometer markers</label>
+            <label><input type="checkbox" checked> Start / end</label>
+            <label><input type="checkbox"> Direction arrows</label>
+        `);
+        container.addEventListener('mouseenter', () => {
+            panel.style.display = 'block';
+            icon.style.display = 'none';
+        });
+        container.addEventListener('mouseleave', () => {
+            panel.style.display = 'none';
+            icon.style.display = 'flex';
+        });
+        return container;
+    }
+}
+
 export async function renderActivity(mapDomId, path_start_datetime) {
     const map = createMap(mapDomId)
+    map.addControl(new ActivityControls());
 
     const overlay = document.createElement('div');
     overlay.textContent = `Loading activity...`;
