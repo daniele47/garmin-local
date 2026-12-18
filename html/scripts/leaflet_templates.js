@@ -1,4 +1,4 @@
-import { Control, DomUtil, DomEvent, LatLngBounds, Polyline, Icon, Marker, LatLng } from '../vendor/leaflet/leaflet.js';
+import { Control, DomUtil, DomEvent, LatLngBounds, Polyline, Icon, Marker, LatLng, LayerGroup } from '../vendor/leaflet/leaflet.js';
 import { createMap } from './leaflet_utils.js';
 import { loadMonth } from './utils_loader.js';
 
@@ -148,28 +148,25 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
     }
 }
 
-function coloredPolyline(points, field, map, opts = {}) {
+
+function coloredPolyline(points, field, opts = {}) {
+    const group = new LayerGroup();
     const ATAN_SIGMOID = (p = 5, center = 0.5) => t => {
         const a = Math.atan(-center * p);
         const b = Math.atan((1 - center) * p);
-        return (
-            Math.atan((t - center) * p) - a
-        ) / (b - a);
+        return (Math.atan((t - center) * p) - a) / (b - a);
     };
     const values = points.filter(p => p[field]).map(point => point[field]);
-    // if no valid field value, render whole line grey
     if (values.length === 0) {
         const llpoints = points.map(p => [p.latitude, p.longitude]);
-        new Polyline(llpoints, { color: 'grey', width: 3, ...opts }).addTo(map);
-        return;
+        new Polyline(llpoints, { color: 'grey', weight: 3, ...opts }).addTo(group);
+        return group;
     }
     const min = Math.min(...values);
     const max = Math.max(...values);
     const avg = values.reduce((mean, value, i) => mean + (value - mean) / (i + 1), 0);
     const center = max === min ? 0.5 : (avg - min) / (max - min);
     const normFn = ATAN_SIGMOID(5, center);
-
-    // Blue -> Cyan -> Green -> Yellow -> Red.
     const color_gradient = [
         [0, [0, 0, 255]],
         [0.25, [0, 128, 128]],
@@ -188,16 +185,15 @@ function coloredPolyline(points, field, map, opts = {}) {
         const rgb = c1.map((c, j) => Math.round(c + (c2[j] - c) * ratio));
         return `rgb(${rgb.join(', ')})`;
     };
-
-    // One colored polyline per consecutive point pair.
     for (let i = 0; i < points.length - 1; i++) {
         const previous = points[i];
         const current = points[i + 1];
         new Polyline(
             [[previous.latitude, previous.longitude], [current.latitude, current.longitude]],
             { color: getColor(previous[field]), weight: 3, ...opts }
-        ).addTo(map);
+        ).addTo(group);
     }
+    return group;
 }
 
 
@@ -354,7 +350,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     const points = filtered_data.map(p => [p.latitude, p.longitude])
     const pathBounds = new LatLngBounds(points)
     new Polyline(points, { color: '#000', weight: 6, opacity: 1 }).addTo(map);
-    coloredPolyline(filtered_data, "altitude", map)
+    const altitude_group = coloredPolyline(filtered_data, "altitude").addTo(map);
     map.fitBounds(pathBounds, { padding: [30, 30] })
 
     // TODO: EVENTUALLY ALLOW TOGGLING ON/OFF IN CONTROL BUTTON!
