@@ -399,11 +399,12 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     // setup control options
     const colorable_fields = fields.filter(f => !['latitude', 'longitude', 'timestamp', 'distance'].includes(f));
     const default_field = colorable_fields.includes('speed') ? 'speed' : colorable_fields[0];
+    const pretty = f => f.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
     if (default_field) {
         const radio_group = {
             title: 'Color path by',
             html: colorable_fields.map(f =>
-                `<label><input type="radio" name="colorBy" value="${f}"${f === default_field ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_colored_by('${f}')"> ${f}</label>`
+                `<label><input type="radio" name="colorBy" value="${f}"${f === default_field ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_colored_by('${f}')"> ${pretty(f)}</label>`
             ).join('')
         };
         control.addGroup(radio_group);
