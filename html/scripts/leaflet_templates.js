@@ -201,9 +201,47 @@ function coloredPolyline(points, field, map, opts = {}) {
 }
 
 
-// --- the control (module-level, reused) ---
 class ActivityControls extends Control {
     static defaultOptions = { position: 'topright' };
+    constructor(options) {
+        super(options);
+        this.groups = [];
+    }
+    addGroup(group) {
+        this.groups.push(group);
+        if (this._panel) this._makeGroup(group.title, group.html);
+        return this;
+    }
+    addGroups(groups) {
+        for (const group of groups) this.addGroup(group);
+        return this;
+    }
+    _makeGroup(title, html) {
+        const g = DomUtil.create('div', 'group', this._panel);
+        Object.assign(g.style, { marginTop: g.previousSibling ? '12px' : '0' });
+        const h = DomUtil.create('h4', '', g);
+        h.textContent = title;
+        Object.assign(h.style, {
+            margin: '0 0 6px',
+            fontSize: '12px',
+            textTransform: 'uppercase',
+            letterSpacing: '.06em',
+            color: '#555',
+            borderBottom: '1px solid #e5e5e5',
+            paddingBottom: '4px',
+        });
+        g.insertAdjacentHTML('beforeend', html);
+        for (const label of g.querySelectorAll('label')) {
+            Object.assign(label.style, {
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '3px 0',
+                cursor: 'pointer',
+                userSelect: 'none',
+            });
+        }
+    }
     onAdd(map) {
         const container = DomUtil.create('div', 'my-control');
         DomEvent.disableClickPropagation(container);
@@ -252,49 +290,8 @@ class ActivityControls extends Control {
             zIndex: '1000',
             ...look,
         });
-        const makeGroup = (title, html) => {
-            const g = DomUtil.create('div', 'group', panel);
-            Object.assign(g.style, { marginTop: g.previousSibling ? '12px' : '0' });
-            const h = DomUtil.create('h4', '', g);
-            h.textContent = title;
-            Object.assign(h.style, {
-                margin: '0 0 6px',
-                fontSize: '12px',
-                textTransform: 'uppercase',
-                letterSpacing: '.06em',
-                color: '#555',
-                borderBottom: '1px solid #e5e5e5',
-                paddingBottom: '4px',
-            });
-            g.insertAdjacentHTML('beforeend', html);
-            for (const label of g.querySelectorAll('label')) {
-                Object.assign(label.style, {
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    padding: '3px 0',
-                    cursor: 'pointer',
-                    userSelect: 'none',
-                });
-            }
-        };
-        makeGroup('Color path by', `
-            <label><input type="radio" name="colorBy" checked> Speed</label>
-            <label><input type="radio" name="colorBy"> Elevation</label>
-            <label><input type="radio" name="colorBy"> Heart rate</label>
-            <label><input type="radio" name="colorBy"> Pace</label>
-        `);
-        makeGroup('Show on map', `
-            <label><input type="checkbox" checked> Laps</label>
-            <label><input type="checkbox" checked> Sessions</label>
-            <label><input type="checkbox"> Pauses</label>
-            <label><input type="checkbox"> Stopped</label>
-        `);
-        makeGroup('Markers & labels', `
-            <label><input type="checkbox"> Kilometer markers</label>
-            <label><input type="checkbox" checked> Start / end</label>
-            <label><input type="checkbox"> Direction arrows</label>
-        `);
+        this._panel = panel;
+        for (const group of this.groups) this._makeGroup(group.title, group.html);
         container.addEventListener('mouseenter', () => {
             panel.style.display = 'block';
             icon.style.display = 'none';
@@ -309,7 +306,7 @@ class ActivityControls extends Control {
 
 export async function renderActivity(mapDomId, path_start_datetime) {
     const map = createMap(mapDomId)
-    map.addControl(new ActivityControls());
+    const control = new ActivityControls().addTo(map)
 
     const overlay = document.createElement('div');
     overlay.textContent = `Loading activity...`;
