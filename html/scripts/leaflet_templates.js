@@ -292,10 +292,15 @@ class ActivityControls extends Control {
         container.addEventListener('mouseenter', () => {
             panel.style.display = 'block';
             icon.style.display = 'none';
+            const r = panel.getBoundingClientRect();
+            container.style.width = r.width + 'px';
+            container.style.height = r.height + 'px';
         });
         container.addEventListener('mouseleave', () => {
             panel.style.display = 'none';
             icon.style.display = 'flex';
+            container.style.width = bigSize;
+            container.style.height = bigSize;
         });
         return container;
     }
