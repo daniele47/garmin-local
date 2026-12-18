@@ -148,7 +148,7 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
     }
 }
 
-function coloredPolyline(points, field, map, opts = {}) {
+function coloredPolyline(points, field, map, opts = {}, normFn = t => t) {
     const values = points.filter(p => p[field]).map(point => point[field]);
     // if no valid field value, render whole line grey
     if (values.length === 0) {
@@ -168,7 +168,7 @@ function coloredPolyline(points, field, map, opts = {}) {
     ];
     const getColor = value => {
         if (!Number.isFinite(value)) return 'grey';
-        const t = max === min ? 0 : (value - min) / (max - min);
+        const t = max === min ? 0 : normFn((value - min) / (max - min));
         let i = 0;
         while (i < color_gradient.length - 2 && t > color_gradient[i + 1][0]) i++;
         const [t1, c1] = color_gradient[i];
@@ -188,6 +188,7 @@ function coloredPolyline(points, field, map, opts = {}) {
         ).addTo(map);
     }
 }
+const PARAM_NORMFN_ATAN_SIGMOID = p => t => 0.5 + Math.atan((t - 0.5) * p) / (2 * Math.atan(p / 2));
 
 export async function renderActivity(mapDomId, path_start_datetime) {
     const map = createMap(mapDomId)
@@ -233,7 +234,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     const points = filtered_data.map(p => [p.latitude, p.longitude])
     const pathBounds = new LatLngBounds(points)
     new Polyline(points, { color: '#000', weight: 6, opacity: 1 }).addTo(map);
-    coloredPolyline(filtered_data, "altitude", map, { weight: 3 })
+    coloredPolyline(filtered_data, "speed", map, { weight: 3 }, PARAM_NORMFN_ATAN_SIGMOID(5))
     map.fitBounds(pathBounds, { padding: [30, 30] })
 
     // hacky hook for shortcuts!
