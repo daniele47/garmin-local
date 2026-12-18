@@ -199,7 +199,7 @@ function coloredPolyline(points, field, opts = {}) {
 
 
 class ActivityControls extends Control {
-    static defaultOptions = { position: 'topright' };
+    static defaultOptions = { position: 'topright', icon: '⚙' };
     constructor(options) {
         super(options);
         this.groups = [];
@@ -262,7 +262,7 @@ class ActivityControls extends Control {
             height: bigSize,
         });
         const icon = DomUtil.create('div', 'my-control-icon', container);
-        icon.textContent = '⚙';
+        icon.innerHTML = this.options.icon;
         Object.assign(icon.style, {
             position: 'absolute',
             inset: '0',
