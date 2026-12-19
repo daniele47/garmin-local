@@ -342,14 +342,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         )
     );
     if (!activity) { window.close() }
-
-    const d = new Date(activity.sessions[0].time_range.start)
-    overlay.innerHTML = `
-  <div style="text-align: center;">
-    ${activity.extras.name || "Generic activity"}<br>
-    ${d.getDate()} ${d.toLocaleString('en-GB', { month: 'long' })} ${d.getFullYear()}
-  </div>
-`;
+    overlay.remove()
 
     // compute on activity
     const data = Object.entries(activity.points).map(([timestamp, fields]) => ({ ...fields, timestamp: new Date(timestamp).getTime() }));
