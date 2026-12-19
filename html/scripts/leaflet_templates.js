@@ -440,9 +440,35 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         });
     }
     const pauses_group = new LayerGroup()
-    for (const [index, pause] of activity.pauses.entries()) {
+    for (const pause of activity.pauses) {
         const first_point = filtered_data.find(e => e.timestamp >= new Date(pause.time_range.start))
-        new Marker(new LatLng(first_point.latitude, first_point.longitude), { icon: pauseIcon(index + 1) }).addTo(pauses_group)
+        new Marker(new LatLng(first_point.latitude, first_point.longitude), { icon: pauseIcon() }).addTo(pauses_group)
+    }
+
+    // stopped markers
+    function stopIcon() {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="25" height="41" viewBox="0 0 25 41">
+        <path d="M12.5 0C5.6 0 0 5.6 0 12.5C0 21.9 12.5 41 12.5 41S25 21.9 25 12.5C25 5.6 19.4 0 12.5 0Z" fill="#8e44ad" stroke="#000" stroke-opacity="0.3" stroke-width="1"/>
+        <rect x="9" y="7" width="7" height="10" fill="#fff"/>
+    </svg>`;
+        return new Icon({
+            iconUrl: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg),
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+        });
+    }
+    const stopped_group = new LayerGroup().addTo(map);
+    let was_stopped = false;
+    for (const point of filtered_data) {
+        if (point.speed === 0) {
+            if (!was_stopped) {
+                new Marker(new LatLng(point.latitude, point.longitude), { icon: stopIcon() }).addTo(stopped_group);
+                was_stopped = true;
+            }
+        } else if (Number.isFinite(point.speed)) {
+            was_stopped = false;
+        }
     }
 
     // setup markers
@@ -450,11 +476,13 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         start_end: markers_group,
         laps: laps_group,
         pauses: pauses_group,
+        stops: stopped_group,
     };
     const marker_state = {
         start_end: true,
         laps: false,
         pauses: false,
+        stops: false,
     };
     for (const [type, group] of Object.entries(marker_types)) {
         if (marker_state[type]) group.addTo(map);
@@ -497,6 +525,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
 <label><input type="checkbox"${marker_state.start_end ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('start_end', this.checked)">Endpoints</label>
 <label><input type="checkbox"${marker_state.laps ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('laps', this.checked)">Laps</label>
 <label><input type="checkbox"${marker_state.pauses ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('pauses', this.checked)">Pauses</label>
+<label><input type="checkbox"${marker_state.stops ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('stops', this.checked)">Stops</label>
 `
     });
 }
