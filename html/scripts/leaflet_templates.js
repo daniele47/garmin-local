@@ -206,21 +206,15 @@ class OptionsPanel {
         this._build();
     }
     _build() {
-        const wrap = document.createElement('div');
-        Object.assign(wrap.style, {
-            position: 'absolute',
-            top: '8px',
-            right: '8px',
-            zIndex: '1000',
-            font: '13px/1.4 system-ui, sans-serif',
-            color: '#333',
-        });
-        this.map.getContainer().appendChild(wrap);
-        this._wrap = wrap;
+        const mapEl = this.map.getContainer();
 
         this._btn = document.createElement('div');
         this._btn.innerHTML = this.icon;
         Object.assign(this._btn.style, {
+            position: 'absolute',
+            top: '8px',
+            right: '8px',
+            zIndex: '1000',
             width: '44px',
             height: '44px',
             display: 'flex',
@@ -235,40 +229,45 @@ class OptionsPanel {
             fontSize: '21px',
         });
         this._btn.addEventListener('click', (e) => { e.stopPropagation(); this.open(); });
-        wrap.appendChild(this._btn);
+        mapEl.appendChild(this._btn);
 
         this._panel = document.createElement('div');
         Object.assign(this._panel.style, {
+            position: 'absolute',
+            top: '0',
+            right: '0',
+            bottom: '0',
+            width: '280px',
+            zIndex: '1001',
             display: 'none',
-            position: 'relative',
             background: '#fff',
-            border: '2px solid rgba(0,0,0,0.15)',
-            borderRadius: '5px',
+            borderLeft: '2px solid rgba(0,0,0,0.15)',
             boxSizing: 'border-box',
             padding: '10px 12px',
-            width: '280px',
-            maxHeight: '70vh',
             overflowY: 'auto',
-            backgroundClip: 'padding-box',
+            font: '13px/1.4 system-ui, sans-serif',
+            color: '#333',
         });
         this._panel.addEventListener('click', (e) => e.stopPropagation());
-        wrap.appendChild(this._panel);
+        mapEl.appendChild(this._panel);
 
         const close = document.createElement('div');
         close.textContent = '✕';
         Object.assign(close.style, {
             position: 'absolute',
-            top: '4px',
-            right: '6px',
+            top: '8px',
+            right: '10px',
             cursor: 'pointer',
-            fontSize: '14px',
+            fontSize: '16px',
             color: '#555',
             lineHeight: '1',
+            zIndex: '1',
         });
         close.addEventListener('click', (e) => { e.stopPropagation(); this.close(); });
         this._panel.appendChild(close);
 
         this._groups = document.createElement('div');
+        Object.assign(this._groups.style, { marginTop: '4px' });
         this._panel.appendChild(this._groups);
 
         this.map.getContainer().addEventListener('click', () => this.close());
