@@ -420,8 +420,8 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         });
     }
     const laps_group = new LayerGroup()
-    for (const [index, lap] of activity.laps.entries()) {
-        const first_point = filtered_data.find(e => e.timestamp >= new Date(lap.time_range.start))
+    for (const [index, lap] of activity.laps.slice(0, -1).entries()) {
+        const first_point = filtered_data.find(e => e.timestamp >= new Date(lap.time_range.end))
         new Marker(new LatLng(first_point.latitude, first_point.longitude), { icon: lapIcon(index + 1) }).addTo(laps_group)
     }
 
