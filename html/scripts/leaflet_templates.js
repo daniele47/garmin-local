@@ -425,14 +425,36 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         new Marker(new LatLng(first_point.latitude, first_point.longitude), { icon: lapIcon(index + 1) }).addTo(laps_group)
     }
 
+    // pause markers
+    function pauseIcon() {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="25" height="41" viewBox="0 0 25 41">
+        <path d="M12.5 0C5.6 0 0 5.6 0 12.5C0 21.9 12.5 41 12.5 41S25 21.9 25 12.5C25 5.6 19.4 0 12.5 0Z" fill="#f39c12" stroke="#000" stroke-opacity="0.3" stroke-width="1"/>
+        <rect x="9" y="7" width="2.5" height="10" fill="#fff"/>
+        <rect x="13.5" y="7" width="2.5" height="10" fill="#fff"/>
+    </svg>`;
+        return new Icon({
+            iconUrl: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg),
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+        });
+    }
+    const pauses_group = new LayerGroup()
+    for (const [index, pause] of activity.pauses.entries()) {
+        const first_point = filtered_data.find(e => e.timestamp >= new Date(pause.time_range.start))
+        new Marker(new LatLng(first_point.latitude, first_point.longitude), { icon: pauseIcon(index + 1) }).addTo(pauses_group)
+    }
+
     // setup markers
     const marker_types = {
         start_end: markers_group,
         laps: laps_group,
+        pauses: pauses_group,
     };
     const marker_state = {
         start_end: true,
         laps: false,
+        pauses: false,
     };
     for (const [type, group] of Object.entries(marker_types)) {
         if (marker_state[type]) group.addTo(map);
@@ -474,6 +496,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         html: `
 <label><input type="checkbox"${marker_state.start_end ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('start_end', this.checked)">Endpoints</label>
 <label><input type="checkbox"${marker_state.laps ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('laps', this.checked)">Laps</label>
+<label><input type="checkbox"${marker_state.pauses ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('pauses', this.checked)">Pauses</label>
 `
     });
 }
