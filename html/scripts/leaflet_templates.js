@@ -232,6 +232,7 @@ class OptionsPanel {
         mapEl.appendChild(this._btn);
 
         this._panel = document.createElement('div');
+        this._panel.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
         Object.assign(this._panel.style, {
             position: 'absolute',
             top: '0',
