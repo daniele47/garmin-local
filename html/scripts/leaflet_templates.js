@@ -400,12 +400,39 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     new Marker(new LatLng(first.latitude, first.longitude), { icon: pinIcon('#2ecc40', `<polygon points="10,8 10,17 17,12.5" fill="#fff"/>`) }).addTo(markers_group);
     new Marker(new LatLng(last.latitude, last.longitude), { icon: pinIcon('#e74c3c', `<rect x="9" y="8" width="7" height="9" fill="#fff"/>`) }).addTo(markers_group);
 
+    // laps markers
+    function lapIcon(number) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10.5" fill="#fff" stroke="#000" stroke-width="1.5" />
+        <text x="12" y="12"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="#000"
+            font-size="12"
+            font-weight="bold"
+            font-family="Arial, sans-serif">${number}</text>
+    </svg>`;
+
+        return new Icon({
+            iconUrl: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg),
+            iconSize: [24, 24],
+            iconAnchor: [12, 12],
+        });
+    }
+    const laps_group = new LayerGroup()
+    for (const [index, lap] of activity.laps.entries()) {
+        const first_point = filtered_data.find(e => e.timestamp >= new Date(lap.time_range.start))
+        new Marker(new LatLng(first_point.latitude, first_point.longitude), { icon: lapIcon(index + 1) }).addTo(laps_group)
+    }
+
     // setup markers
     const marker_types = {
         start_end: markers_group,
+        laps: laps_group,
     };
     const marker_state = {
         start_end: true,
+        laps: false,
     };
     for (const [type, group] of Object.entries(marker_types)) {
         if (marker_state[type]) group.addTo(map);
@@ -444,6 +471,9 @@ export async function renderActivity(mapDomId, path_start_datetime) {
 
     marker_control.addGroup({
         title: 'Show markers',
-        html: `<label><input type="checkbox"${marker_state.start_end ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('start_end', this.checked)">Endpoints</label>`
+        html: `
+<label><input type="checkbox"${marker_state.start_end ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('start_end', this.checked)">Endpoints</label>
+<label><input type="checkbox"${marker_state.laps ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('laps', this.checked)">Laps</label>
+`
     });
 }
