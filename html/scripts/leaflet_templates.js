@@ -240,6 +240,7 @@ class OptionsPanel {
         this._panel = document.createElement('div');
         Object.assign(this._panel.style, {
             display: 'none',
+            position: 'relative',
             background: '#fff',
             border: '2px solid rgba(0,0,0,0.15)',
             borderRadius: '5px',
@@ -253,35 +254,19 @@ class OptionsPanel {
         this._panel.addEventListener('click', (e) => e.stopPropagation());
         wrap.appendChild(this._panel);
 
-        const header = document.createElement('div');
-        Object.assign(header.style, {
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: '8px',
-        });
-        const title = document.createElement('div');
-        title.textContent = 'Options';
-        Object.assign(title.style, {
-            fontSize: '12px',
-            fontWeight: 'bold',
-            textTransform: 'uppercase',
-            letterSpacing: '.06em',
-            color: '#555',
-        });
         const close = document.createElement('div');
         close.textContent = '✕';
         Object.assign(close.style, {
+            position: 'absolute',
+            top: '4px',
+            right: '6px',
             cursor: 'pointer',
             fontSize: '14px',
             color: '#555',
-            padding: '0 4px',
             lineHeight: '1',
         });
         close.addEventListener('click', (e) => { e.stopPropagation(); this.close(); });
-        header.appendChild(title);
-        header.appendChild(close);
-        this._panel.appendChild(header);
+        this._panel.appendChild(close);
 
         this._groups = document.createElement('div');
         this._panel.appendChild(this._groups);
