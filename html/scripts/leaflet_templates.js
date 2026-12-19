@@ -207,7 +207,6 @@ class OptionsPanel {
     }
     _build() {
         const mapEl = this.map.getContainer();
-
         this._btn = document.createElement('div');
         this._btn.innerHTML = this.icon;
         Object.assign(this._btn.style, {
@@ -230,9 +229,7 @@ class OptionsPanel {
         });
         this._btn.addEventListener('click', (e) => { e.stopPropagation(); this.open(); });
         mapEl.appendChild(this._btn);
-
         this._panel = document.createElement('div');
-        this._panel.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
         Object.assign(this._panel.style, {
             position: 'absolute',
             top: '0',
@@ -250,8 +247,10 @@ class OptionsPanel {
             color: '#333',
         });
         this._panel.addEventListener('click', (e) => e.stopPropagation());
+        this._panel.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
+        this._panel.addEventListener('mousedown', (e) => e.stopPropagation());
+        this._panel.addEventListener('dblclick', (e) => e.stopPropagation());
         mapEl.appendChild(this._panel);
-
         const close = document.createElement('div');
         close.textContent = '✕';
         Object.assign(close.style, {
@@ -266,17 +265,16 @@ class OptionsPanel {
         });
         close.addEventListener('click', (e) => { e.stopPropagation(); this.close(); });
         this._panel.appendChild(close);
-
         this._groups = document.createElement('div');
         Object.assign(this._groups.style, { marginTop: '4px' });
         this._panel.appendChild(this._groups);
-
-        this.map.getContainer().addEventListener('click', () => this.close());
-
+        this._escHandler = (e) => { if (e.key === 'Escape') this.close(); };
+        document.addEventListener('keydown', this._escHandler);
         for (const group of this.groups) this._makeGroup(group.title, group.html);
     }
     open() { this._btn.style.display = 'none'; this._panel.style.display = 'block'; }
     close() { this._btn.style.display = 'flex'; this._panel.style.display = 'none'; }
+    toggle() { if (this._panel.style.display === 'block') this.close(); else this.open(); }
     addGroup(group) {
         this.groups.push(group);
         if (this._groups) this._makeGroup(group.title, group.html);
@@ -284,11 +282,11 @@ class OptionsPanel {
     }
     _makeGroup(title, html) {
         const g = document.createElement('div');
-        Object.assign(g.style, { marginTop: g.previousSibling ? '6px' : '0' });
         const h = document.createElement('h4');
         h.textContent = title;
+        const isFirst = this._groups.childElementCount === 0;
         Object.assign(h.style, {
-            margin: '0 0 4px',
+            margin: isFirst ? '0 0 4px' : '10px 0 4px',
             fontSize: '12px',
             textTransform: 'uppercase',
             letterSpacing: '.06em',
@@ -545,6 +543,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             }
             if (!map.hasLayer(layer)) map.addLayer(layer);
         },
+        "toggle_options": () => options.toggle(),
     }
 
     const baseNames = Object.keys(baseLayers);

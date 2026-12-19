@@ -44,7 +44,8 @@
             if (e.ctrlKey || e.altKey || e.metaKey) return;
             if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target.isContentEditable) return;
             const actions = {
-                r: () => document.getElementById("map").actions.restore_bounds()
+                r: () => document.getElementById("map").actions.restore_bounds(),
+                o: () => document.getElementById("map").actions.toggle_options(),
             }
             const action = actions[e.key]
             if (action) {
