@@ -1,4 +1,4 @@
-import { Control, DomUtil, DomEvent, LatLngBounds, Polyline, Icon, Marker, LatLng, LayerGroup } from '../vendor/leaflet/leaflet.js';
+import { LatLngBounds, Polyline, Icon, Marker, LatLng, LayerGroup } from '../vendor/leaflet/leaflet.js';
 import { createMap } from './leaflet_utils.js';
 import { loadMonth } from './utils_loader.js';
 import { secondsToHourMinuteSecond } from './utils_time.js';
@@ -198,25 +198,109 @@ function coloredPolyline(points, field, opts = {}) {
 }
 
 
-class ActivityControls extends Control {
-    static defaultOptions = { position: 'topright', icon: '⚙' };
-    constructor(options) {
-        super(options);
+class OptionsPanel {
+    constructor(map, { icon = '⚙' } = {}) {
+        this.map = map;
+        this.icon = icon;
         this.groups = [];
+        this._build();
     }
+    _build() {
+        const wrap = document.createElement('div');
+        Object.assign(wrap.style, {
+            position: 'absolute',
+            top: '8px',
+            right: '8px',
+            zIndex: '1000',
+            font: '13px/1.4 system-ui, sans-serif',
+            color: '#333',
+        });
+        this.map.getContainer().appendChild(wrap);
+        this._wrap = wrap;
+
+        this._btn = document.createElement('div');
+        this._btn.innerHTML = this.icon;
+        Object.assign(this._btn.style, {
+            width: '44px',
+            height: '44px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: '#fff',
+            border: '2px solid rgba(0,0,0,0.15)',
+            borderRadius: '5px',
+            boxSizing: 'border-box',
+            cursor: 'pointer',
+            userSelect: 'none',
+            fontSize: '21px',
+        });
+        this._btn.addEventListener('click', (e) => { e.stopPropagation(); this.open(); });
+        wrap.appendChild(this._btn);
+
+        this._panel = document.createElement('div');
+        Object.assign(this._panel.style, {
+            display: 'none',
+            background: '#fff',
+            border: '2px solid rgba(0,0,0,0.15)',
+            borderRadius: '5px',
+            boxSizing: 'border-box',
+            padding: '10px 12px',
+            width: '280px',
+            maxHeight: '70vh',
+            overflowY: 'auto',
+            backgroundClip: 'padding-box',
+        });
+        this._panel.addEventListener('click', (e) => e.stopPropagation());
+        wrap.appendChild(this._panel);
+
+        const header = document.createElement('div');
+        Object.assign(header.style, {
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '8px',
+        });
+        const title = document.createElement('div');
+        title.textContent = 'Options';
+        Object.assign(title.style, {
+            fontSize: '12px',
+            fontWeight: 'bold',
+            textTransform: 'uppercase',
+            letterSpacing: '.06em',
+            color: '#555',
+        });
+        const close = document.createElement('div');
+        close.textContent = '✕';
+        Object.assign(close.style, {
+            cursor: 'pointer',
+            fontSize: '14px',
+            color: '#555',
+            padding: '0 4px',
+            lineHeight: '1',
+        });
+        close.addEventListener('click', (e) => { e.stopPropagation(); this.close(); });
+        header.appendChild(title);
+        header.appendChild(close);
+        this._panel.appendChild(header);
+
+        this._groups = document.createElement('div');
+        this._panel.appendChild(this._groups);
+
+        this.map.getContainer().addEventListener('click', () => this.close());
+
+        for (const group of this.groups) this._makeGroup(group.title, group.html);
+    }
+    open() { this._btn.style.display = 'none'; this._panel.style.display = 'block'; }
+    close() { this._btn.style.display = 'flex'; this._panel.style.display = 'none'; }
     addGroup(group) {
         this.groups.push(group);
-        if (this._panel) this._makeGroup(group.title, group.html);
-        return this;
-    }
-    addGroups(groups) {
-        for (const group of groups) this.addGroup(group);
+        if (this._groups) this._makeGroup(group.title, group.html);
         return this;
     }
     _makeGroup(title, html) {
-        const g = DomUtil.create('div', 'group', this._panel);
+        const g = document.createElement('div');
         Object.assign(g.style, { marginTop: g.previousSibling ? '6px' : '0' });
-        const h = DomUtil.create('h4', '', g);
+        const h = document.createElement('h4');
         h.textContent = title;
         Object.assign(h.style, {
             margin: '0 0 4px',
@@ -227,6 +311,7 @@ class ActivityControls extends Control {
             borderBottom: '1px solid #e5e5e5',
             paddingBottom: '3px',
         });
+        g.appendChild(h);
         g.insertAdjacentHTML('beforeend', html);
         for (const label of g.querySelectorAll('label')) {
             Object.assign(label.style, {
@@ -238,82 +323,15 @@ class ActivityControls extends Control {
                 userSelect: 'none',
             });
         }
-    }
-    onAdd(map) {
-        const container = DomUtil.create('div', 'my-control');
-        DomEvent.disableClickPropagation(container);
-        const ref = map.getContainer().querySelector('.leaflet-control-layers');
-        const refToggle = ref?.querySelector('.leaflet-control-layers-toggle');
-        const cs = ref ? getComputedStyle(ref) : null;
-        const csToggle = refToggle ? getComputedStyle(refToggle) : null;
-        const size = csToggle?.width || '44px';
-        const bigSize = `${parseFloat(size) + 4}px`;
-        const border = '2px solid rgba(0,0,0,0.15)';
-        const look = {
-            background: '#fff',
-            backgroundClip: 'padding-box',
-            borderRadius: cs?.borderRadius || '5px',
-            border,
-            boxSizing: 'border-box',
-        };
-        Object.assign(container.style, {
-            position: 'relative',
-            width: bigSize,
-            height: bigSize,
-        });
-        const icon = DomUtil.create('div', 'my-control-icon', container);
-        icon.innerHTML = this.options.icon;
-        Object.assign(icon.style, {
-            position: 'absolute',
-            inset: '0',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '21px',
-            cursor: 'pointer',
-            userSelect: 'none',
-            ...look,
-        });
-        const panel = DomUtil.create('div', 'my-panel', container);
-        Object.assign(panel.style, {
-            position: 'absolute',
-            top: '0',
-            right: '0',
-            display: 'none',
-            padding: '10px 12px',
-            width: 'max-content',
-            font: '13px/1.4 system-ui, sans-serif',
-            color: cs?.color || '#333',
-            zIndex: '1000',
-            ...look,
-        });
-        this._panel = panel;
-        for (const group of this.groups) this._makeGroup(group.title, group.html);
-        container.addEventListener('mouseenter', () => {
-            panel.style.display = 'block';
-            icon.style.display = 'none';
-            const r = panel.getBoundingClientRect();
-            container.style.width = r.width + 'px';
-            container.style.height = r.height + 'px';
-        });
-        container.addEventListener('mouseleave', () => {
-            panel.style.display = 'none';
-            icon.style.display = 'flex';
-            container.style.width = bigSize;
-            container.style.height = bigSize;
-        });
-        return container;
+        this._groups.appendChild(g);
     }
 }
 
-const COLOR_BUTTON = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"><defs><linearGradient id="bh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#c2c2c2"/></linearGradient><linearGradient id="bb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8d8d8"/><stop offset="1" stop-color="#9e9e9e"/></linearGradient><filter id="bs" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity="0.25"/></filter></defs><g filter="url(#bs)"><path d="M4 20c0-2 1-3 2.5-3.5L18 5c.7-.7 1.9-.7 2.6 0l.4.4c.7.7.7 1.9 0 2.6L9.5 19.5C9 21 8 22 6 22c-1 0-2-.5-2-2z" fill="url(#bh)" stroke="#666" stroke-width="1"/><path d="M15.5 7.5l3 3" stroke="#666" stroke-width="1"/></g></svg>';
-
-const MARKER_BUTTON = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"><defs><linearGradient id="mh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#c2c2c2"/></linearGradient><linearGradient id="md" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8d8d8"/><stop offset="1" stop-color="#9e9e9e"/></linearGradient><filter id="ms" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity="0.25"/></filter></defs><g filter="url(#ms)"><path d="M12 2c-3.5 0-6.5 2.9-6.5 6.5C5.5 13.5 12 22 12 22s6.5-8.5 6.5-13.5C18.5 4.9 15.5 2 12 2z" fill="url(#mh)" stroke="#666" stroke-width="1"/><circle cx="12" cy="8.5" r="2.6" fill="url(#md)" stroke="#666" stroke-width="0.8"/></g></svg>';
+const OPTIONS_BUTTON = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"><defs><linearGradient id="gh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#c2c2c2"/></linearGradient><filter id="gs" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity="0.25"/></filter></defs><g filter="url(#gs)"><circle cx="12" cy="12" r="3.2" fill="url(#gh)" stroke="#666" stroke-width="1"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" stroke="#666" stroke-width="2" stroke-linecap="round"/></g></svg>';
 
 export async function renderActivity(mapDomId, path_start_datetime) {
     const map = createMap(mapDomId)
-    const color_control = new ActivityControls({ icon: COLOR_BUTTON }).addTo(map)
-    const marker_control = new ActivityControls({ icon: MARKER_BUTTON }).addTo(map)
+    const options = new OptionsPanel(map, { icon: OPTIONS_BUTTON });
 
     const overlay = document.createElement('div');
     overlay.textContent = `Loading activity...`;
@@ -545,7 +563,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
                 `<label><input type="radio" name="colorBy" value="${f}"${f === default_field ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_colored_by('${f}')"> ${pretty(f)}</label>`
             ).join('')
         };
-        color_control.addGroup(radio_group);
+        options.addGroup(radio_group);
         color_by(default_field);
     }
 
@@ -562,5 +580,5 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     if (any_stopped_point) {
         html += `<label><input type="checkbox"${marker_state.stops ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('stops', this.checked)">Stops</label>`
     }
-    marker_control.addGroup({ title: 'Show markers', html });
+    options.addGroup({ title: 'Show markers', html });
 }
