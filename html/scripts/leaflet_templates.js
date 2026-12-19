@@ -330,7 +330,7 @@ class OptionsPanel {
 const OPTIONS_BUTTON = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"><defs><linearGradient id="gh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#c2c2c2"/></linearGradient><filter id="gs" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity="0.25"/></filter></defs><g filter="url(#gs)"><circle cx="12" cy="12" r="3.2" fill="url(#gh)" stroke="#666" stroke-width="1"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" stroke="#666" stroke-width="2" stroke-linecap="round"/></g></svg>';
 
 export async function renderActivity(mapDomId, path_start_datetime) {
-    const map = createMap(mapDomId)
+    const map = createMap(mapDomId, {}, false)
     const options = new OptionsPanel(map, { icon: OPTIONS_BUTTON });
 
     const overlay = document.createElement('div');
@@ -537,6 +537,8 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         else map.removeLayer(group);
     }
 
+    const baseLayers = map._baseLayers || {};
+
     // hacky hook for shortcuts!
     document.getElementById(mapDomId).actions = {
         "restore_bounds": () => map.fitBounds(pathBounds, { padding: [30, 30] }),
@@ -550,6 +552,25 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             if (next) group.addTo(map);
             else map.removeLayer(group);
         },
+        "set_base_map": (name) => {
+            const layer = baseLayers[name];
+            if (!layer) return;
+            for (const [n, l] of Object.entries(baseLayers)) {
+                if (n !== name) map.removeLayer(l);
+            }
+            if (!map.hasLayer(layer)) map.addLayer(layer);
+        },
+    }
+
+    const baseNames = Object.keys(baseLayers);
+    if (baseNames.length) {
+        const current = baseNames.find(n => map.hasLayer(baseLayers[n]));
+        options.addGroup({
+            title: 'Base map',
+            html: baseNames.map(n =>
+                `<label><input type="radio" name="baseMap" value="${n}"${n === current ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_base_map('${n}')"> ${n}</label>`
+            ).join('')
+        });
     }
 
     // setup control options
