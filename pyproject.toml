@@ -2,8 +2,6 @@
 name = "garmin_local"
 version = "0.1.0"
 description = "CLI and GUI tool to manage and visualize fit files from a garmin device"
-readme = "README.md"
-authors = [ { name = "Private", email = "private@invalid.local" } ]
 requires-python = ">=3.14"
 dependencies = [
     "garmin-fit-sdk>=21.214.0",
@@ -11,6 +9,7 @@ dependencies = [
     "reverse-geocoder>=1.5.1",
     "sortedcontainers-pydantic>=2.0.0",
     "pytest>=9.2.0",
+    "lxml>=6.2.1",
 ]
 
 [dependency-groups]
