@@ -445,7 +445,33 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         new Marker(new LatLng(first_point.latitude, first_point.longitude), { icon: pauseIcon() }).addTo(pauses_group)
     }
 
+    // session markers
+    function sessionIcon(number) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10.5" fill="#fff" stroke="#000" stroke-width="2" />
+        <circle cx="12" cy="12" r="7" fill="none" stroke="#000" stroke-width="2" />
+        <text x="12" y="12"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="#000"
+            font-size="9"
+            font-weight="bold"
+            font-family="Arial, sans-serif">${number}</text>
+    </svg>`;
+        return new Icon({
+            iconUrl: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg),
+            iconSize: [24, 24],
+            iconAnchor: [12, 12],
+        });
+    }
+    const sessions_group = new LayerGroup()
+    for (const [index, session] of activity.sessions.entries()) {
+        const first_point = filtered_data.find(e => e.timestamp >= new Date(session.time_range.start))
+        new Marker(new LatLng(first_point.latitude, first_point.longitude), { icon: sessionIcon(index + 1) }).addTo(sessions_group)
+    }
+
     // stopped markers
+    let any_stopped_point = false;
     function stopIcon() {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="25" height="41" viewBox="0 0 25 41">
         <path d="M12.5 0C5.6 0 0 5.6 0 12.5C0 21.9 12.5 41 12.5 41S25 21.9 25 12.5C25 5.6 19.4 0 12.5 0Z" fill="#8e44ad" stroke="#000" stroke-opacity="0.3" stroke-width="1"/>
@@ -458,11 +484,12 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             popupAnchor: [1, -34],
         });
     }
-    const stopped_group = new LayerGroup().addTo(map);
+    const stopped_group = new LayerGroup()
     let was_stopped = false;
     for (const point of filtered_data) {
         if (point.speed === 0) {
             if (!was_stopped) {
+                any_stopped_point = true;
                 new Marker(new LatLng(point.latitude, point.longitude), { icon: stopIcon() }).addTo(stopped_group);
                 was_stopped = true;
             }
@@ -476,6 +503,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         start_end: markers_group,
         laps: laps_group,
         pauses: pauses_group,
+        sessions: sessions_group,
         stops: stopped_group,
     };
     const marker_state = {
@@ -483,6 +511,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         laps: false,
         pauses: false,
         stops: false,
+        sessions: false,
     };
     for (const [type, group] of Object.entries(marker_types)) {
         if (marker_state[type]) group.addTo(map);
@@ -519,13 +548,18 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         color_by(default_field);
     }
 
-    marker_control.addGroup({
-        title: 'Show markers',
-        html: `
-<label><input type="checkbox"${marker_state.start_end ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('start_end', this.checked)">Endpoints</label>
-<label><input type="checkbox"${marker_state.laps ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('laps', this.checked)">Laps</label>
-<label><input type="checkbox"${marker_state.pauses ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('pauses', this.checked)">Pauses</label>
-<label><input type="checkbox"${marker_state.stops ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('stops', this.checked)">Stops</label>
-`
-    });
+    let html = `<label><input type="checkbox"${marker_state.start_end ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('start_end', this.checked)">Endpoints</label>`
+    if (activity.sessions.length > 1) {
+        html += `<label><input type="checkbox"${marker_state.sessions ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('sessions', this.checked)">Sessions</label>`
+    }
+    if (activity.laps.length > 1) {
+        html += `<label><input type="checkbox"${marker_state.laps ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('laps', this.checked)">Laps</label>`
+    }
+    if (activity.pauses.length > 0) {
+        html += `<label><input type="checkbox"${marker_state.pauses ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('pauses', this.checked)">Pauses</label>`
+    }
+    if (any_stopped_point) {
+        html += `<label><input type="checkbox"${marker_state.stops ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('stops', this.checked)">Stops</label>`
+    }
+    marker_control.addGroup({ title: 'Show markers', html });
 }
