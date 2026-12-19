@@ -26,7 +26,6 @@ This project aims to replace garmin connect for data visualization, using garmin
 
 ## TODO
 
-- add markers: sessions, laps, every 1km, pauses, stopped
 - add range selector:
     - point X to point Y
     - distance X to distance Y (in meters)
