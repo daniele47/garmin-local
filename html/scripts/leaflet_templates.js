@@ -199,9 +199,10 @@ function coloredPolyline(points, field, opts = {}) {
 
 
 class OptionsPanel {
-    constructor(map, { icon = '⚙' } = {}) {
+    constructor(map, { icon = '⚙', width = '340px' } = {}) {
         this.map = map;
         this.icon = icon;
+        this._width = width;
         this.groups = [];
         this._build();
     }
@@ -235,7 +236,7 @@ class OptionsPanel {
             top: '0',
             right: '0',
             bottom: '0',
-            width: '280px',
+            width: this._width,
             zIndex: '1001',
             display: 'none',
             background: '#fff',
@@ -295,7 +296,14 @@ class OptionsPanel {
             paddingBottom: '3px',
         });
         g.appendChild(h);
-        g.insertAdjacentHTML('beforeend', html);
+        const cols = document.createElement('div');
+        Object.assign(cols.style, {
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            columnGap: '20px',
+        });
+        cols.insertAdjacentHTML('beforeend', html);
+        g.appendChild(cols);
         for (const label of g.querySelectorAll('label')) {
             Object.assign(label.style, {
                 display: 'flex',

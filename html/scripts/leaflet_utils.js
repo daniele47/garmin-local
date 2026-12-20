@@ -46,21 +46,21 @@ export function createMap(dom, options = {}, show_button = true) {
         },
         {
             "stadia-osm-bright": {
-                "name": "Alidade OSM Bright",
+                "name": "Alidade Bright",
                 "url": "https://tiles.stadiamaps.com/tiles/osm_bright/{z}/{x}/{y}{r}.png",
                 "attribution": "&copy; <a href=\"https://stadiamaps.com/attribution/\">Stadia Maps</a> &copy; <a href=\"https://openmaptiles.org/\">OpenMapTiles</a> &copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors",
                 "maxZoom": 20
             }
         }, {
             "stadia-alidade-smooth": {
-                "name": "Alidade Smooth",
+                "name": "Alidade Light",
                 "url": "https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png",
                 "attribution": "&copy; <a href=\"https://stadiamaps.com/attribution/\">Stadia Maps</a> &copy; <a href=\"https://openmaptiles.org/\">OpenMapTiles</a> &copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors",
                 "maxZoom": 20
             }
         }, {
             "stadia-alidade-smooth-dark": {
-                "name": "Alidade Smooth Dark",
+                "name": "Alidade Dark",
                 "url": "https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png",
                 "attribution": "&copy; <a href=\"https://stadiamaps.com/attribution/\">Stadia Maps</a> &copy; OpenMapTiles &copy; OpenStreetMap contributors",
                 "maxZoom": 20
