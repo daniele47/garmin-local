@@ -807,7 +807,8 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         title: 'Range',
         html: `
 <div style="display:flex; gap:6px; align-items:center;">
-    <input id="${mapDomId}-range-from" type="text" placeholder="from" style="width:70px; font:inherit; padding:2px 4px; box-sizing:border-box;">
+<input id="${mapDomId}-range-from" type="text" placeholder="from" style="width:70px; font:inherit; padding:2px 4px; box-sizing:border-box;"
+    onkeydown="if (event.key === 'Enter') document.getElementById('${mapDomId}').querySelector('button').click()">
     <select id="${mapDomId}-range-mode" style="flex:1; font:inherit; padding:2px 4px; box-sizing:border-box;">
         <option value="distance">Distance (km)</option>
         <option value="time">Time (min)</option>
@@ -815,7 +816,8 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         <option value="sessions">Sessions (#)</option>
         <option value="index">Index (#)</option>
     </select>
-    <input id="${mapDomId}-range-to" type="text" placeholder="to" style="width:70px; font:inherit; padding:2px 4px; box-sizing:border-box;">
+<input id="${mapDomId}-range-to" type="text" placeholder="to" style="width:70px; font:inherit; padding:2px 4px; box-sizing:border-box;"
+    onkeydown="if (event.key === 'Enter') document.getElementById('${mapDomId}').querySelector('button').click()">
 </div>
 <div style="display:flex; gap:6px; margin-top:6px;">
     <button type="button" style="flex:1; font:inherit; padding:3px 6px; cursor:pointer;" onclick="document.getElementById('${mapDomId}').actions.set_range(document.getElementById('${mapDomId}-range-mode').value, document.getElementById('${mapDomId}-range-from').value, document.getElementById('${mapDomId}-range-to').value)">Confirm</button>
