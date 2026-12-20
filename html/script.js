@@ -689,9 +689,8 @@ function handleKeys(e) {
                     const tableElement = document.querySelectorAll("button")[0].closest(".tabulator");
                     const table = Tabulator.findTable(tableElement)[0];
                     const rows = table.getRows("active");
-                    const hasSelection = rows.some(row => row.isSelected());
                     const start_times = rows
-                        .filter(row => !hasSelection || e.ctrlKey || row.isSelected())
+                        .filter(row => e.ctrlKey || row.isSelected())
                         .map(row => row.getData().start);
                     if (start_times.length === 0) {
                         console.warn("No activities to visualize!");
