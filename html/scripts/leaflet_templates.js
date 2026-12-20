@@ -629,6 +629,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         curr_field = "";
         if (prev_field) color_by(prev_field);
         else { update_legend(prev_field || "none"); rebuild_minmax(prev_field || "none"); }
+        update_range_stats();
     }
 
     // setup markers
@@ -696,6 +697,35 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         if (startIdx > endIdx) throw new Error("empty range");
         return [startIdx, endIdx];
     }
+    function has_range() {
+        return !!range && (range.start !== 0 || range.end !== filtered_data.length - 1);
+    }
+    function update_range_stats() {
+        const N = filtered_data.length;
+        const a = range ? range.start : 0;
+        const b = range ? range.end : N - 1;
+        const set = (id, v) => { const el = document.getElementById(`${mapDomId}-${id}`); if (el) el.textContent = v; };
+        set("range-stats-indices", `${a} - ${b}`);
+        if (active_data.length < 2) {
+            set("range-stats-distance", "--");
+            set("range-stats-time", "--");
+            set("range-stats-speed", "--");
+        } else {
+            const first = active_data[0], last = active_data[active_data.length - 1];
+            const dist_km = (last.distance - first.distance) / 1000;
+            const time_s = (last.timestamp - first.timestamp) / 1000;
+            set("range-stats-distance", `${fmt_1(dist_km)} km`);
+            set("range-stats-time", secondsToHourMinuteSecond(time_s));
+            set("range-stats-speed", time_s > 0 ? `${fmt_1(dist_km / (time_s / 3600))} km/h` : "--");
+        }
+        const statsEl = document.getElementById(`${mapDomId}-range-stats`);
+        if (statsEl) statsEl.style.opacity = has_range() ? '1' : '0.5';
+        const cancel = document.getElementById(`${mapDomId}-range-cancel`);
+        if (cancel) {
+            cancel.style.color = has_range() ? '' : '#888';
+            cancel.style.cursor = has_range() ? 'pointer' : 'default';
+        }
+    }
     function set_range_error(msg) {
         const el = document.getElementById(`${mapDomId}-range-error`);
         if (!el) return;
@@ -739,6 +769,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             }
         },
         "clear_range": () => {
+            if (!has_range()) return;
             range = null;
             set_range_error("");
             rebuild_view();
@@ -822,7 +853,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
 </div>
 <div style="display:flex; gap:6px; margin-top:6px;">
     <button id="${mapDomId}-range-confirm" type="button" style="flex:1; font:inherit; padding:3px 6px; cursor:pointer;" onclick="document.getElementById('${mapDomId}').actions.set_range(document.getElementById('${mapDomId}-range-mode').value, document.getElementById('${mapDomId}-range-from').value, document.getElementById('${mapDomId}-range-to').value)">Confirm</button>
-    <button type="button" style="flex:1; font:inherit; padding:3px 6px; cursor:pointer;" onclick="document.getElementById('${mapDomId}').actions.clear_range()">Cancel</button>
+    <button id="${mapDomId}-range-cancel" type="button" style="flex:1; font:inherit; padding:3px 6px; cursor:pointer;" onclick="document.getElementById('${mapDomId}').actions.clear_range()">Cancel</button>
 </div>
 <div id="${mapDomId}-range-error"
      style="margin-top:4px;
@@ -831,6 +862,20 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             height:16px;
             line-height:16px;
             overflow:hidden;">
+</div>
+<div id="${mapDomId}-range-stats" style="margin-top:8px; font-size:11px; color:#555;">
+    <div style="display:flex; justify-content:space-between;">
+        <span>Range</span><span id="${mapDomId}-range-stats-indices">-- - --</span>
+    </div>
+    <div style="display:flex; justify-content:space-between; margin-top:2px;">
+        <span>Distance</span><span id="${mapDomId}-range-stats-distance">--</span>
+    </div>
+    <div style="display:flex; justify-content:space-between; margin-top:2px;">
+        <span>Time</span><span id="${mapDomId}-range-stats-time">--</span>
+    </div>
+    <div style="display:flex; justify-content:space-between; margin-top:2px;">
+        <span>Avg speed</span><span id="${mapDomId}-range-stats-speed">--</span>
+    </div>
 </div>
 `
     });
