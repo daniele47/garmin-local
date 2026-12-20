@@ -607,7 +607,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     }
 
     // setup control options
-    const colorable_fields = fields.filter(f => !['latitude', 'longitude', 'timestamp', 'distance'].includes(f));
+    const colorable_fields = fields.filter(f => !['latitude', 'longitude', 'timestamp'].includes(f));
     const default_field = colorable_fields.includes('speed') ? 'speed' : colorable_fields[0];
     const pretty = f => f.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
     if (default_field) {
