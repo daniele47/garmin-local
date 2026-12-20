@@ -371,25 +371,27 @@ export async function renderActivity(mapDomId, path_start_datetime) {
 
     let fields_lines = {}
     let curr_field = ""
+    function format_legend_value(field_name, position, value) {
+        return Math.round(value * 10) / 10;
+    }
     function update_legend(field) {
         const el = document.getElementById(`${mapDomId}-legend`)
         if (!el) return
+        const stops = COLOR_GRADIENT.map(([t, rgb]) => `rgb(${rgb.join(',')}) ${t * 100}%`).join(', ')
+        const strip = `<div style="border-radius:3px; border:1px solid rgba(0,0,0,0.15); overflow:hidden;"><div style="height:10px; background:linear-gradient(to right, ${stops});"></div></div>`
+        if (field === 'none') {
+            el.innerHTML = `${strip}<div style="display:flex; justify-content:space-between; margin-top:2px; font-size:11px; color:#555;"><span>--</span><span>--</span><span>--</span></div>`
+            return
+        }
         const values = filtered_data.filter(p => p[field]).map(p => p[field])
-        if (values.length === 0) { el.innerHTML = ''; return }
+        if (values.length === 0) {
+            el.innerHTML = `${strip}<div style="display:flex; justify-content:space-between; margin-top:2px; font-size:11px; color:#555;"><span>--</span><span>--</span><span>--</span></div>`
+            return
+        }
         const min = Math.min(...values)
         const max = Math.max(...values)
         const avg = values.reduce((m, v, i) => m + (v - m) / (i + 1), 0)
-        const stops = COLOR_GRADIENT.map(([t, rgb]) => `rgb(${rgb.join(',')}) ${t * 100}%`).join(', ')
-        el.innerHTML = `
-            <div style="border-radius:3px; border:1px solid rgba(0,0,0,0.15); overflow:hidden;">
-                <div style="height:10px; background:linear-gradient(to right, ${stops});"></div>
-            </div>
-            <div style="display:flex; justify-content:space-between; margin-top:2px; font-size:11px; color:#555;">
-                <span>${fmt1(min)}</span>
-                <span>${fmt1(avg)}</span>
-                <span>${fmt1(max)}</span>
-            </div>
-        `
+        el.innerHTML = `${strip}<div style="display:flex; justify-content:space-between; margin-top:2px; font-size:11px; color:#555;"><span>${format_legend_value(field, 0, min)}</span><span>${format_legend_value(field, 1, avg)}</span><span>${format_legend_value(field, 2, max)}</span></div>`
     }
     function color_by(field) {
         if (field === curr_field) return
@@ -580,7 +582,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     }
 
     // setup control options
-    const colorable_fields = [...fields]
+    const colorable_fields = fields.filter(f => !['latitude', 'longitude', 'timestamp', 'distance'].includes(f));
     const default_field = colorable_fields.includes('speed') ? 'speed' : colorable_fields[0];
     const pretty = f => f.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
     if (default_field) {
