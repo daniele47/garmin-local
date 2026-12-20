@@ -366,13 +366,25 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     const pathBounds = new LatLngBounds(points)
     new Polyline(points, { color: '#000', weight: 6, opacity: 1 }).addTo(map);
     map.fitBounds(pathBounds, { padding: [30, 30] })
-
-    const fmt1 = v => (Math.round(v * 10) / 10).toString();
-
     let fields_lines = {}
     let curr_field = ""
-    function format_legend_value(field_name, position, value) {
-        return Math.round(value * 10) / 10;
+    function format_legend_value(field_name, _position, value) {
+        const units = {
+            speed: { unit: 'km/h', mul: 3.6 },
+            distance: { unit: 'km', mul: 0.001 },
+            altitude: { unit: 'm', mul: 1 },
+            heart_rate: { unit: 'bpm', mul: 1 },
+            cadence: { unit: 'rpm', mul: 1 },
+            power: { unit: 'W', mul: 1 },
+            temperature: { unit: '°C', mul: 1 },
+            stance_time: { unit: 'ms', mul: 1 },
+            step_length: { unit: 'm', mul: 1 },
+            vertical_oscillation: { unit: 'cm', mul: 1 },
+            vertical_ratio: { unit: '%', mul: 1 },
+        };
+        const u = units[field_name];
+        const n = Math.round(value * (u?.mul ?? 1) * 10) / 10;
+        return u ? `${n} ${u.unit}` : `${n}`;
     }
     function update_legend(field) {
         const el = document.getElementById(`${mapDomId}-legend`)
