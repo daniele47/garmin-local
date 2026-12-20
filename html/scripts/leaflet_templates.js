@@ -294,9 +294,10 @@ class OptionsPanel {
         const g = document.createElement('div');
         const h = document.createElement('h4');
         h.textContent = title;
+        h.style.textAlign = 'center';
         const isFirst = this._groups.childElementCount === 0;
         Object.assign(h.style, {
-            margin: isFirst ? '0 0 4px' : '10px 0 4px',
+            margin: isFirst ? '0 0 10px' : '20px 0 10px',
             fontSize: '12px',
             textTransform: 'uppercase',
             letterSpacing: '.06em',
@@ -700,6 +701,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     }
     function set_range_error(msg) {
         const el = document.getElementById(`${mapDomId}-range-error`);
+        el.style.textAlign = "center"
         if (el) el.textContent = msg;
     }
 
