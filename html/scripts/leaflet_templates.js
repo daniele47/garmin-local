@@ -718,8 +718,6 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             set("range-stats-time", secondsToHourMinuteSecond(time_s));
             set("range-stats-speed", time_s > 0 ? `${fmt_1(dist_km / (time_s / 3600))} km/h` : "--");
         }
-        const statsEl = document.getElementById(`${mapDomId}-range-stats`);
-        if (statsEl) statsEl.style.opacity = has_range() ? '1' : '0.5';
         const cancel = document.getElementById(`${mapDomId}-range-cancel`);
         if (cancel) {
             cancel.style.color = has_range() ? '' : '#888';
