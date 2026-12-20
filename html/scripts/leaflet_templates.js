@@ -158,7 +158,7 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
 }
 
 
-function coloredPolyline(points, field, opts = {}) {
+function coloredPolyline(points, field, opts = {}, normFn = null, min = null, max = null) {
     const group = new LayerGroup();
     const ATAN_SIGMOID = (p = 5, center = 0.5) => t => {
         const a = Math.atan(-center * p);
@@ -171,11 +171,13 @@ function coloredPolyline(points, field, opts = {}) {
         new Polyline(llpoints, { color: '#ccc', weight: 3, ...opts }).addTo(group);
         return group;
     }
-    const min = Math.min(...values);
-    const max = Math.max(...values);
+    console.log(field, min, max)
+    min = min !== null ? min : Math.min(...values);
+    max = max !== null ? max : Math.max(...values);
+    console.log(field, min, max)
     const avg = values.reduce((mean, value, i) => mean + (value - mean) / (i + 1), 0);
     const center = max === min ? 0.5 : (avg - min) / (max - min);
-    const normFn = ATAN_SIGMOID(5, center);
+    normFn = normFn !== null ? normFn : ATAN_SIGMOID(5, center);
     const getColor = value => {
         if (!Number.isFinite(value)) return '#ccc';
         const t = max === min ? 0 : normFn((value - min) / (max - min));
@@ -354,9 +356,19 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     // compute on activity
     const data = Object.entries(activity.points).map(([timestamp, fields]) => ({ ...fields, timestamp: new Date(timestamp).getTime() }));
     let acc = 0;
+    let split_idx = 0;
+    const split_kind = { idle: 0, walk: 1, run: 2 };
+    const splits = (activity.splits ?? []).map(s => ({
+        start: new Date(s.time_range.start).getTime(),
+        end: new Date(s.time_range.end).getTime(),
+        id: split_kind[s.kind] ?? null,
+    }));
     for (const point of data) {
         if (Number.isFinite(point.distance)) acc += point.distance;
         point.distance = acc;
+        while (split_idx < splits.length && point.timestamp > splits[split_idx].end) split_idx++;
+        const s = splits[split_idx];
+        point.movement = (s && point.timestamp >= s.start && point.timestamp <= s.end) ? s.id : null;
     }
     const filtered_data = data.filter(point => Number.isFinite(point.latitude) && Number.isFinite(point.longitude));
     const fields = [...new Set(filtered_data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value)).map(([key]) => key)))];
@@ -368,7 +380,10 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     map.fitBounds(pathBounds, { padding: [30, 30] })
     let fields_lines = {}
     let curr_field = ""
-    function format_legend_value(field_name, _position, value) {
+    function format_legend_value(field_name, position, value) {
+        if (field_name === 'movement') {
+            return ['Idle', 'Walk', 'Run'][position];
+        }
         const units = {
             speed: { unit: 'km/h', mul: 3.6 },
             distance: { unit: 'km', mul: 0.001 },
@@ -412,7 +427,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         curr_field = field
         let cached = fields_lines[field]
         if (!cached) {
-            cached = coloredPolyline(filtered_data, field);
+            cached = coloredPolyline(filtered_data, field, {}, field === "movement" ? t => t : null, field === "movement" ? 0 : null, field === "movement" ? 2 : null);
             fields_lines[field] = cached
         }
         cached.addTo(map)
