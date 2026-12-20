@@ -3,6 +3,14 @@ import { createMap } from './leaflet_utils.js';
 import { loadMonth } from './utils_loader.js';
 import { secondsToHourMinuteSecond } from './utils_time.js';
 
+const COLOR_GRADIENT = [
+    [0, [0, 0, 255]],
+    [0.25, [0, 128, 128]],
+    [0.5, [0, 255, 0]],
+    [0.75, [255, 255, 0]],
+    [1, [255, 0, 0]]
+];
+
 // paths = ["START-DATE", ...]
 // this allows me to lazy load it, instead of needing to load all at once!
 export async function renderActivities(mapDomId, paths_start_datetime) {
@@ -168,20 +176,13 @@ function coloredPolyline(points, field, opts = {}) {
     const avg = values.reduce((mean, value, i) => mean + (value - mean) / (i + 1), 0);
     const center = max === min ? 0.5 : (avg - min) / (max - min);
     const normFn = ATAN_SIGMOID(5, center);
-    const color_gradient = [
-        [0, [0, 0, 255]],
-        [0.25, [0, 128, 128]],
-        [0.5, [0, 255, 0]],
-        [0.75, [255, 255, 0]],
-        [1, [255, 0, 0]]
-    ];
     const getColor = value => {
         if (!Number.isFinite(value)) return '#ccc';
         const t = max === min ? 0 : normFn((value - min) / (max - min));
         let i = 0;
-        while (i < color_gradient.length - 2 && t > color_gradient[i + 1][0]) i++;
-        const [t1, c1] = color_gradient[i];
-        const [t2, c2] = color_gradient[i + 1];
+        while (i < COLOR_GRADIENT.length - 2 && t > COLOR_GRADIENT[i + 1][0]) i++;
+        const [t1, c1] = COLOR_GRADIENT[i];
+        const [t2, c2] = COLOR_GRADIENT[i + 1];
         const ratio = (t - t1) / (t2 - t1);
         const rgb = c1.map((c, j) => Math.round(c + (c2[j] - c) * ratio));
         return `rgb(${rgb.join(', ')})`;
@@ -366,8 +367,30 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     new Polyline(points, { color: '#000', weight: 6, opacity: 1 }).addTo(map);
     map.fitBounds(pathBounds, { padding: [30, 30] })
 
+    const fmt1 = v => (Math.round(v * 10) / 10).toString();
+
     let fields_lines = {}
     let curr_field = ""
+    function update_legend(field) {
+        const el = document.getElementById(`${mapDomId}-legend`)
+        if (!el) return
+        const values = filtered_data.filter(p => p[field]).map(p => p[field])
+        if (values.length === 0) { el.innerHTML = ''; return }
+        const min = Math.min(...values)
+        const max = Math.max(...values)
+        const avg = values.reduce((m, v, i) => m + (v - m) / (i + 1), 0)
+        const stops = COLOR_GRADIENT.map(([t, rgb]) => `rgb(${rgb.join(',')}) ${t * 100}%`).join(', ')
+        el.innerHTML = `
+            <div style="border-radius:3px; border:1px solid rgba(0,0,0,0.15); overflow:hidden;">
+                <div style="height:10px; background:linear-gradient(to right, ${stops});"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-top:2px; font-size:11px; color:#555;">
+                <span>${fmt1(min)}</span>
+                <span>${fmt1(avg)}</span>
+                <span>${fmt1(max)}</span>
+            </div>
+        `
+    }
     function color_by(field) {
         if (field === curr_field) return
         let old_cache = fields_lines[curr_field]
@@ -379,6 +402,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             fields_lines[field] = cached
         }
         cached.addTo(map)
+        update_legend(field)
     }
 
     // start/end markers
@@ -556,14 +580,13 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     }
 
     // setup control options
-    // const colorable_fields = fields.filter(f => !['latitude', 'longitude', 'timestamp', 'distance'].includes(f));
     const colorable_fields = [...fields]
     const default_field = colorable_fields.includes('speed') ? 'speed' : colorable_fields[0];
     const pretty = f => f.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
     if (default_field) {
         const radio_group = {
             title: 'Path color',
-            html: colorable_fields.map(f => `<label><input type="radio" name="colorBy" value="${f}"${f === default_field ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_colored_by('${f}')"> ${pretty(f)}</label>`).join(''),
+            html: colorable_fields.map(f => `<label><input type="radio" name="colorBy" value="${f}"${f === default_field ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_colored_by('${f}')"> ${pretty(f)}</label>`).join('') + `<div id="${mapDomId}-legend" style="grid-column:1/-1; margin-top:6px;"></div>`,
             columns: 2
         };
         options.addGroup(radio_group);
