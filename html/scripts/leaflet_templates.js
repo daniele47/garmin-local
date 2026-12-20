@@ -871,14 +871,6 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             onchange="document.getElementById('${mapDomId}').actions.set_range_autofit(this.checked)"> Auto-fit on range change
     </label>
 </div>
-<div id="${mapDomId}-range-error"
-     style="margin-top:4px;
-            font-size:11px;
-            color:#c0392b;
-            height:16px;
-            line-height:16px;
-            overflow:hidden;">
-</div>
 <div id="${mapDomId}-range-stats" style="margin-top:8px; font-size:11px; color:#555;">
     <div style="display:flex; justify-content:space-between;">
         <span>Range</span><span id="${mapDomId}-range-stats-indices">-- - --</span>
@@ -892,6 +884,14 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     <div style="display:flex; justify-content:space-between; margin-top:2px;">
         <span>Avg speed</span><span id="${mapDomId}-range-stats-speed">--</span>
     </div>
+</div>
+<div id="${mapDomId}-range-error"
+     style="margin-top:4px;
+            font-size:11px;
+            color:#c0392b;
+            height:16px;
+            line-height:16px;
+            overflow:hidden;">
 </div>
 `
     });
