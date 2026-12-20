@@ -23,11 +23,3 @@ This project aims to replace garmin connect for data visualization, using garmin
 ### useful links
 
 - [Map provider examples](https://leaflet-extras.github.io/leaflet-providers/preview)
-
-## TODO
-
-- add range selector:
-    - point X to point Y
-    - distance X to distance Y (in meters)
-    - lap X to lap Y 
-    - session X to session Y
