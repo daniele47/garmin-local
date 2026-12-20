@@ -538,12 +538,15 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     }
     const stopped_group = new LayerGroup()
     let was_stopped = false;
+    let last_stop_distance = -Infinity;
+    const STOP_REARM_DISTANCE = 25;  // meters
     for (const point of filtered_data) {
         if (point.speed === 0) {
-            if (!was_stopped) {
+            if (!was_stopped && (point.distance - last_stop_distance) > STOP_REARM_DISTANCE) {
                 any_stopped_point = true;
                 new Marker(new LatLng(point.latitude, point.longitude), { icon: stopIcon() }).addTo(stopped_group);
                 was_stopped = true;
+                last_stop_distance = point.distance;
             }
         } else if (Number.isFinite(point.speed)) {
             was_stopped = false;
