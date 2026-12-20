@@ -436,15 +436,13 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     function color_by(field) {
         if (field === curr_field && current_colored) return
         if (current_colored) { map.removeLayer(current_colored); current_colored = null; }
-        if (field !== "none") {
-            let cached = fields_lines[field];
-            if (!cached) {
-                cached = coloredPolyline(active_data, field, { weight: COLORED_PATH_WEIGHT }, field === "movement_type" ? t => t : null, field === "movement_type" ? 0 : null, field === "movement_type" ? 2 : null);
-                fields_lines[field] = cached;
-            }
-            cached.addTo(map);
-            current_colored = cached;
+        let cached = fields_lines[field];
+        if (!cached) {
+            cached = coloredPolyline(active_data, field, { weight: COLORED_PATH_WEIGHT }, field === "movement_type" ? t => t : null, field === "movement_type" ? 0 : null, field === "movement_type" ? 2 : null);
+            fields_lines[field] = cached;
         }
+        cached.addTo(map);
+        current_colored = cached;
         curr_field = field;
         update_legend(field);
         rebuild_minmax(field);
@@ -629,7 +627,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         fields_lines = {};
         const prev_field = curr_field;
         curr_field = "";
-        if (prev_field && prev_field !== "none") color_by(prev_field);
+        if (prev_field) color_by(prev_field);
         else { update_legend(prev_field || "none"); rebuild_minmax(prev_field || "none"); }
         map.fitBounds(new LatLngBounds(active_points), { padding: [30, 30] });
     }
