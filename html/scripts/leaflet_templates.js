@@ -369,6 +369,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         point.movement_type = (s && point.timestamp >= s.start && point.timestamp <= s.end) ? s.id : null;
     }
     const filtered_data = data.filter(point => Number.isFinite(point.latitude) && Number.isFinite(point.longitude));
+    if (filtered_data.length === 0) { window.close() }
     const fields = [...new Set(filtered_data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value)).map(([key]) => key)))];
     fields.sort()
     fields.unshift("none")
