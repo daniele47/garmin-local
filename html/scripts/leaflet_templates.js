@@ -253,6 +253,13 @@ class OptionsPanel {
         this._panel.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
         this._panel.addEventListener('mousedown', (e) => e.stopPropagation());
         this._panel.addEventListener('dblclick', (e) => e.stopPropagation());
+        this._panel.addEventListener('pointerdown', (e) => e.stopPropagation());
+        this._panel.addEventListener('focusin', (e) => {
+            if (e.target.matches('input, select, button, textarea')) this.map.dragging.disable();
+        });
+        this._panel.addEventListener('focusout', (e) => {
+            if (e.target.matches('input, select, button, textarea')) this.map.dragging.enable();
+        });
         mapEl.appendChild(this._panel);
         const close = document.createElement('div');
         close.textContent = '✕';
@@ -690,4 +697,25 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     }
     html += `<label><input type="checkbox"${marker_state.minmax ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('minmax', this.checked)">Extremes</label>`
     options.addGroup({ title: 'Show markers', html, columns: 2 });
+
+    // range filtering option group
+    options.addGroup({
+        title: 'Range',
+        html: `<div style="display:flex; gap:6px; align-items:center;">
+                <input type="text" placeholder="from" style="width:70px; font:inherit; padding:2px 4px; box-sizing:border-box;">
+                <select style="flex:1; font:inherit; padding:2px 4px; box-sizing:border-box;">
+                    <option value="distance">Distance</option>
+                    <option value="time">Time</option>
+                    <option value="laps">Laps</option>
+                    <option value="sessions">Sessions</option>
+                    <option value="index">Index</option>
+                </select>
+                <input type="text" placeholder="to" style="width:70px; font:inherit; padding:2px 4px; box-sizing:border-box;">
+            </div>
+            <div style="display:flex; gap:6px; margin-top:6px;">
+                <button type="button" style="flex:1; font:inherit; padding:3px 6px; cursor:pointer;">Confirm</button>
+                <button type="button" style="flex:1; font:inherit; padding:3px 6px; cursor:pointer;">Cancel</button>
+            </div>
+            `
+    });
 }
