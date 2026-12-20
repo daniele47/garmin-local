@@ -698,8 +698,9 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     }
     function set_range_error(msg) {
         const el = document.getElementById(`${mapDomId}-range-error`);
-        el.style.textAlign = "center"
-        if (el) el.textContent = msg;
+        if (!el) return;
+        el.style.textAlign = "center";
+        el.textContent = msg;
     }
 
     // hacky hook for shortcuts!
@@ -808,7 +809,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         html: `
 <div style="display:flex; gap:6px; align-items:center;">
 <input id="${mapDomId}-range-from" type="text" placeholder="from" style="width:70px; font:inherit; padding:2px 4px; box-sizing:border-box;"
-    onkeydown="if (event.key === 'Enter') document.getElementById('${mapDomId}').querySelector('button').click()">
+    onkeydown="if (event.key === 'Enter') document.getElementById('${mapDomId}-range-confirm').click()">
     <select id="${mapDomId}-range-mode" style="flex:1; font:inherit; padding:2px 4px; box-sizing:border-box;">
         <option value="distance">Distance (km)</option>
         <option value="time">Time (min)</option>
@@ -817,10 +818,10 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         <option value="index">Index (#)</option>
     </select>
 <input id="${mapDomId}-range-to" type="text" placeholder="to" style="width:70px; font:inherit; padding:2px 4px; box-sizing:border-box;"
-    onkeydown="if (event.key === 'Enter') document.getElementById('${mapDomId}').querySelector('button').click()">
+    onkeydown="if (event.key === 'Enter') document.getElementById('${mapDomId}-range-confirm').click()">
 </div>
 <div style="display:flex; gap:6px; margin-top:6px;">
-    <button type="button" style="flex:1; font:inherit; padding:3px 6px; cursor:pointer;" onclick="document.getElementById('${mapDomId}').actions.set_range(document.getElementById('${mapDomId}-range-mode').value, document.getElementById('${mapDomId}-range-from').value, document.getElementById('${mapDomId}-range-to').value)">Confirm</button>
+    <button id="${mapDomId}-range-confirm" type="button" style="flex:1; font:inherit; padding:3px 6px; cursor:pointer;" onclick="document.getElementById('${mapDomId}').actions.set_range(document.getElementById('${mapDomId}-range-mode').value, document.getElementById('${mapDomId}-range-from').value, document.getElementById('${mapDomId}-range-to').value)">Confirm</button>
     <button type="button" style="flex:1; font:inherit; padding:3px 6px; cursor:pointer;" onclick="document.getElementById('${mapDomId}').actions.clear_range()">Cancel</button>
 </div>
 <div id="${mapDomId}-range-error"
@@ -834,6 +835,9 @@ export async function renderActivity(mapDomId, path_start_datetime) {
 `
     });
 
+    for (const [type, group] of Object.entries(marker_types)) {
+        if (marker_state[type]) group.addTo(map);
+    }
     rebuild_view();
     if (default_field) color_by(default_field);
 }
