@@ -629,7 +629,6 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         curr_field = "";
         if (prev_field) color_by(prev_field);
         else { update_legend(prev_field || "none"); rebuild_minmax(prev_field || "none"); }
-        map.fitBounds(new LatLngBounds(active_points), { padding: [30, 30] });
     }
 
     // setup markers
@@ -705,7 +704,10 @@ export async function renderActivity(mapDomId, path_start_datetime) {
 
     // hacky hook for shortcuts!
     document.getElementById(mapDomId).actions = {
-        "restore_bounds": () => map.fitBounds(pathBounds, { padding: [30, 30] }),
+        "restore_bounds": () => map.fitBounds(
+            new LatLngBounds(active_data.map(p => [p.latitude, p.longitude])),
+            { padding: [30, 30] }
+        ),
         "list_colorable_by": () => fields,
         "set_colored_by": (field) => { color_by(field) },
         "set_marker": (type, value) => {
