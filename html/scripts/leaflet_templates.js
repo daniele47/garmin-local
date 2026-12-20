@@ -844,6 +844,11 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     html += `<label><input type="checkbox"${marker_state.minmax ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('minmax', this.checked)">Extremes</label>`
     options.addGroup({ title: 'Show markers', html, columns: 2 });
 
+    let range_options = `<option value="distance">Distance (km)</option>
+        <option value="time">Time (min)</option>`
+    if (activity.laps.length > 1) range_options += `<option value="laps">Laps (#)</option>`
+    if (activity.sessions.length > 1) range_options += `<option value="sessions">Sessions (#)</option>`
+    range_options += `<option value="index">Index (#)</option>`
     options.addGroup({
         title: 'Range',
         html: `
@@ -851,11 +856,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
 <input id="${mapDomId}-range-from" type="text" placeholder="from" style="width:70px; font:inherit; padding:2px 4px; box-sizing:border-box;"
     onkeydown="if (event.key === 'Enter') document.getElementById('${mapDomId}-range-confirm').click()">
     <select id="${mapDomId}-range-mode" style="flex:1; font:inherit; padding:2px 4px; box-sizing:border-box;">
-        <option value="distance">Distance (km)</option>
-        <option value="time">Time (min)</option>
-        <option value="laps">Laps (#)</option>
-        <option value="sessions">Sessions (#)</option>
-        <option value="index">Index (#)</option>
+        ${range_options}
     </select>
 <input id="${mapDomId}-range-to" type="text" placeholder="to" style="width:70px; font:inherit; padding:2px 4px; box-sizing:border-box;"
     onkeydown="if (event.key === 'Enter') document.getElementById('${mapDomId}-range-confirm').click()">
