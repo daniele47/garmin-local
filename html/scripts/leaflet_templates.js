@@ -165,7 +165,7 @@ function coloredPolyline(points, field, opts = {}, normFn = null, min = null, ma
         const b = Math.atan((1 - center) * p);
         return (Math.atan((t - center) * p) - a) / (b - a);
     };
-    const values = points.filter(p => p[field]).map(point => point[field]);
+    const values = points.filter(p => Number.isFinite(p[field])).map(point => point[field]);
     if (values.length === 0) {
         const llpoints = points.map(p => [p.latitude, p.longitude]);
         new Polyline(llpoints, { color: '#ccc', weight: 3, ...opts }).addTo(group);
@@ -408,7 +408,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             el.innerHTML = `${strip}<div style="display:flex; justify-content:space-between; margin-top:2px; font-size:11px; color:#555;"><span>--</span><span>--</span><span>--</span></div>`
             return
         }
-        const values = filtered_data.filter(p => p[field]).map(p => p[field])
+        const values = filtered_data.filter(p => Number.isFinite(p[field])).map(p => p[field])
         if (values.length === 0) {
             el.innerHTML = `${strip}<div style="display:flex; justify-content:space-between; margin-top:2px; font-size:11px; color:#555;"><span>--</span><span>--</span><span>--</span></div>`
             return
