@@ -605,6 +605,26 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             columns: 2
         });
     }
+    function refresh_base_map_availability() {
+        const z = map.getZoom();
+        for (const [name, layer] of Object.entries(baseLayers)) {
+            const maxZ = layer.options?.maxZoom ?? Infinity;
+            const unavailable = z > maxZ;
+            const input = document.querySelector(`input[name="baseMap"][value="${CSS.escape(name)}"]`);
+            if (!input) continue;
+            if (unavailable) {
+                input.disabled = true;
+                input.style.opacity = '0.4';
+                input.style.pointerEvents = 'none';
+            } else {
+                input.disabled = false;
+                input.style.opacity = '';
+                input.style.pointerEvents = '';
+            }
+        }
+    }
+    map.on('zoomend', refresh_base_map_availability);
+    refresh_base_map_availability();
 
     // setup control options
     const colorable_fields = fields.filter(f => !['latitude', 'longitude', 'timestamp'].includes(f));
