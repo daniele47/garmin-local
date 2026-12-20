@@ -10,6 +10,7 @@ const COLOR_GRADIENT = [
     [0.75, [255, 255, 0]],
     [1, [255, 0, 0]]
 ];
+const COLORED_PATH_WEIGHT = 4
 
 // paths = ["START-DATE", ...]
 // this allows me to lazy load it, instead of needing to load all at once!
@@ -375,7 +376,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     fields.unshift("none")
     const points = filtered_data.map(p => [p.latitude, p.longitude])
     const pathBounds = new LatLngBounds(points)
-    new Polyline(points, { color: '#000', weight: 6, opacity: 1 }).addTo(map);
+    new Polyline(points, { color: '#000', weight: COLORED_PATH_WEIGHT * 2, opacity: 1 }).addTo(map);
     map.fitBounds(pathBounds, { padding: [30, 30] })
     let fields_lines = {}
     let curr_field = ""
@@ -426,7 +427,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         curr_field = field
         let cached = fields_lines[field]
         if (!cached) {
-            cached = coloredPolyline(filtered_data, field, {}, field === "movement_type" ? t => t : null, field === "movement_type" ? 0 : null, field === "movement_type" ? 2 : null);
+            cached = coloredPolyline(filtered_data, field, { weight: COLORED_PATH_WEIGHT }, field === "movement_type" ? t => t : null, field === "movement_type" ? 0 : null, field === "movement_type" ? 2 : null);
             fields_lines[field] = cached
         }
         cached.addTo(map)
