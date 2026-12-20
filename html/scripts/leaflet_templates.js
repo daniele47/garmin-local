@@ -432,6 +432,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         }
         cached.addTo(map)
         update_legend(field)
+        rebuild_minmax(field)
     }
 
     // start/end markers
@@ -554,6 +555,34 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         }
     }
 
+    // minmax markers
+    const minmax_group = new LayerGroup()
+    function minmaxIcon(label, color) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="25" height="41" viewBox="0 0 25 41">
+        <path d="M12.5 0C5.6 0 0 5.6 0 12.5C0 21.9 12.5 41 12.5 41S25 21.9 25 12.5C25 5.6 19.4 0 12.5 0Z" fill="${color}" stroke="#000" stroke-opacity="0.3" stroke-width="1"/>
+        <text x="12.5" y="16" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#fff">${label}</text>
+    </svg>`;
+        return new Icon({
+            iconUrl: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg),
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+        });
+    }
+    function rebuild_minmax(field) {
+        minmax_group.clearLayers();
+        if (field === 'none') return;
+        let minPoint = null, maxPoint = null, minV = Infinity, maxV = -Infinity;
+        for (const p of filtered_data) {
+            const v = p[field];
+            if (!Number.isFinite(v)) continue;
+            if (v < minV) { minV = v; minPoint = p; }
+            if (v > maxV) { maxV = v; maxPoint = p; }
+        }
+        if (minPoint) new Marker(new LatLng(minPoint.latitude, minPoint.longitude), { icon: minmaxIcon('▼', '#3498db') }).addTo(minmax_group);
+        if (maxPoint) new Marker(new LatLng(maxPoint.latitude, maxPoint.longitude), { icon: minmaxIcon('▲', '#e74c3c') }).addTo(minmax_group);
+    }
+
     // setup markers
     const marker_types = {
         start_end: markers_group,
@@ -561,6 +590,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         pauses: pauses_group,
         sessions: sessions_group,
         stops: stopped_group,
+        minmax: minmax_group,
     };
     const marker_state = {
         start_end: true,
@@ -568,6 +598,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         pauses: false,
         stops: false,
         sessions: false,
+        minmax: false,
     };
     for (const [type, group] of Object.entries(marker_types)) {
         if (marker_state[type]) group.addTo(map);
@@ -657,5 +688,6 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     if (any_stopped_point) {
         html += `<label><input type="checkbox"${marker_state.stops ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('stops', this.checked)">Stops</label>`
     }
+    html += `<label><input type="checkbox"${marker_state.minmax ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('minmax', this.checked)">Extremes</label>`
     options.addGroup({ title: 'Show markers', html, columns: 2 });
 }
