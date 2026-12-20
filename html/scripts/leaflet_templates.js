@@ -819,7 +819,14 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     <button type="button" style="flex:1; font:inherit; padding:3px 6px; cursor:pointer;" onclick="document.getElementById('${mapDomId}').actions.set_range(document.getElementById('${mapDomId}-range-mode').value, document.getElementById('${mapDomId}-range-from').value, document.getElementById('${mapDomId}-range-to').value)">Confirm</button>
     <button type="button" style="flex:1; font:inherit; padding:3px 6px; cursor:pointer;" onclick="document.getElementById('${mapDomId}').actions.clear_range()">Cancel</button>
 </div>
-<div id="${mapDomId}-range-error" style="margin-top:4px; font-size:11px; color:#c0392b;"></div>
+<div id="${mapDomId}-range-error"
+     style="margin-top:4px;
+            font-size:11px;
+            color:#c0392b;
+            height:16px;
+            line-height:16px;
+            overflow:hidden;">
+</div>
 `
     });
 
