@@ -628,6 +628,16 @@ async function renderGraphs(cat, sub) {
             MAIN_TABLE = await simpleTable(document.getElementById("main"), { ...activityTable(all_activities, i => i, true), pagination: true, paginationSize: 10, paginationCounter: "rows" })
         }
     }
+
+    // hook double click quick visualization of activity tables
+    if (MAIN_TABLE && sub.startsWith("activity")) {
+        MAIN_TABLE.on("rowDblClick", (_, row) => {
+            const start_time = row.getData().start;
+            if (!start_time) return;
+            sessionStorage.setItem("selected_start_times", JSON.stringify([start_time]));
+            window.open("maps.html", "_blank");
+        });
+    }
 }
 
 function handleKeys(e) {
