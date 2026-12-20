@@ -271,17 +271,17 @@ class OptionsPanel {
         this._panel.appendChild(this._groups);
         this._escHandler = (e) => { if (e.key === 'Escape') this.close(); };
         document.addEventListener('keydown', this._escHandler);
-        for (const group of this.groups) this._makeGroup(group.title, group.html);
+        for (const group of this.groups) this._makeGroup(group.title, group.html, group.columns);
     }
     open() { this._btn.style.display = 'none'; this._panel.style.display = 'block'; }
     close() { this._btn.style.display = 'flex'; this._panel.style.display = 'none'; }
     toggle() { if (this._panel.style.display === 'block') this.close(); else this.open(); }
     addGroup(group) {
         this.groups.push(group);
-        if (this._groups) this._makeGroup(group.title, group.html);
+        if (this._groups) this._makeGroup(group.title, group.html, group.columns);
         return this;
     }
-    _makeGroup(title, html) {
+    _makeGroup(title, html, columns = 1) {
         const g = document.createElement('div');
         const h = document.createElement('h4');
         h.textContent = title;
@@ -298,9 +298,9 @@ class OptionsPanel {
         g.appendChild(h);
         const cols = document.createElement('div');
         Object.assign(cols.style, {
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
-            columnGap: '20px',
+            display: columns === 2 ? 'grid' : 'block',
+            gridTemplateColumns: columns === 2 ? '1fr 1fr' : undefined,
+            columnGap: columns === 2 ? '20px' : undefined,
         });
         cols.insertAdjacentHTML('beforeend', html);
         g.appendChild(cols);
@@ -552,9 +552,8 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         const current = baseNames.find(n => map.hasLayer(baseLayers[n]));
         options.addGroup({
             title: 'Base map',
-            html: baseNames.map(n =>
-                `<label><input type="radio" name="baseMap" value="${n}"${n === current ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_base_map('${n}')"> ${n}</label>`
-            ).join('')
+            html: baseNames.map(n => `<label><input type="radio" name="baseMap" value="${n}"${n === current ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_base_map('${n}')"> ${n}</label>`).join(''),
+            columns: 2
         });
     }
 
@@ -566,9 +565,8 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     if (default_field) {
         const radio_group = {
             title: 'Path color',
-            html: colorable_fields.map(f =>
-                `<label><input type="radio" name="colorBy" value="${f}"${f === default_field ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_colored_by('${f}')"> ${pretty(f)}</label>`
-            ).join('')
+            html: colorable_fields.map(f => `<label><input type="radio" name="colorBy" value="${f}"${f === default_field ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_colored_by('${f}')"> ${pretty(f)}</label>`).join(''),
+            columns: 2
         };
         options.addGroup(radio_group);
         color_by(default_field);
@@ -587,5 +585,5 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     if (any_stopped_point) {
         html += `<label><input type="checkbox"${marker_state.stops ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('stops', this.checked)">Stops</label>`
     }
-    options.addGroup({ title: 'Show markers', html });
+    options.addGroup({ title: 'Show markers', html, columns: 2 });
 }
