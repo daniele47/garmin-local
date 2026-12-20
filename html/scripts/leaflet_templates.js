@@ -171,10 +171,8 @@ function coloredPolyline(points, field, opts = {}, normFn = null, min = null, ma
         new Polyline(llpoints, { color: '#ccc', weight: 3, ...opts }).addTo(group);
         return group;
     }
-    console.log(field, min, max)
     min = min !== null ? min : Math.min(...values);
     max = max !== null ? max : Math.max(...values);
-    console.log(field, min, max)
     const avg = values.reduce((mean, value, i) => mean + (value - mean) / (i + 1), 0);
     const center = max === min ? 0.5 : (avg - min) / (max - min);
     normFn = normFn !== null ? normFn : ATAN_SIGMOID(5, center);
@@ -368,7 +366,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         point.distance = acc;
         while (split_idx < splits.length && point.timestamp > splits[split_idx].end) split_idx++;
         const s = splits[split_idx];
-        point.movement = (s && point.timestamp >= s.start && point.timestamp <= s.end) ? s.id : null;
+        point.movement_type = (s && point.timestamp >= s.start && point.timestamp <= s.end) ? s.id : null;
     }
     const filtered_data = data.filter(point => Number.isFinite(point.latitude) && Number.isFinite(point.longitude));
     const fields = [...new Set(filtered_data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value)).map(([key]) => key)))];
@@ -381,7 +379,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     let fields_lines = {}
     let curr_field = ""
     function format_legend_value(field_name, position, value) {
-        if (field_name === 'movement') {
+        if (field_name === 'movement_type') {
             return ['Idle', 'Walk', 'Run'][position];
         }
         const units = {
@@ -427,7 +425,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         curr_field = field
         let cached = fields_lines[field]
         if (!cached) {
-            cached = coloredPolyline(filtered_data, field, {}, field === "movement" ? t => t : null, field === "movement" ? 0 : null, field === "movement" ? 2 : null);
+            cached = coloredPolyline(filtered_data, field, {}, field === "movement_type" ? t => t : null, field === "movement_type" ? 0 : null, field === "movement_type" ? 2 : null);
             fields_lines[field] = cached
         }
         cached.addTo(map)
@@ -475,7 +473,6 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     const sessions_group = new LayerGroup()
     for (const [index, session] of activity.sessions.slice(0, -1).entries()) {
         const first_point = filtered_data.find(e => e.timestamp >= new Date(session.time_range.end)) || filtered_data.at(-1)
-        console.log(session, first_point)
         new Marker(new LatLng(first_point.latitude, first_point.longitude), { icon: sessionIcon(index + 1) }).addTo(sessions_group)
     }
 
