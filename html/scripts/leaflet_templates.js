@@ -408,6 +408,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         return u ? `${n} ${u.unit}` : `${n}`;
     }
 
+    let auto_fit = true;
     let range = null;
     let active_data = filtered_data;
     let curr_field = "";
@@ -630,6 +631,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         if (prev_field) color_by(prev_field);
         else { update_legend(prev_field || "none"); rebuild_minmax(prev_field || "none"); }
         update_range_stats();
+        if (auto_fit) map.fitBounds(new LatLngBounds(active_points), { padding: [30, 30] });
     }
 
     // setup markers
@@ -772,6 +774,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             set_range_error("");
             rebuild_view();
         },
+        "set_range_autofit": (v) => { auto_fit = v; },
     }
 
     const baseNames = Object.keys(baseLayers);
@@ -852,6 +855,12 @@ export async function renderActivity(mapDomId, path_start_datetime) {
 <div style="display:flex; gap:6px; margin-top:6px;">
     <button id="${mapDomId}-range-confirm" type="button" style="flex:1; font:inherit; padding:3px 6px; cursor:pointer;" onclick="document.getElementById('${mapDomId}').actions.set_range(document.getElementById('${mapDomId}-range-mode').value, document.getElementById('${mapDomId}-range-from').value, document.getElementById('${mapDomId}-range-to').value)">Confirm</button>
     <button id="${mapDomId}-range-cancel" type="button" style="flex:1; font:inherit; padding:3px 6px; cursor:pointer;" onclick="document.getElementById('${mapDomId}').actions.clear_range()">Cancel</button>
+</div>
+<div style="margin-top:6px; font-size:11px; color:#555;">
+    <label style="display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none;">
+        <input id="${mapDomId}-range-autofit" type="checkbox" checked
+            onchange="document.getElementById('${mapDomId}').actions.set_range_autofit(this.checked)"> Auto-fit on range change
+    </label>
 </div>
 <div id="${mapDomId}-range-error"
      style="margin-top:4px;
