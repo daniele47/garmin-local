@@ -703,7 +703,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             const endTs = new Date(arr[hi - 1].time_range.end).getTime();
             startIdx = first_ge(p => p.timestamp >= startTs);
             if (startIdx >= N) startIdx = N - 1;
-            endIdx = first_ge(p => p.timestamp > endTs) - 1;
+            endIdx = first_ge(p => p.timestamp > endTs);
             if (endIdx < 0) endIdx = 0;
         } else throw new Error(`unknown mode: ${mode}`);
         if (startIdx > endIdx) throw new Error("empty range");
