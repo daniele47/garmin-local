@@ -131,12 +131,12 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
                     sessionStorage.setItem("selected_start_times", old_value);
                 }
                 else {
-                    map.fitBounds(pathBounds)
+                    fitBoundsRespectingPanels(map, pathBounds)
                 }
             })
             .addTo(map)
         bounds.extend(pathBounds)
-        map.fitBounds(bounds, { padding: [30, 30] });
+        fitBoundsRespectingPanels(map, bounds);
         loaded++;
         overlay.textContent = failed ?
             `Loading ${loaded} / ${sorted_path_starts.length} (${failed} failed)` :
@@ -154,7 +154,7 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
 
     // hacky hook for shortcuts!
     document.getElementById(mapDomId).actions = {
-        "restore_bounds": () => map.fitBounds(bounds, { padding: [30, 30] })
+        "restore_bounds": () => fitBoundsRespectingPanels(map, bounds)
     }
 }
 
@@ -199,6 +199,14 @@ function coloredPolyline(points, field, opts = {}, normFn = null, min = null, ma
     return group;
 }
 
+function fitBoundsRespectingPanels(map, bounds, extraPadding = [30, 30]) {
+    const panels = map._panels ?? [];
+    const panelWidth = panels.reduce((sum, p) => sum + (p.isOpen() ? parseFloat(p._width) : 0), 0);
+    map.fitBounds(bounds, {
+        paddingTopLeft: [extraPadding[0], extraPadding[1]],
+        paddingBottomRight: [extraPadding[0] + panelWidth, extraPadding[1]],
+    });
+}
 
 class OptionsPanel {
     constructor(map, { icon = '⚙', width = '340px' } = {}) {
@@ -210,6 +218,7 @@ class OptionsPanel {
     }
     _build() {
         const mapEl = this.map.getContainer();
+        (this.map._panels ??= []).push(this);
         this._btn = document.createElement('div');
         this._btn.innerHTML = this.icon;
         Object.assign(this._btn.style, {
@@ -284,6 +293,7 @@ class OptionsPanel {
     }
     open() { this._btn.style.display = 'none'; this._panel.style.display = 'block'; }
     close() { this._btn.style.display = 'flex'; this._panel.style.display = 'none'; }
+    isOpen() { return this._panel.style.display === 'block'; }
     toggle() { if (this._panel.style.display === 'block') this.close(); else this.open(); }
     addGroup(group) {
         this.groups.push(group);
@@ -383,7 +393,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     fields.sort()
     fields.unshift("none")
     const pathBounds = new LatLngBounds(filtered_data.map(p => [p.latitude, p.longitude]))
-    map.fitBounds(pathBounds, { padding: [30, 30] })
+    fitBoundsRespectingPanels(map, pathBounds)
 
     const fmt_1 = v => Math.round(v * 10) / 10;
     function format_legend_value(field_name, position, value) {
@@ -631,7 +641,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         if (prev_field) color_by(prev_field);
         else { update_legend(prev_field || "none"); rebuild_minmax(prev_field || "none"); }
         update_range_stats();
-        if (auto_fit) map.fitBounds(new LatLngBounds(active_points), { padding: [30, 30] });
+        if (auto_fit) fitBoundsRespectingPanels(map, new LatLngBounds(active_points));
     }
 
     // setup markers
@@ -735,9 +745,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
 
     // hacky hook for shortcuts!
     document.getElementById(mapDomId).actions = {
-        "restore_bounds": () => map.fitBounds(
-            new LatLngBounds(active_data.map(p => [p.latitude, p.longitude])),
-            { padding: [30, 30] }
+        "restore_bounds": () => fitBoundsRespectingPanels(map, new LatLngBounds(active_data.map(p => [p.latitude, p.longitude])),
         ),
         "list_colorable_by": () => fields,
         "set_colored_by": (field) => { color_by(field) },
