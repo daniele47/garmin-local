@@ -50,7 +50,7 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
         const month = await loadMonth(new Date(path_start_datetime))
         if (!month) {
             console.warn(`Invalid activity start date '${path_start_datetime}'! Skipping...`);
-            overlay.textContent = `Loading ${loaded} / ${sorted_path_starts.length}` + failed ? ` (${failed} failed)` : "";
+            overlay.textContent = `Loading ${loaded} / ${sorted_path_starts.length}` + (failed ? ` (${failed} failed)` : "");
             failed++
             continue
         }
@@ -63,7 +63,7 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
         );
         if (!activity) {
             console.warn(`No activity found with a session starting at '${path_start_datetime}'! Skipping...`);
-            overlay.textContent = `Loading ${loaded} / ${sorted_path_starts.length}` + failed ? ` (${failed} failed)` : "";
+            overlay.textContent = `Loading ${loaded} / ${sorted_path_starts.length}` + (failed ? ` (${failed} failed)` : "");
             failed++;
             continue;
         }
@@ -381,12 +381,10 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     const fields = [...new Set(filtered_data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value)).map(([key]) => key)))];
     fields.sort()
     fields.unshift("none")
-    const points = filtered_data.map(p => [p.latitude, p.longitude])
-    const pathBounds = new LatLngBounds(points)
-    new Polyline(points, { color: '#000', weight: COLORED_PATH_WEIGHT * 2, opacity: 1 }).addTo(map);
+    const pathBounds = new LatLngBounds(filtered_data.map(p => [p.latitude, p.longitude]))
     map.fitBounds(pathBounds, { padding: [30, 30] })
-    let fields_lines = {}
-    let curr_field = ""
+
+    const fmt_1 = v => Math.round(v * 10) / 10;
     function format_legend_value(field_name, position, value) {
         if (field_name === 'movement_type') {
             return ['Idle', 'Walk', 'Run'][position];
@@ -405,9 +403,16 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             vertical_ratio: { unit: '%', mul: 1 },
         };
         const u = units[field_name];
-        const n = Math.round(value * (u?.mul ?? 1) * 10) / 10;
+        const n = fmt_1(value * (u?.mul ?? 1));
         return u ? `${n} ${u.unit}` : `${n}`;
     }
+
+    let range = null;
+    let active_data = filtered_data;
+    let curr_field = "";
+    let fields_lines = {};
+    let current_colored = null;
+
     function update_legend(field) {
         const el = document.getElementById(`${mapDomId}-legend`)
         if (!el) return
@@ -417,7 +422,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             el.innerHTML = `${strip}<div style="display:flex; justify-content:space-between; margin-top:2px; font-size:11px; color:#555;"><span>--</span><span>--</span><span>--</span></div>`
             return
         }
-        const values = filtered_data.filter(p => Number.isFinite(p[field])).map(p => p[field])
+        const values = active_data.filter(p => Number.isFinite(p[field])).map(p => p[field])
         if (values.length === 0) {
             el.innerHTML = `${strip}<div style="display:flex; justify-content:space-between; margin-top:2px; font-size:11px; color:#555;"><span>--</span><span>--</span><span>--</span></div>`
             return
@@ -428,18 +433,20 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         el.innerHTML = `${strip}<div style="display:flex; justify-content:space-between; margin-top:2px; font-size:11px; color:#555;"><span>${format_legend_value(field, 0, min)}</span><span>${format_legend_value(field, 1, avg)}</span><span>${format_legend_value(field, 2, max)}</span></div>`
     }
     function color_by(field) {
-        if (field === curr_field) return
-        let old_cache = fields_lines[curr_field]
-        if (old_cache) map.removeLayer(old_cache)
-        curr_field = field
-        let cached = fields_lines[field]
-        if (!cached) {
-            cached = coloredPolyline(filtered_data, field, { weight: COLORED_PATH_WEIGHT }, field === "movement_type" ? t => t : null, field === "movement_type" ? 0 : null, field === "movement_type" ? 2 : null);
-            fields_lines[field] = cached
+        if (field === curr_field && current_colored) return
+        if (current_colored) { map.removeLayer(current_colored); current_colored = null; }
+        if (field !== "none") {
+            let cached = fields_lines[field];
+            if (!cached) {
+                cached = coloredPolyline(active_data, field, { weight: COLORED_PATH_WEIGHT }, field === "movement_type" ? t => t : null, field === "movement_type" ? 0 : null, field === "movement_type" ? 2 : null);
+                fields_lines[field] = cached;
+            }
+            cached.addTo(map);
+            current_colored = cached;
         }
-        cached.addTo(map)
-        update_legend(field)
-        rebuild_minmax(field)
+        curr_field = field;
+        update_legend(field);
+        rebuild_minmax(field);
     }
 
     // start/end markers
@@ -455,11 +462,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             popupAnchor: [1, -34],
         });
     }
-    const first = filtered_data[0];
-    const last = filtered_data[filtered_data.length - 1];
     const markers_group = new LayerGroup()
-    new Marker(new LatLng(first.latitude, first.longitude), { icon: pinIcon('#2ecc40', `<polygon points="10,8 10,17 17,12.5" fill="#fff"/>`) }).addTo(markers_group);
-    new Marker(new LatLng(last.latitude, last.longitude), { icon: pinIcon('#e74c3c', `<rect x="9" y="8" width="7" height="9" fill="#fff"/>`) }).addTo(markers_group);
 
     // session markers
     function sessionIcon(number) {
@@ -481,10 +484,10 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         });
     }
     const sessions_group = new LayerGroup()
-    for (const [index, session] of activity.sessions.slice(0, -1).entries()) {
-        const first_point = filtered_data.find(e => e.timestamp >= new Date(session.time_range.end)) || filtered_data.at(-1)
-        new Marker(new LatLng(first_point.latitude, first_point.longitude), { icon: sessionIcon(index + 1) }).addTo(sessions_group)
-    }
+    const session_anchors = activity.sessions.slice(0, -1).map((session, index) => {
+        const fp = filtered_data.find(e => e.timestamp >= new Date(session.time_range.end)) || filtered_data.at(-1)
+        return { lat: fp.latitude, lng: fp.longitude, ts: fp.timestamp, icon: sessionIcon(index + 1) }
+    })
 
     // laps markers
     function lapIcon(number) {
@@ -498,7 +501,6 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             font-weight="bold"
             font-family="Arial, sans-serif">${number}</text>
     </svg>`;
-
         return new Icon({
             iconUrl: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg),
             iconSize: [24, 24],
@@ -506,10 +508,10 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         });
     }
     const laps_group = new LayerGroup()
-    for (const [index, lap] of activity.laps.slice(0, -1).entries()) {
-        const first_point = filtered_data.find(e => e.timestamp >= new Date(lap.time_range.end)) || filtered_data.at(-1)
-        new Marker(new LatLng(first_point.latitude, first_point.longitude), { icon: lapIcon(index + 1) }).addTo(laps_group)
-    }
+    const lap_anchors = activity.laps.slice(0, -1).map((lap, index) => {
+        const fp = filtered_data.find(e => e.timestamp >= new Date(lap.time_range.end)) || filtered_data.at(-1)
+        return { lat: fp.latitude, lng: fp.longitude, ts: fp.timestamp, icon: lapIcon(index + 1) }
+    })
 
     // pause markers
     function pauseIcon() {
@@ -526,13 +528,12 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         });
     }
     const pauses_group = new LayerGroup()
-    for (const pause of activity.pauses) {
-        const first_point = filtered_data.find(e => e.timestamp >= new Date(pause.time_range.start)) || filtered_data.at(-1)
-        new Marker(new LatLng(first_point.latitude, first_point.longitude), { icon: pauseIcon() }).addTo(pauses_group)
-    }
+    const pause_anchors = activity.pauses.map(pause => {
+        const fp = filtered_data.find(e => e.timestamp >= new Date(pause.time_range.start)) || filtered_data.at(-1)
+        return { lat: fp.latitude, lng: fp.longitude, ts: fp.timestamp, icon: pauseIcon() }
+    })
 
     // stopped markers
-    let any_stopped_point = false;
     function stopIcon() {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="25" height="41" viewBox="0 0 25 41">
         <path d="M12.5 0C5.6 0 0 5.6 0 12.5C0 21.9 12.5 41 12.5 41S25 21.9 25 12.5C25 5.6 19.4 0 12.5 0Z" fill="#8e44ad" stroke="#000" stroke-opacity="0.3" stroke-width="1"/>
@@ -546,21 +547,25 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         });
     }
     const stopped_group = new LayerGroup()
-    let was_stopped = false;
-    let last_stop_distance = -Infinity;
     const STOP_REARM_DISTANCE = 25;  // meters
-    for (const point of filtered_data) {
-        if (point.speed === 0) {
-            if (!was_stopped && (point.distance - last_stop_distance) > STOP_REARM_DISTANCE) {
-                any_stopped_point = true;
-                new Marker(new LatLng(point.latitude, point.longitude), { icon: stopIcon() }).addTo(stopped_group);
-                was_stopped = true;
-                last_stop_distance = point.distance;
+    function compute_stops(points) {
+        const stops = []
+        let was_stopped = false;
+        let last_stop_distance = -Infinity;
+        for (const point of points) {
+            if (point.speed === 0) {
+                if (!was_stopped && (point.distance - last_stop_distance) > STOP_REARM_DISTANCE) {
+                    stops.push(point);
+                    was_stopped = true;
+                    last_stop_distance = point.distance;
+                }
+            } else if (Number.isFinite(point.speed)) {
+                was_stopped = false;
             }
-        } else if (Number.isFinite(point.speed)) {
-            was_stopped = false;
         }
+        return stops
     }
+    const any_stopped_point = compute_stops(filtered_data).length > 0
 
     // minmax markers
     const minmax_group = new LayerGroup()
@@ -578,9 +583,9 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     }
     function rebuild_minmax(field) {
         minmax_group.clearLayers();
-        if (field === 'none') return;
+        if (!field || field === 'none') return;
         let minPoint = null, maxPoint = null, minV = Infinity, maxV = -Infinity;
-        for (const p of filtered_data) {
+        for (const p of active_data) {
             const v = p[field];
             if (!Number.isFinite(v)) continue;
             if (v < minV) { minV = v; minPoint = p; }
@@ -588,6 +593,44 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         }
         if (minPoint) new Marker(new LatLng(minPoint.latitude, minPoint.longitude), { icon: minmaxIcon('▼', '#3498db') }).addTo(minmax_group);
         if (maxPoint) new Marker(new LatLng(maxPoint.latitude, maxPoint.longitude), { icon: minmaxIcon('▲', '#e74c3c') }).addTo(minmax_group);
+    }
+
+    // rebuild functions
+    let outline_layer = null;
+    function rebuild_markers() {
+        // start/end
+        markers_group.clearLayers();
+        const a = active_data[0], b = active_data[active_data.length - 1];
+        new Marker(new LatLng(a.latitude, a.longitude), { icon: pinIcon('#2ecc40', `<polygon points="10,8 10,17 17,12.5" fill="#fff"/>`) }).addTo(markers_group);
+        new Marker(new LatLng(b.latitude, b.longitude), { icon: pinIcon('#e74c3c', `<rect x="9" y="8" width="7" height="9" fill="#fff"/>`) }).addTo(markers_group);
+        // sessions/laps/pauses — anchors within slice time span
+        const t0 = active_data[0].timestamp, t1 = active_data[active_data.length - 1].timestamp;
+        sessions_group.clearLayers();
+        for (const m of session_anchors) if (m.ts >= t0 && m.ts <= t1) new Marker(new LatLng(m.lat, m.lng), { icon: m.icon }).addTo(sessions_group);
+        laps_group.clearLayers();
+        for (const m of lap_anchors) if (m.ts >= t0 && m.ts <= t1) new Marker(new LatLng(m.lat, m.lng), { icon: m.icon }).addTo(laps_group);
+        pauses_group.clearLayers();
+        for (const m of pause_anchors) if (m.ts >= t0 && m.ts <= t1) new Marker(new LatLng(m.lat, m.lng), { icon: m.icon }).addTo(pauses_group);
+        // stops — recomputed from the slice
+        stopped_group.clearLayers();
+        for (const point of compute_stops(active_data)) {
+            new Marker(new LatLng(point.latitude, point.longitude), { icon: stopIcon() }).addTo(stopped_group);
+        }
+    }
+    function rebuild_view() {
+        active_data = range ? filtered_data.slice(range.start, range.end + 1) : filtered_data;
+        if (active_data.length === 0) active_data = filtered_data;
+        const active_points = active_data.map(p => [p.latitude, p.longitude]);
+        if (outline_layer) map.removeLayer(outline_layer);
+        outline_layer = new Polyline(active_points, { color: '#000', weight: COLORED_PATH_WEIGHT * 2, opacity: 1 }).addTo(map);
+        rebuild_markers();
+        if (current_colored) { map.removeLayer(current_colored); current_colored = null; }
+        fields_lines = {};
+        const prev_field = curr_field;
+        curr_field = "";
+        if (prev_field && prev_field !== "none") color_by(prev_field);
+        else { update_legend(prev_field || "none"); rebuild_minmax(prev_field || "none"); }
+        map.fitBounds(new LatLngBounds(active_points), { padding: [30, 30] });
     }
 
     // setup markers
@@ -607,12 +650,58 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         sessions: false,
         minmax: false,
     };
-    for (const [type, group] of Object.entries(marker_types)) {
-        if (marker_state[type]) group.addTo(map);
-        else map.removeLayer(group);
-    }
 
     const baseLayers = map._baseLayers || {};
+
+    // range resolvers
+    function resolve_range(mode, fromStr, toStr) {
+        const N = filtered_data.length;
+        const parse = (s, name) => {
+            if (s == null || String(s).trim() === "") return null;
+            const n = Number(s);
+            if (!Number.isFinite(n)) throw new Error(`${name} must be a number`);
+            return n;
+        };
+        const from = parse(fromStr, "from");
+        const to = parse(toStr, "to");
+        if (from !== null && to !== null && from > to) throw new Error("from must be ≤ to");
+        const first_ge = (pred) => { let lo = 0, hi = N; while (lo < hi) { const m = (lo + hi) >> 1; if (pred(filtered_data[m])) hi = m; else lo = m + 1; } return lo; };
+        let startIdx, endIdx;
+        if (mode === "index") {
+            startIdx = from === null ? 0 : Math.max(0, Math.min(N - 1, Math.round(from)));
+            endIdx = to === null ? N - 1 : Math.max(0, Math.min(N - 1, Math.round(to)));
+        } else if (mode === "distance") {
+            startIdx = from === null ? 0 : first_ge(p => p.distance >= from * 1000);
+            if (startIdx >= N) startIdx = N - 1;
+            if (to === null) endIdx = N - 1;
+            else { endIdx = first_ge(p => p.distance > to * 1000) - 1; if (endIdx < 0) endIdx = 0; }
+        } else if (mode === "time") {
+            const t0 = filtered_data[0].timestamp;
+            startIdx = from === null ? 0 : first_ge(p => p.timestamp - t0 >= from * 60000);
+            if (startIdx >= N) startIdx = N - 1;
+            if (to === null) endIdx = N - 1;
+            else { endIdx = first_ge(p => p.timestamp - t0 > to * 60000) - 1; if (endIdx < 0) endIdx = 0; }
+        } else if (mode === "laps" || mode === "sessions") {
+            const arr = mode === "laps" ? activity.laps : activity.sessions;
+            const name = mode === "laps" ? "lap" : "session";
+            const lo = from === null ? 1 : Math.round(from);
+            const hi = to === null ? arr.length : Math.round(to);
+            if (lo < 1 || lo > arr.length) throw new Error(`no such ${name}: ${lo}`);
+            if (hi < 1 || hi > arr.length) throw new Error(`no such ${name}: ${hi}`);
+            const startTs = new Date(arr[lo - 1].time_range.start).getTime();
+            const endTs = new Date(arr[hi - 1].time_range.end).getTime();
+            startIdx = first_ge(p => p.timestamp >= startTs);
+            if (startIdx >= N) startIdx = N - 1;
+            endIdx = first_ge(p => p.timestamp > endTs) - 1;
+            if (endIdx < 0) endIdx = 0;
+        } else throw new Error(`unknown mode: ${mode}`);
+        if (startIdx > endIdx) throw new Error("empty range");
+        return [startIdx, endIdx];
+    }
+    function set_range_error(msg) {
+        const el = document.getElementById(`${mapDomId}-range-error`);
+        if (el) el.textContent = msg;
+    }
 
     // hacky hook for shortcuts!
     document.getElementById(mapDomId).actions = {
@@ -636,6 +725,21 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             if (!map.hasLayer(layer)) map.addLayer(layer);
         },
         "toggle_options": () => options.toggle(),
+        "set_range": (mode, fromStr, toStr) => {
+            try {
+                const [a, b] = resolve_range(mode, fromStr, toStr);
+                range = { start: a, end: b };
+                set_range_error("");
+                rebuild_view();
+            } catch (err) {
+                set_range_error(err.message);
+            }
+        },
+        "clear_range": () => {
+            range = null;
+            set_range_error("");
+            rebuild_view();
+        },
     }
 
     const baseNames = Object.keys(baseLayers);
@@ -679,7 +783,6 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             columns: 2
         };
         options.addGroup(radio_group);
-        color_by(default_field);
     }
 
     let html = `<label><input type="checkbox"${marker_state.start_end ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('start_end', this.checked)">Endpoints</label>`
@@ -698,24 +801,28 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     html += `<label><input type="checkbox"${marker_state.minmax ? ' checked' : ''} onchange="document.getElementById('${mapDomId}').actions.set_marker('minmax', this.checked)">Extremes</label>`
     options.addGroup({ title: 'Show markers', html, columns: 2 });
 
-    // range filtering option group
     options.addGroup({
         title: 'Range',
-        html: `<div style="display:flex; gap:6px; align-items:center;">
-                <input type="text" placeholder="from" style="width:70px; font:inherit; padding:2px 4px; box-sizing:border-box;">
-                <select style="flex:1; font:inherit; padding:2px 4px; box-sizing:border-box;">
-                    <option value="distance">Distance</option>
-                    <option value="time">Time</option>
-                    <option value="laps">Laps</option>
-                    <option value="sessions">Sessions</option>
-                    <option value="index">Index</option>
-                </select>
-                <input type="text" placeholder="to" style="width:70px; font:inherit; padding:2px 4px; box-sizing:border-box;">
-            </div>
-            <div style="display:flex; gap:6px; margin-top:6px;">
-                <button type="button" style="flex:1; font:inherit; padding:3px 6px; cursor:pointer;">Confirm</button>
-                <button type="button" style="flex:1; font:inherit; padding:3px 6px; cursor:pointer;">Cancel</button>
-            </div>
-            `
+        html: `
+<div style="display:flex; gap:6px; align-items:center;">
+    <input id="${mapDomId}-range-from" type="text" placeholder="from" style="width:70px; font:inherit; padding:2px 4px; box-sizing:border-box;">
+    <select id="${mapDomId}-range-mode" style="flex:1; font:inherit; padding:2px 4px; box-sizing:border-box;">
+        <option value="distance">Distance (km)</option>
+        <option value="time">Time (min)</option>
+        <option value="laps">Laps (#)</option>
+        <option value="sessions">Sessions (#)</option>
+        <option value="index">Index (#)</option>
+    </select>
+    <input id="${mapDomId}-range-to" type="text" placeholder="to" style="width:70px; font:inherit; padding:2px 4px; box-sizing:border-box;">
+</div>
+<div style="display:flex; gap:6px; margin-top:6px;">
+    <button type="button" style="flex:1; font:inherit; padding:3px 6px; cursor:pointer;" onclick="document.getElementById('${mapDomId}').actions.set_range(document.getElementById('${mapDomId}-range-mode').value, document.getElementById('${mapDomId}-range-from').value, document.getElementById('${mapDomId}-range-to').value)">Confirm</button>
+    <button type="button" style="flex:1; font:inherit; padding:3px 6px; cursor:pointer;" onclick="document.getElementById('${mapDomId}').actions.clear_range()">Cancel</button>
+</div>
+<div id="${mapDomId}-range-error" style="margin-top:4px; font-size:11px; color:#c0392b;"></div>
+`
     });
+
+    rebuild_view();
+    if (default_field) color_by(default_field);
 }
