@@ -426,7 +426,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             div1.style.height = orig_layout.d1;
             div2.style.height = orig_layout.d2h;
             div2.style.width = orig_layout.d2w;
-            div2.style.border = "1px solid #82B7F5"
+            div2.style.border = "2px solid #82B7F5"
             div2.style.borderRadius = "10px";
             div3.style.display = "";
             div3.style.height = orig_layout.d3;
