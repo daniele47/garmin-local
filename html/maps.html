@@ -176,6 +176,7 @@
             const actions = {
                 r: () => document.getElementById("map").actions.restore_bounds(),
                 o: () => document.getElementById("map").actions.toggle_options(),
+                f: () => document.getElementById(`map-max-btn`).click(),
             }
             const action = actions[e.key]
             if (action) {

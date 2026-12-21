@@ -385,6 +385,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
 
     let maximized = false;
     const max_btn = document.createElement('div');
+    max_btn.id = `${mapDomId}-max-btn`;
     max_btn.textContent = '⛶';
     Object.assign(max_btn.style, {
         position: 'absolute',
@@ -433,10 +434,6 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             document.documentElement.style.overflow = '';
             document.body.style.overflow = '';
         }
-        requestAnimationFrame(() => {
-            map.invalidateSize();
-            if (auto_fit) fitBoundsRespectingPanels(map, new LatLngBounds(active_data.map(p => [p.latitude, p.longitude])));
-        });
     });
     map.getContainer().appendChild(max_btn);
 
@@ -883,6 +880,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             rebuild_view();
         },
         "set_range_autofit": (v) => { auto_fit = v; },
+        "toggle_maximize": () => document.getElementById(`${mapDomId}-max-btn`).click(),
     }
 
     const baseNames = Object.keys(baseLayers);
