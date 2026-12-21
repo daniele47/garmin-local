@@ -353,7 +353,30 @@ class OptionsPanel {
 }
 
 export async function renderActivity(mapDomId, path_start_datetime) {
-    const map = createMap(mapDomId, {}, false)
+    // rearrange dom item (pure insanity, yoloing it :-)
+    const root = document.getElementById(mapDomId);
+    root.removeAttribute("id");
+    const div1 = document.createElement("div");
+    const div2 = document.createElement("div");
+    const div3 = document.createElement("div");
+    root.appendChild(div1);
+    root.appendChild(div2);
+    root.appendChild(div3);
+    div2.id = mapDomId;
+    root.style.display = "flex";
+    root.style.flexDirection = "column";
+    root.style.alignItems = "center";
+    div1.style.height = "10vh";
+    div1.style.width = "100%";
+    div2.style.height = "80vh";
+    div2.style.width = "90%";
+    div3.style.height = "30vh";
+    div3.style.width = "100%";
+
+    const map = createMap(mapDomId, {
+        scrollWheelZoom: false,
+        touchZoom: false,
+    }, false)
     const options = new OptionsPanel(map);
 
     const overlay = document.createElement('div');
