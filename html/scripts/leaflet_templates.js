@@ -370,13 +370,76 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     div1.style.width = "100%";
     div2.style.height = "80vh";
     div2.style.width = "90%";
+    div2.style.borderRadius = "10px";
     div3.style.height = "30vh";
     div3.style.width = "100%";
 
-    const map = createMap(mapDomId, {
-        scrollWheelZoom: false,
-        touchZoom: false,
-    }, false)
+    const orig_layout = {
+        d1: div1.style.height,
+        d2h: div2.style.height,
+        d2w: div2.style.width,
+        d3: div3.style.height,
+    };
+
+    const map = createMap(mapDomId, {}, false)
+
+    let maximized = false;
+    const max_btn = document.createElement('div');
+    max_btn.textContent = '⛶';
+    Object.assign(max_btn.style, {
+        position: 'absolute',
+        bottom: '8px',
+        right: '8px',
+        zIndex: '1000',
+        width: '44px',
+        height: '44px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: THEME.control_bg,
+        border: `2px solid ${THEME.btn_border}`,
+        borderRadius: '5px',
+        boxSizing: 'border-box',
+        cursor: 'pointer',
+        userSelect: 'none',
+        fontSize: '21px',
+        color: THEME.text,
+    });
+    max_btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        maximized = !maximized;
+        if (maximized) {
+            div1.style.height = '0';
+            div1.style.display = "none";
+            div2.style.height = '100vh';
+            div2.style.width = '100vw';
+            div2.style.border = "0px";
+            div2.style.borderRadius = "0px";
+            div3.style.height = '0';
+            div3.style.display = "none";
+            max_btn.textContent = '✕';
+            document.documentElement.style.overflow = 'hidden';
+            document.body.style.overflow = 'hidden';
+        } else {
+            div1.style.display = "";
+            div1.style.height = orig_layout.d1;
+            div2.style.height = orig_layout.d2h;
+            div2.style.width = orig_layout.d2w;
+            div2.style.border = "1px solid #82B7F5"
+            div2.style.borderRadius = "10px";
+            div3.style.display = "";
+            div3.style.height = orig_layout.d3;
+            max_btn.textContent = '⛶';
+            document.documentElement.style.overflow = '';
+            document.body.style.overflow = '';
+        }
+        requestAnimationFrame(() => {
+            map.invalidateSize();
+            if (auto_fit) fitBoundsRespectingPanels(map, new LatLngBounds(active_data.map(p => [p.latitude, p.longitude])));
+        });
+    });
+    map.getContainer().appendChild(max_btn);
+
     const options = new OptionsPanel(map);
 
     const overlay = document.createElement('div');
