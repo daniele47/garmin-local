@@ -814,9 +814,11 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             if (hi < 1 || hi > arr.length) throw new Error(`no such ${name}: ${hi}`);
             const startTs = new Date(arr[lo - 1].time_range.start).getTime();
             const endTs = new Date(arr[hi - 1].time_range.end).getTime();
-            startIdx = first_ge(p => p.timestamp >= startTs);
+            startIdx = lo === 1 ? 0 : first_ge(p => p.timestamp >= startTs) + 1;
             if (startIdx >= N) startIdx = N - 1;
+            if (startIdx < 0) startIdx = 0;
             endIdx = first_ge(p => p.timestamp > endTs);
+            if (endIdx >= N) endIdx = N - 1;
             if (endIdx < 0) endIdx = 0;
         } else throw new Error(`unknown mode: ${mode}`);
         if (startIdx > endIdx) throw new Error("empty range");
