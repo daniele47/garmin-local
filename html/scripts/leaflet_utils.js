@@ -101,7 +101,7 @@ export function createMap(dom, options = {}, show_button = true) {
             attribution: config.attribution
         });
         baseLayers[config.name] = layer;
-        if (!defaultLayer) {
+        if (config.name === "Alidade Dark") {
             defaultLayer = layer;
         }
     }
