@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Map of activities</title>
+    <title>Maps</title>
     <link rel="icon" href="icons/wellness.svg">
     <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
     <style>
@@ -161,9 +161,11 @@
             window.close()
         }
         else if (start_times.length === 1) {
+            document.title = "Activity map"
             renderActivity("map", start_times[0])
         }
         else {
+            document.title = "Activity maps"
             renderActivities("map", start_times);
         }
 
