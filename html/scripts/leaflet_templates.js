@@ -370,6 +370,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     div1.style.width = "100%";
     div2.style.height = "80vh";
     div2.style.width = "90%";
+    div2.style.border = "2px solid #82B7F5"
     div2.style.borderRadius = "10px";
     div3.style.height = "30vh";
     div3.style.width = "100%";
@@ -379,6 +380,8 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         d2h: div2.style.height,
         d2w: div2.style.width,
         d3: div3.style.height,
+        d2b: div2.style.border,
+        d2br: div2.style.borderRadius,
     };
 
     const map = createMap(mapDomId, {}, false)
@@ -426,8 +429,8 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             div1.style.height = orig_layout.d1;
             div2.style.height = orig_layout.d2h;
             div2.style.width = orig_layout.d2w;
-            div2.style.border = "2px solid #82B7F5"
-            div2.style.borderRadius = "10px";
+            div2.style.border = orig_layout.d2b;
+            div2.style.borderRadius = orig_layout.d2br;
             div3.style.display = "";
             div3.style.height = orig_layout.d3;
             max_btn.textContent = '⛶';
