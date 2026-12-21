@@ -366,7 +366,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     root.style.display = "flex";
     root.style.flexDirection = "column";
     root.style.alignItems = "center";
-    div1.style.height = "10vh";
+    div1.style.height = "12vh";
     div1.style.width = "100%";
     div2.style.height = "80vh";
     div2.style.width = "90%";
@@ -469,6 +469,27 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     );
     if (!activity) { window.close() }
     overlay.remove()
+
+    // title / description
+    const _d = new Date(activity.sessions[0].time_range.start);
+    const _date = `${String(_d.getDate()).padStart(2, '0')}/${String(_d.getMonth() + 1).padStart(2, '0')}/${_d.getFullYear()}`;
+    const _dist = activity.sessions.reduce((s, x) => s + (x.total_distance ?? 0), 0) / 1000;
+    const _time = activity.sessions.reduce((s, x) => s + (x.total_time ?? 0), 0);
+    const _speed = _time > 0 ? _dist / (_time / 3600) : 0;
+    const _hms = (s) => `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
+    Object.assign(div1.style, {
+        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+        color: THEME.text, font: '13px/1.4 system-ui, sans-serif', boxSizing: 'border-box',
+    });
+    div1.innerHTML = `
+        <div style="font-size:22px; font-weight:600;">${activity.extras.name || 'Activity'}</div>
+        <div style="font-size:12px; color:${THEME.text_muted}; margin-top:2px;">${_date}</div>
+        <div style="font-size:13px; color:${THEME.text_muted}; margin-top:6px; display:flex; gap:18px;">
+            <span>${_dist.toFixed(2)} km</span>
+            <span>${_hms(_time)}</span>
+            <span>${_speed.toFixed(1)} km/h</span>
+        </div>
+    `;
 
     // compute on activity
     const data = Object.entries(activity.points).map(([timestamp, fields]) => ({ ...fields, timestamp: new Date(timestamp).getTime() }));
