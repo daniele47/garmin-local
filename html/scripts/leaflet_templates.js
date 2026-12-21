@@ -12,6 +12,19 @@ const COLOR_GRADIENT = [
 ];
 const COLORED_PATH_WEIGHT = 4
 
+const THEME = {
+    panel_bg: '#252A33',
+    control_bg: '#343B47',
+    control_border: '#505B6B',
+    border: '#414A58',
+    panel_border: 'rgba(220, 230, 245, 0.16)',
+    btn_border: 'rgba(220, 230, 245, 0.20)',
+    text: '#F1F5F9',
+    text_muted: '#B0BBCB',
+    text_faint: '#8995A6',
+    error: '#FF6B6B',
+};
+
 // paths = ["START-DATE", ...]
 // this allows me to lazy load it, instead of needing to load all at once!
 export async function renderActivities(mapDomId, paths_start_datetime) {
@@ -231,13 +244,14 @@ class OptionsPanel {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            background: '#fff',
-            border: '2px solid rgba(0,0,0,0.15)',
+            background: THEME.control_bg,
+            border: `2px solid ${THEME.btn_border}`,
             borderRadius: '5px',
             boxSizing: 'border-box',
             cursor: 'pointer',
             userSelect: 'none',
             fontSize: '21px',
+            color: THEME.text,
         });
         this._btn.addEventListener('click', (e) => { e.stopPropagation(); this.open(); });
         mapEl.appendChild(this._btn);
@@ -250,13 +264,13 @@ class OptionsPanel {
             width: this._width,
             zIndex: '1001',
             display: 'none',
-            background: '#fff',
-            borderLeft: '2px solid rgba(0,0,0,0.15)',
+            background: THEME.panel_bg,
+            borderLeft: `2px solid ${THEME.panel_border}`,
             boxSizing: 'border-box',
             padding: '10px 12px',
             overflowY: 'auto',
             font: '13px/1.4 system-ui, sans-serif',
-            color: '#333',
+            color: THEME.text,
         });
         this._panel.addEventListener('click', (e) => e.stopPropagation());
         this._panel.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
@@ -278,7 +292,7 @@ class OptionsPanel {
             right: '10px',
             cursor: 'pointer',
             fontSize: '16px',
-            color: '#555',
+            color: THEME.text_muted,
             lineHeight: '1',
             zIndex: '1',
         });
@@ -311,8 +325,8 @@ class OptionsPanel {
             fontSize: '12px',
             textTransform: 'uppercase',
             letterSpacing: '.06em',
-            color: '#555',
-            borderBottom: '1px solid #e5e5e5',
+            color: THEME.text_muted,
+            borderBottom: `1px solid ${THEME.border}`,
             paddingBottom: '3px',
         });
         g.appendChild(h);
@@ -429,20 +443,20 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         const el = document.getElementById(`${mapDomId}-legend`)
         if (!el) return
         const stops = COLOR_GRADIENT.map(([t, rgb]) => `rgb(${rgb.join(',')}) ${t * 100}%`).join(', ')
-        const strip = `<div style="border-radius:3px; border:1px solid rgba(0,0,0,0.15); overflow:hidden;"><div style="height:10px; background:linear-gradient(to right, ${stops});"></div></div>`
+        const strip = `<div style="border-radius:3px; border:1px solid ${THEME.btn_border}; overflow:hidden;"><div style="height:10px; background:linear-gradient(to right, ${stops});"></div></div>`
         if (field === 'none') {
-            el.innerHTML = `${strip}<div style="display:flex; justify-content:space-between; margin-top:2px; font-size:11px; color:#555;"><span>--</span><span>--</span><span>--</span></div>`
+            el.innerHTML = `${strip}<div style="display:flex; justify-content:space-between; margin-top:2px; font-size:11px; color:${THEME.text_muted};"><span>--</span><span>--</span><span>--</span></div>`
             return
         }
         const values = active_data.filter(p => Number.isFinite(p[field])).map(p => p[field])
         if (values.length === 0) {
-            el.innerHTML = `${strip}<div style="display:flex; justify-content:space-between; margin-top:2px; font-size:11px; color:#555;"><span>--</span><span>--</span><span>--</span></div>`
+            el.innerHTML = `${strip}<div style="display:flex; justify-content:space-between; margin-top:2px; font-size:11px; color:${THEME.text_muted};"><span>--</span><span>--</span><span>--</span></div>`
             return
         }
         const min = Math.min(...values)
         const max = Math.max(...values)
         const avg = values.reduce((m, v, i) => m + (v - m) / (i + 1), 0)
-        el.innerHTML = `${strip}<div style="display:flex; justify-content:space-between; margin-top:2px; font-size:11px; color:#555;"><span>${format_legend_value(field, 0, min)}</span><span>${format_legend_value(field, 1, avg)}</span><span>${format_legend_value(field, 2, max)}</span></div>`
+        el.innerHTML = `${strip}<div style="display:flex; justify-content:space-between; margin-top:2px; font-size:11px; color:${THEME.text_muted};"><span>${format_legend_value(field, 0, min)}</span><span>${format_legend_value(field, 1, avg)}</span><span>${format_legend_value(field, 2, max)}</span></div>`
     }
     function color_by(field) {
         if (field === curr_field && current_colored) return
@@ -732,7 +746,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         }
         const cancel = document.getElementById(`${mapDomId}-range-cancel`);
         if (cancel) {
-            cancel.style.color = has_range() ? '' : '#888';
+            cancel.style.color = has_range() ? THEME.text : THEME.text_faint;
             cancel.style.cursor = has_range() ? 'pointer' : 'default';
         }
     }
@@ -849,29 +863,32 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     if (activity.laps.length > 1) range_options += `<option value="laps">Laps (#)</option>`
     if (activity.sessions.length > 1) range_options += `<option value="sessions">Sessions (#)</option>`
     range_options += `<option value="index">Index (#)</option>`
+    const inputStyle = `width:70px; font:inherit; padding:2px 4px; box-sizing:border-box; background:${THEME.control_bg}; color:${THEME.text}; border:1px solid ${THEME.control_border};`;
+    const selectStyle = `flex:1; font:inherit; padding:2px 4px; box-sizing:border-box; background:${THEME.control_bg}; color:${THEME.text}; border:1px solid ${THEME.control_border};`;
+    const buttonStyle = `flex:1; font:inherit; padding:3px 6px; cursor:pointer; background:${THEME.control_bg}; color:${THEME.text}; border:1px solid ${THEME.control_border};`;
     options.addGroup({
         title: 'Range',
         html: `
 <div style="display:flex; gap:6px; align-items:center;">
-<input id="${mapDomId}-range-from" type="text" placeholder="from" style="width:70px; font:inherit; padding:2px 4px; box-sizing:border-box;"
+<input id="${mapDomId}-range-from" type="text" placeholder="from" style="${inputStyle}"
     onkeydown="if (event.key === 'Enter') document.getElementById('${mapDomId}-range-confirm').click()">
-    <select id="${mapDomId}-range-mode" style="flex:1; font:inherit; padding:2px 4px; box-sizing:border-box;">
+    <select id="${mapDomId}-range-mode" style="${selectStyle}">
         ${range_options}
     </select>
-<input id="${mapDomId}-range-to" type="text" placeholder="to" style="width:70px; font:inherit; padding:2px 4px; box-sizing:border-box;"
+<input id="${mapDomId}-range-to" type="text" placeholder="to" style="${inputStyle}"
     onkeydown="if (event.key === 'Enter') document.getElementById('${mapDomId}-range-confirm').click()">
 </div>
 <div style="display:flex; gap:6px; margin-top:6px;">
-    <button id="${mapDomId}-range-confirm" type="button" style="flex:1; font:inherit; padding:3px 6px; cursor:pointer;" onclick="document.getElementById('${mapDomId}').actions.set_range(document.getElementById('${mapDomId}-range-mode').value, document.getElementById('${mapDomId}-range-from').value, document.getElementById('${mapDomId}-range-to').value)">Confirm</button>
-    <button id="${mapDomId}-range-cancel" type="button" style="flex:1; font:inherit; padding:3px 6px; cursor:pointer;" onclick="document.getElementById('${mapDomId}').actions.clear_range()">Cancel</button>
+    <button id="${mapDomId}-range-confirm" type="button" style="${buttonStyle}" onclick="document.getElementById('${mapDomId}').actions.set_range(document.getElementById('${mapDomId}-range-mode').value, document.getElementById('${mapDomId}-range-from').value, document.getElementById('${mapDomId}-range-to').value)">Confirm</button>
+    <button id="${mapDomId}-range-cancel" type="button" style="${buttonStyle}" onclick="document.getElementById('${mapDomId}').actions.clear_range()">Cancel</button>
 </div>
-<div style="margin-top:6px; font-size:11px; color:#555;">
+<div style="margin-top:6px; font-size:11px; color:${THEME.text_muted};">
     <label style="display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none;">
         <input id="${mapDomId}-range-autofit" type="checkbox" checked
             onchange="document.getElementById('${mapDomId}').actions.set_range_autofit(this.checked)"> Auto-fit on range change
     </label>
 </div>
-<div id="${mapDomId}-range-stats" style="margin-top:8px; font-size:11px; color:#555;">
+<div id="${mapDomId}-range-stats" style="margin-top:8px; font-size:11px; color:${THEME.text_muted};">
     <div style="display:flex; justify-content:space-between;">
         <span>Range</span><span id="${mapDomId}-range-stats-indices">-- - --</span>
     </div>
@@ -888,7 +905,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
 <div id="${mapDomId}-range-error"
      style="margin-top:4px;
             font-size:11px;
-            color:#c0392b;
+            color:${THEME.error};
             height:16px;
             line-height:16px;
             overflow:hidden;">

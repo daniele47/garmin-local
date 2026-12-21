@@ -118,24 +118,6 @@ export function createMap(dom, options = {}, show_button = true) {
     if (!show_button) {
         const lcContainer = map.getContainer().querySelector('.leaflet-control-layers');
         if (lcContainer) lcContainer.style.display = 'none';
-    } else {
-        const list = map.getContainer().querySelector('.leaflet-control-layers-list');
-        if (list) {
-            const h = document.createElement('div');
-            h.textContent = 'Base map';
-            Object.assign(h.style, {
-                margin: '0 0 6px',
-                padding: '0 12px 4px',
-                fontSize: '12px',
-                fontWeight: 'bold',
-                fontFamily: 'system-ui, sans-serif',
-                textTransform: 'uppercase',
-                letterSpacing: '.06em',
-                color: '#555',
-                borderBottom: '1px solid #e5e5e5',
-            });
-            list.prepend(h);
-        }
     }
     map._baseLayers = baseLayers;
 
