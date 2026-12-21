@@ -369,7 +369,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     div1.style.height = "90px";
     div1.style.width = "100%";
     div2.style.height = "80vh";
-    div2.style.width = "90%";
+    div2.style.width = "calc(100% - 100px)";
     div2.style.border = "1px solid #82B7F5"
     div2.style.borderRadius = "10px";
     div3.style.height = "1vh";
@@ -473,13 +473,14 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     // title / description
     const _d = new Date(activity.sessions[0].time_range.start);
     const _date = _d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const _time_str = _d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     Object.assign(div1.style, {
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
         color: THEME.text, font: '13px/1.4 system-ui, sans-serif', boxSizing: 'border-box',
     });
     div1.innerHTML = `
         <div style="font-size:22px; font-weight:600;">${activity.extras.name || 'Activity'}</div>
-        <div style="font-size:12px; color:${THEME.text_muted}; margin-top:2px;">${_date}</div>
+        <div style="font-size:12px; color:${THEME.text_muted}; margin-top:2px;">${_date}<span style="margin-left:9px;">(${_time_str})</span></div>
     `;
 
     // compute on activity
