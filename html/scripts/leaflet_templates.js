@@ -800,6 +800,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     charts_root.appendChild(charts_container);
 
     function render_charts() {
+        const scrollY = window.scrollY;
         for (const c of chart_refs) { try { c.dispose(); } catch { } }
         chart_refs = [];
         charts_container.innerHTML = '';
@@ -838,6 +839,8 @@ export async function renderActivity(mapDomId, path_start_datetime) {
                     type: 'value',
                     scale: true,
                     boundaryGap: false,
+                    min: 'dataMin',
+                    max: 'dataMax',
                     name: chart_mode === 'distance' ? 'm' : 'time',
                     axisLabel: {
                         formatter: chart_mode === 'distance'
@@ -856,7 +859,10 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             });
         }
 
-        requestAnimationFrame(() => resizeAll());
+        requestAnimationFrame(() => {
+            resizeAll();
+            window.scrollTo(0, scrollY);
+        });
     }
     render_charts();
 
