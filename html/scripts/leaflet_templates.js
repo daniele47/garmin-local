@@ -525,7 +525,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     root.style.alignItems = "center";
     div1.style.height = "90px";
     div1.style.width = "100%";
-    div2.style.height = "65vh";
+    div2.style.height = "70vh";
     div2.style.width = "calc(100% - 100px)";
     div2.style.border = "1px solid #82B7F5"
     div2.style.borderRadius = "10px";
@@ -895,7 +895,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     fitBoundsRespectingPanels(map, pathBounds)
 
     const fmt_1 = v => Math.round(v * 10) / 10;
-    function format_legend_value(field_name, position, value) {
+    function format_legend_value(field_name, position, value, fmt = "both") {
         if (field_name === 'movement_type') {
             return ['Idle', 'Walk', 'Run'][position];
         }
@@ -914,6 +914,8 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         };
         const u = units[field_name];
         const n = fmt_1(value * (u?.mul ?? 1));
+        if (fmt === 'value') return `${n}`;
+        if (fmt === 'unit') return u ? u.unit : '';
         return u ? `${n} ${u.unit}` : `${n}`;
     }
 
