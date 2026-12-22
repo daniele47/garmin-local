@@ -625,6 +625,33 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     );
     if (!activity) { window.close() }
 
+    // value correction
+    const fmt_1 = v => Math.round(v * 10) / 10;
+    function format_legend_value(field_name, position, value, fmt = "both") {
+        if (field_name === 'movement_type') {
+            return ['Idle', 'Walk', 'Run'][position];
+        }
+        const units = {
+            speed: { unit: 'km/h', mul: 3.6 },
+            distance: { unit: 'km', mul: 0.001 },
+            altitude: { unit: 'm', mul: 1 },
+            heart_rate: { unit: 'bpm', mul: 1 },
+            cadence: { unit: 'rpm', mul: 1 },
+            power: { unit: 'W', mul: 1 },
+            temperature: { unit: '°C', mul: 1 },
+            stance_time: { unit: 'ms', mul: 1 },
+            step_length: { unit: 'm', mul: 1 },
+            vertical_oscillation: { unit: 'cm', mul: 1 },
+            vertical_ratio: { unit: '%', mul: 1 },
+        };
+        const u = units[field_name];
+        const n = fmt_1(value * (u?.mul ?? 1));
+        if (fmt === 'value') return `${n}`;
+        if (fmt === 'unit') return u ? u.unit : '';
+        return u ? `${n} ${u.unit}` : `${n}`;
+    }
+
+
     // title / description
     const _d = new Date(activity.sessions[0].time_range.start);
     const _date = _d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -827,20 +854,19 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             chart.group = 'charts';
             chart_refs.push(chart);
 
+            const unit = format_legend_value(field, 0, 0, 'unit');
             const points = active_source
                 .filter(p => Number.isFinite(p[field]))
                 .map(p => [
                     chart_mode === 'distance' ? (p.distance ?? 0) : (p.timestamp - t0) / 1000,
-                    p[field],
+                    parseFloat(format_legend_value(field, 0, p[field], 'value')),
                 ]);
 
             let xAxisOpts;
             if (chart_mode === 'time') {
                 const span = ((active_source[active_source.length - 1]?.timestamp ?? 0) - t0) / 1000;
-                const min_interval = span > 3600 * 4 ? 900 : span > 3600 ? 300 : span > 600 ? 60 : 10;
                 const step = [60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 14400, 21600, 28800, 43200, 86400].find(s => span / s <= 8) ?? 86400;
                 xAxisOpts = {
-                    minInterval: min_interval,
                     interval: step,
                     axisLabel: { formatter: v => secondsToHourMinuteSecond(v) },
                 };
@@ -851,9 +877,13 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             }
 
             chart.setOption({
-                title: { text: field.replace(/_/g, ' '), left: 'center', textStyle: { fontSize: 12 } },
+                title: { text: `${field.replace(/_/g, ' ')}${unit ? ` (${unit})` : ''}`, left: 'center', textStyle: { fontSize: 12 } },
                 grid: { left: 50, right: 20, top: 40, bottom: 30 },
-                tooltip: { trigger: 'axis', axisPointer: { type: 'line' } },
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'line' },
+                    valueFormatter: v => v == null ? '—' : `${fmt_1(v)}${unit ? ' ' + unit : ''}`,
+                },
                 xAxis: {
                     type: 'value',
                     scale: true,
@@ -863,7 +893,11 @@ export async function renderActivity(mapDomId, path_start_datetime) {
                     name: chart_mode === 'distance' ? 'm' : 's',
                     ...xAxisOpts,
                 },
-                yAxis: { type: 'value', scale: true },
+                yAxis: {
+                    type: 'value',
+                    scale: true,
+                    axisLabel: { formatter: v => fmt_1(v) },
+                },
                 series: [{
                     type: 'line',
                     showSymbol: false,
@@ -893,31 +927,6 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     fields.unshift("none")
     const pathBounds = new LatLngBounds(filtered_data.map(p => [p.latitude, p.longitude]))
     fitBoundsRespectingPanels(map, pathBounds)
-
-    const fmt_1 = v => Math.round(v * 10) / 10;
-    function format_legend_value(field_name, position, value, fmt = "both") {
-        if (field_name === 'movement_type') {
-            return ['Idle', 'Walk', 'Run'][position];
-        }
-        const units = {
-            speed: { unit: 'km/h', mul: 3.6 },
-            distance: { unit: 'km', mul: 0.001 },
-            altitude: { unit: 'm', mul: 1 },
-            heart_rate: { unit: 'bpm', mul: 1 },
-            cadence: { unit: 'rpm', mul: 1 },
-            power: { unit: 'W', mul: 1 },
-            temperature: { unit: '°C', mul: 1 },
-            stance_time: { unit: 'ms', mul: 1 },
-            step_length: { unit: 'm', mul: 1 },
-            vertical_oscillation: { unit: 'cm', mul: 1 },
-            vertical_ratio: { unit: '%', mul: 1 },
-        };
-        const u = units[field_name];
-        const n = fmt_1(value * (u?.mul ?? 1));
-        if (fmt === 'value') return `${n}`;
-        if (fmt === 'unit') return u ? u.unit : '';
-        return u ? `${n} ${u.unit}` : `${n}`;
-    }
 
     let auto_fit = true;
     let range = null;
