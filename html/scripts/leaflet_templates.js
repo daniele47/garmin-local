@@ -374,6 +374,33 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     div2.style.borderRadius = "10px";
     div3.style.height = "1vh";
     div3.style.width = "100%";
+    div1.style.display = "none";
+    div2.style.display = "none";
+    div3.style.display = "none";
+
+    const loader = document.createElement('div');
+    loader.innerHTML = `
+    <div style="
+        width: 32px;
+        height: 32px;
+        border: 3px solid ${THEME.btn_border};
+        border-top-color: ${THEME.text};
+        border-radius: 50%;
+        animation: activity-spin 0.8s linear infinite;
+    "></div>
+`;
+    Object.assign(loader.style, {
+        position: 'fixed',
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
+        zIndex: '999999',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        pointerEvents: 'none',
+    });
+    root.appendChild(loader)
 
     const orig_layout = {
         d1: div1.style.height,
@@ -442,24 +469,6 @@ export async function renderActivity(mapDomId, path_start_datetime) {
 
     const options = new OptionsPanel(map);
 
-    const overlay = document.createElement('div');
-    overlay.textContent = `Loading activity...`;
-    Object.assign(overlay.style, {
-        position: 'absolute',
-        top: '10px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        zIndex: '1000',
-        padding: '4px 8px',
-        background: 'rgba(0,0,0,0.6)',
-        color: 'white',
-        fontFamily: 'sans-serif',
-        fontSize: '12px',
-        borderRadius: '4px',
-        pointerEvents: 'none',
-    });
-    document.getElementById(mapDomId).appendChild(overlay);
-
     const month = await loadMonth(new Date(path_start_datetime))
     if (!month) { window.close() }
     const activity = month.activity.find(item =>
@@ -468,7 +477,6 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         )
     );
     if (!activity) { window.close() }
-    overlay.remove()
 
     // title / description
     const _d = new Date(activity.sessions[0].time_range.start);
@@ -501,10 +509,14 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         point.movement_type = (s && point.timestamp >= s.start && point.timestamp <= s.end) ? s.id : null;
     }
     const filtered_data = data.filter(point => Number.isFinite(point.latitude) && Number.isFinite(point.longitude));
+    loader.remove()
     if (filtered_data.length === 0) {
         div2.style.display = "none"
         return
     }
+    div1.style.display = "flex";
+    div2.style.display = "block";
+    div3.style.display = "block";
     const fields = [...new Set(filtered_data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value)).map(([key]) => key)))];
     fields.sort()
     fields.unshift("none")
