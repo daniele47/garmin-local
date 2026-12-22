@@ -27,13 +27,12 @@ const THEME = {
 
 // paths = ["START-DATE", ...]
 // this allows me to lazy load it, instead of needing to load all at once!
+
 export async function renderActivities(mapDomId, paths_start_datetime) {
     if (paths_start_datetime.length === 0) { window.close() }
 
     // create map and specify the open street map as the tile provider
     const map = createMap(mapDomId)
-    const bounds = new LatLngBounds();
-
     const mapEl = document.getElementById(mapDomId);
     const wrap = document.createElement('div');
     Object.assign(wrap.style, {
@@ -88,6 +87,13 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
 
     const activities_info = [];
     const shown_layers = new Set();
+
+    // calculate bounds using selected activities only
+    const getSelectedBounds = () => {
+        const b = new LatLngBounds();
+        for (const info of shown_layers) b.extend(info.bounds);
+        return b;
+    };
 
     for (const path_start_datetime of sorted_path_starts) {
         // load entire month worth of data
@@ -190,7 +196,7 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
                     sessionStorage.setItem("selected_start_times", old_value);
                 }
                 else {
-                    fitBoundsRespectingPanels(map, pathBounds)
+                    if (shown_layers.size) fitBoundsRespectingPanels(map, getSelectedBounds());
                 }
             })
             .on('contextmenu', (event) => {
@@ -205,8 +211,7 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
         info.line.addTo(info.group);
         info.group.addTo(map);
         shown_layers.add(info);
-        bounds.extend(pathBounds)
-        fitBoundsRespectingPanels(map, bounds);
+        fitBoundsRespectingPanels(map, getSelectedBounds());
         loaded++;
         overlay.textContent = failed ?
             `Loading ${loaded} / ${sorted_path_starts.length} (${failed} failed)` :
@@ -223,7 +228,9 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
     }
 
     mapEl.actions = {
-        "restore_bounds": () => fitBoundsRespectingPanels(map, bounds),
+        "restore_bounds": () => {
+            if (shown_layers.size) fitBoundsRespectingPanels(map, getSelectedBounds());
+        },
         "toggle_activity": (start, on) => {
             const info = activities_info.find(a => a.start === start);
             if (!info || !info.has_points) return;
@@ -320,7 +327,6 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
         });
     }
 }
-
 
 function coloredPolyline(points, field, opts = {}, normFn = null, min = null, max = null) {
     const group = new LayerGroup();
