@@ -34,6 +34,34 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
     const map = createMap(mapDomId)
     const bounds = new LatLngBounds();
 
+    const mapEl = document.getElementById(mapDomId);
+    const wrap = document.createElement('div');
+    Object.assign(wrap.style, {
+        position: 'absolute',
+        bottom: '8px',
+        right: '8px',
+        zIndex: '1000',
+    });
+    const toggle_btn = document.createElement('div');
+    toggle_btn.textContent = '☰';
+    Object.assign(toggle_btn.style, {
+        width: '44px',
+        height: '44px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: THEME.control_bg,
+        border: `2px solid ${THEME.btn_border}`,
+        borderRadius: '5px',
+        boxSizing: 'border-box',
+        cursor: 'pointer',
+        fontSize: '21px',
+        color: THEME.text,
+        userSelect: 'none',
+    });
+    wrap.appendChild(toggle_btn);
+    mapEl.appendChild(wrap);
+
     // sort paths by date, to make proper use of loadMonth caching system!
     const sorted_path_starts = [...paths_start_datetime].sort((a, b) => new Date(a) - new Date(b));
 
@@ -185,7 +213,6 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
         overlay.textContent = `${loaded} Activities`
     }
 
-    const mapEl = document.getElementById(mapDomId);
     mapEl.actions = {
         "restore_bounds": () => fitBoundsRespectingPanels(map, bounds),
         "toggle_activity": (start, on) => {
@@ -197,30 +224,6 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
     };
 
     // bottom-right activities panel
-    const wrap = document.createElement('div');
-    Object.assign(wrap.style, {
-        position: 'absolute',
-        bottom: '8px',
-        right: '8px',
-        zIndex: '1000',
-    });
-    const toggle_btn = document.createElement('div');
-    toggle_btn.textContent = '☰';
-    Object.assign(toggle_btn.style, {
-        width: '44px',
-        height: '44px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: THEME.control_bg,
-        border: `2px solid ${THEME.btn_border}`,
-        borderRadius: '5px',
-        boxSizing: 'border-box',
-        cursor: 'pointer',
-        fontSize: '21px',
-        color: THEME.text,
-        userSelect: 'none',
-    });
     const panel = document.createElement('div');
     Object.assign(panel.style, {
         position: 'absolute',
@@ -247,6 +250,7 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
     wrap.addEventListener('mouseleave', () => { panel.style.display = 'none'; toggle_btn.style.display = 'flex'; });
     mapEl.appendChild(wrap);
 
+    activities_info.sort((a, b) => new Date(b.session.time_range.start) - new Date(a.session.time_range.start));
     for (const info of activities_info) {
         const row = document.createElement('div');
         Object.assign(row.style, {
@@ -291,6 +295,7 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
         });
         row.addEventListener('mouseleave', () => {
             if (!info.has_points) return;
+            fitBoundsRespectingPanels(map, bounds)
             info.outline.setStyle({ weight: 0 });
             info.line.setStyle({ weight: 3 });
         });
