@@ -629,11 +629,11 @@ async function renderGraphs(cat, sub) {
         }
         else if (sub === "activity") {
             const all_activities = await loadMonth("all_activities")
-            MAIN_TABLE = await simpleTable(document.getElementById("main"), { ...activityTable(all_activities, i => i, false), pagination: true, paginationSize: 25, paginationCounter: "rows" }, null, activity_onevents)
+            MAIN_TABLE = await simpleTable(document.getElementById("main"), { ...activityTable(all_activities, i => i, false), pagination: true, paginationSize: 25, paginationCounter: "rows" }, activity_onevents)
         }
         else if (sub === "activity-svg") {
             const all_activities = await loadMonth("all_activities")
-            MAIN_TABLE = await simpleTable(document.getElementById("main"), { ...activityTable(all_activities, i => i, true), pagination: true, paginationSize: 10, paginationCounter: "rows" }, null, activity_onevents)
+            MAIN_TABLE = await simpleTable(document.getElementById("main"), { ...activityTable(all_activities, i => i, true), pagination: true, paginationSize: 10, paginationCounter: "rows" }, activity_onevents)
         }
     }
 }
