@@ -498,7 +498,14 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         const s = splits[split_idx];
         point.movement_type = (s && point.timestamp >= s.start && point.timestamp <= s.end) ? s.id : null;
     }
-    const filtered_data = data.filter(point => Number.isFinite(point.latitude) && Number.isFinite(point.longitude));
+    const filtered_data = data.filter(point => Number.isFinite(point.latitude) && Number.isFinite(point.longitude))
+    const time_fields = [...new Set(data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value)).map(([key]) => key)))]
+        .filter(i => !(new Set(["latitude", "longitude"]).has(i)))
+        .sort()
+    const distance_fields = [...new Set(filtered_data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value)).map(([key]) => key)))]
+        .filter(i => !(new Set(["latitude", "longitude"]).has(i)))
+        .sort()
+    console.log(time_fields, distance_fields)
     loader.remove()
     if (filtered_data.length === 0) {
         div2.style.display = "none"
