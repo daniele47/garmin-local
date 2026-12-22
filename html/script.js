@@ -645,7 +645,7 @@ function handleKeys(e) {
         location.reload();
     }
     // prevent bad input
-    if (e.repeat) return;
+    if (e.repeat || !e.isTrusted) return;
     if (e.key !== "Enter") {
         if (e.ctrlKey || e.altKey || e.metaKey) return;
         if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target.isContentEditable) return;
