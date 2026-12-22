@@ -138,6 +138,7 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
             group: new LayerGroup(),
             outline: null,
             line: null,
+            checkbox: null,
         };
         activities_info.push(info);
 
@@ -190,6 +191,14 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
                 }
                 else {
                     fitBoundsRespectingPanels(map, pathBounds)
+                }
+            })
+            .on('contextmenu', (event) => {
+                event.originalEvent.preventDefault();
+                if (shown_layers.has(info)) {
+                    map.removeLayer(info.group);
+                    shown_layers.delete(info);
+                    info.checkbox.checked = false;
                 }
             });
         info.outline.addTo(info.group);
@@ -261,6 +270,7 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
         cb.type = 'checkbox';
         cb.checked = info.has_points && shown_layers.has(info);
         cb.disabled = !info.has_points;
+        info.checkbox = cb;
         cb.addEventListener('change', () => {
             mapEl.actions.toggle_activity(info.start, cb.checked);
         });
