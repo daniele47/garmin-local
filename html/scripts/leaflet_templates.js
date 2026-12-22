@@ -683,11 +683,11 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         point.movement_type = (s && point.timestamp >= s.start && point.timestamp <= s.end) ? s.id : null;
     }
     const filtered_data = data.filter(point => Number.isFinite(point.latitude) && Number.isFinite(point.longitude))
-    const time_fields = [...new Set(data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value)).map(([key]) => key)))]
-        .filter(i => !(new Set(["latitude", "longitude", "timestamp", "distance"]).has(i)))
+    const time_fields = [...new Set(data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value) && value).map(([key]) => key)))]
+        .filter(i => !(new Set(["latitude", "longitude", "timestamp", "distance", "movement_type"]).has(i)))
         .sort()
-    const distance_fields = [...new Set(filtered_data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value)).map(([key]) => key)))]
-        .filter(i => !(new Set(["latitude", "longitude", "timestamp", "distance"]).has(i)))
+    const distance_fields = [...new Set(filtered_data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value) && value).map(([key]) => key)))]
+        .filter(i => !(new Set(["latitude", "longitude", "timestamp", "distance", "movement_type"]).has(i)))
         .sort()
     loader.remove()
 
@@ -782,6 +782,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         fields_menu.style.display = fields_menu.style.display === 'none' ? 'flex' : 'none';
     });
     document.addEventListener('click', () => { fields_menu.style.display = 'none'; });
+
 
     const mode_switch = document.createElement('div');
     Object.assign(mode_switch.style, { display: 'flex', gap: '4px' });
@@ -917,13 +918,13 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     }
     render_charts();
 
+    div1.style.display = "flex";
+    div2.style.display = "block";
+    div3.style.display = "block";
     if (filtered_data.length === 0) {
         div2.style.display = "none"
         return
     }
-    div1.style.display = "flex";
-    div2.style.display = "block";
-    div3.style.display = "block";
     const fields = [...new Set(filtered_data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value)).map(([key]) => key)))];
     fields.sort()
     fields.unshift("none")
