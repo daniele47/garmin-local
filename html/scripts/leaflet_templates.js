@@ -525,7 +525,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     root.style.alignItems = "center";
     div1.style.height = "90px";
     div1.style.width = "100%";
-    div2.style.height = "80vh";
+    div2.style.height = "65vh";
     div2.style.width = "calc(100% - 100px)";
     div2.style.border = "1px solid #82B7F5"
     div2.style.borderRadius = "10px";
@@ -657,10 +657,10 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     }
     const filtered_data = data.filter(point => Number.isFinite(point.latitude) && Number.isFinite(point.longitude))
     const time_fields = [...new Set(data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value)).map(([key]) => key)))]
-        .filter(i => !(new Set(["latitude", "longitude", "timestamp"]).has(i)))
+        .filter(i => !(new Set(["latitude", "longitude", "timestamp", "distance"]).has(i)))
         .sort()
     const distance_fields = [...new Set(filtered_data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value)).map(([key]) => key)))]
-        .filter(i => !(new Set(["latitude", "longitude", "distance"]).has(i)))
+        .filter(i => !(new Set(["latitude", "longitude", "timestamp", "distance"]).has(i)))
         .sort()
     loader.remove()
 
@@ -743,6 +743,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         cb.checked = selected_fields.has(f);
         cb.addEventListener('change', () => {
             if (cb.checked) selected_fields.add(f); else selected_fields.delete(f);
+            cb.blur();
             render_charts();
         });
         row.appendChild(cb);
@@ -779,6 +780,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             if (chart_mode === mode) return;
             chart_mode = mode;
             render_mode_buttons();
+            b.blur();
             render_charts();
         });
         return b;
@@ -793,8 +795,8 @@ export async function renderActivity(mapDomId, path_start_datetime) {
 
     const charts_container = document.createElement('div');
     Object.assign(charts_container.style, {
-        display: 'flex',
-        flexDirection: 'column',
+        display: 'grid',
+        gridTemplateColumns: '1fr 1fr',
         gap: '14px',
     });
     charts_root.appendChild(charts_container);
@@ -808,12 +810,12 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         const active_fields = chart_mode === 'distance' ? distance_fields : time_fields;
         const active_source = chart_mode === 'distance' ? filtered_data : data;
         const active_selected = [...selected_fields].filter(f => active_fields.includes(f));
+        const t0 = chart_mode === 'time' ? (active_source[0]?.timestamp ?? 0) : 0;
 
         for (const field of active_selected) {
             const box = document.createElement('div');
             Object.assign(box.style, {
-                width: '100%',
-                height: '240px',
+                height: '200px',
                 background: THEME.panel_bg,
                 border: `2px solid ${THEME.panel_border}`,
                 borderRadius: '6px',
@@ -822,31 +824,44 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             charts_container.appendChild(box);
 
             const chart = createGraph(box);
+            chart.group = 'charts';
             chart_refs.push(chart);
 
             const points = active_source
                 .filter(p => Number.isFinite(p[field]))
                 .map(p => [
-                    chart_mode === 'distance' ? (p.distance ?? 0) : (p.timestamp ?? 0),
+                    chart_mode === 'distance' ? (p.distance ?? 0) : (p.timestamp - t0) / 1000,
                     p[field],
                 ]);
+
+            let xAxisOpts;
+            if (chart_mode === 'time') {
+                const span = ((active_source[active_source.length - 1]?.timestamp ?? 0) - t0) / 1000;
+                const min_interval = span > 3600 * 4 ? 900 : span > 3600 ? 300 : span > 600 ? 60 : 10;
+                const step = [60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 14400, 21600, 28800, 43200, 86400].find(s => span / s <= 8) ?? 86400;
+                xAxisOpts = {
+                    minInterval: min_interval,
+                    interval: step,
+                    axisLabel: { formatter: v => secondsToHourMinuteSecond(v) },
+                };
+            } else {
+                xAxisOpts = {
+                    axisLabel: { formatter: v => (v / 1000).toFixed(1) + 'km' },
+                };
+            }
 
             chart.setOption({
                 title: { text: field.replace(/_/g, ' '), left: 'center', textStyle: { fontSize: 12 } },
                 grid: { left: 50, right: 20, top: 40, bottom: 30 },
-                tooltip: { trigger: 'axis' },
+                tooltip: { trigger: 'axis', axisPointer: { type: 'line' } },
                 xAxis: {
                     type: 'value',
                     scale: true,
                     boundaryGap: false,
                     min: 'dataMin',
                     max: 'dataMax',
-                    name: chart_mode === 'distance' ? 'm' : 'time',
-                    axisLabel: {
-                        formatter: chart_mode === 'distance'
-                            ? v => (v / 1000).toFixed(1) + 'km'
-                            : v => new Date(v).toLocaleTimeString('en-GB'),
-                    },
+                    name: chart_mode === 'distance' ? 'm' : 's',
+                    ...xAxisOpts,
                 },
                 yAxis: { type: 'value', scale: true },
                 series: [{

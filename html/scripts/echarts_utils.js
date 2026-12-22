@@ -15,4 +15,3 @@ export function destroyAllGraphs() {
 export function resizeAll() {
     for (const chart of graphs) chart.resize()
 }
-
