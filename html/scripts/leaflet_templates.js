@@ -1,4 +1,5 @@
 import { LatLngBounds, Polyline, Icon, Marker, LatLng, LayerGroup } from '../vendor/leaflet/leaflet.js';
+import { createGraph, resizeAll } from './echarts_utils.js';
 import { createMap } from './leaflet_utils.js';
 import { loadMonth } from './utils_loader.js';
 import { secondsToHourMinuteSecond } from './utils_time.js';
@@ -656,13 +657,209 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     }
     const filtered_data = data.filter(point => Number.isFinite(point.latitude) && Number.isFinite(point.longitude))
     const time_fields = [...new Set(data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value)).map(([key]) => key)))]
-        .filter(i => !(new Set(["latitude", "longitude"]).has(i)))
+        .filter(i => !(new Set(["latitude", "longitude", "timestamp"]).has(i)))
         .sort()
     const distance_fields = [...new Set(filtered_data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value)).map(([key]) => key)))]
-        .filter(i => !(new Set(["latitude", "longitude"]).has(i)))
+        .filter(i => !(new Set(["latitude", "longitude", "distance"]).has(i)))
         .sort()
-    console.log(time_fields, distance_fields)
     loader.remove()
+
+    // ── charts section (div3) ─────────────────────────────────────────────
+    const charts_root = document.createElement('div');
+    Object.assign(charts_root.style, {
+        width: 'calc(100% - 100px)',
+        margin: '20px auto 0 auto',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '14px',
+        font: '13px/1.4 system-ui, sans-serif',
+        color: THEME.text,
+        position: 'relative',
+    });
+    div3.appendChild(charts_root);
+
+    if (!distance_fields.length && !time_fields.length) {
+        div3.style.display = 'block';
+        return;
+    }
+
+    let chart_mode = distance_fields.length ? 'distance' : 'time';
+    const selected_fields = new Set([...time_fields, ...distance_fields]);
+    let chart_refs = [];
+
+    const charts_bar = document.createElement('div');
+    Object.assign(charts_bar.style, {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: '10px',
+        position: 'relative',
+    });
+    charts_root.appendChild(charts_bar);
+
+    const fields_btn = document.createElement('div');
+    fields_btn.textContent = 'Fields ▾';
+    Object.assign(fields_btn.style, {
+        background: THEME.control_bg,
+        border: `2px solid ${THEME.btn_border}`,
+        borderRadius: '5px',
+        padding: '4px 10px',
+        cursor: 'pointer',
+        userSelect: 'none',
+    });
+    charts_bar.appendChild(fields_btn);
+
+    const fields_menu = document.createElement('div');
+    Object.assign(fields_menu.style, {
+        display: 'none',
+        position: 'absolute',
+        top: '100%',
+        left: '0',
+        marginTop: '4px',
+        zIndex: '2000',
+        flexDirection: 'column',
+        gap: '2px',
+        background: THEME.panel_bg,
+        border: `2px solid ${THEME.panel_border}`,
+        borderRadius: '6px',
+        padding: '8px 10px',
+        maxHeight: '40vh',
+        overflowY: 'auto',
+        whiteSpace: 'nowrap',
+        boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
+    });
+    charts_bar.appendChild(fields_menu);
+    fields_menu.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
+    fields_menu.addEventListener('click', (e) => e.stopPropagation());
+
+    for (const f of [...new Set([...time_fields, ...distance_fields])]) {
+        const row = document.createElement('label');
+        Object.assign(row.style, {
+            display: 'flex', alignItems: 'center', gap: '6px',
+            cursor: 'pointer', userSelect: 'none', padding: '2px 0',
+        });
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = selected_fields.has(f);
+        cb.addEventListener('change', () => {
+            if (cb.checked) selected_fields.add(f); else selected_fields.delete(f);
+            render_charts();
+        });
+        row.appendChild(cb);
+        row.appendChild(document.createTextNode(f.replace(/_/g, ' ')));
+        fields_menu.appendChild(row);
+    }
+    fields_btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fields_menu.style.display = fields_menu.style.display === 'none' ? 'flex' : 'none';
+    });
+    document.addEventListener('click', () => { fields_menu.style.display = 'none'; });
+
+    const mode_switch = document.createElement('div');
+    Object.assign(mode_switch.style, { display: 'flex', gap: '4px' });
+    const mk_mode_btn = (label, mode) => {
+        const b = document.createElement('div');
+        b.textContent = label;
+        const has = mode === 'distance' ? distance_fields.length : time_fields.length;
+        Object.assign(b.style, {
+            background: THEME.control_bg,
+            border: `2px solid ${THEME.btn_border}`,
+            borderRadius: '5px',
+            padding: '4px 10px',
+            cursor: has ? 'pointer' : 'default',
+            userSelect: 'none',
+            opacity: has ? '1' : '0.4',
+            pointerEvents: has ? 'auto' : 'none',
+            color: chart_mode === mode ? THEME.text : THEME.text_muted,
+            fontWeight: chart_mode === mode ? '600' : '400',
+        });
+        b.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (chart_mode === mode) return;
+            chart_mode = mode;
+            render_mode_buttons();
+            render_charts();
+        });
+        return b;
+    };
+    const render_mode_buttons = () => {
+        mode_switch.innerHTML = '';
+        mode_switch.appendChild(mk_mode_btn('Distance', 'distance'));
+        mode_switch.appendChild(mk_mode_btn('Time', 'time'));
+    };
+    render_mode_buttons();
+    charts_bar.appendChild(mode_switch);
+
+    const charts_container = document.createElement('div');
+    Object.assign(charts_container.style, {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '14px',
+    });
+    charts_root.appendChild(charts_container);
+
+    function render_charts() {
+        for (const c of chart_refs) { try { c.dispose(); } catch { } }
+        chart_refs = [];
+        charts_container.innerHTML = '';
+
+        const active_fields = chart_mode === 'distance' ? distance_fields : time_fields;
+        const active_source = chart_mode === 'distance' ? filtered_data : data;
+        const active_selected = [...selected_fields].filter(f => active_fields.includes(f));
+
+        for (const field of active_selected) {
+            const box = document.createElement('div');
+            Object.assign(box.style, {
+                width: '100%',
+                height: '240px',
+                background: THEME.panel_bg,
+                border: `2px solid ${THEME.panel_border}`,
+                borderRadius: '6px',
+                boxSizing: 'border-box',
+            });
+            charts_container.appendChild(box);
+
+            const chart = createGraph(box);
+            chart_refs.push(chart);
+
+            const points = active_source
+                .filter(p => Number.isFinite(p[field]))
+                .map(p => [
+                    chart_mode === 'distance' ? (p.distance ?? 0) : (p.timestamp ?? 0),
+                    p[field],
+                ]);
+
+            chart.setOption({
+                title: { text: field.replace(/_/g, ' '), left: 'center', textStyle: { fontSize: 12 } },
+                grid: { left: 50, right: 20, top: 40, bottom: 30 },
+                tooltip: { trigger: 'axis' },
+                xAxis: {
+                    type: 'value',
+                    scale: true,
+                    boundaryGap: false,
+                    name: chart_mode === 'distance' ? 'm' : 'time',
+                    axisLabel: {
+                        formatter: chart_mode === 'distance'
+                            ? v => (v / 1000).toFixed(1) + 'km'
+                            : v => new Date(v).toLocaleTimeString('en-GB'),
+                    },
+                },
+                yAxis: { type: 'value', scale: true },
+                series: [{
+                    type: 'line',
+                    showSymbol: false,
+                    sampling: 'lttb',
+                    data: points,
+                    lineStyle: { color: '#82B7F5' },
+                }],
+            });
+        }
+
+        requestAnimationFrame(() => resizeAll());
+    }
+    render_charts();
+
     if (filtered_data.length === 0) {
         div2.style.display = "none"
         return
