@@ -379,28 +379,18 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     div3.style.display = "none";
 
     const loader = document.createElement('div');
-    loader.innerHTML = `
-    <div style="
-        width: 32px;
-        height: 32px;
-        border: 3px solid ${THEME.btn_border};
-        border-top-color: ${THEME.text};
-        border-radius: 50%;
-        animation: activity-spin 0.8s linear infinite;
-    "></div>
-`;
+    loader.textContent = 'Loading...';
     Object.assign(loader.style, {
         position: 'fixed',
         top: '50%',
         left: '50%',
         transform: 'translate(-50%, -50%)',
         zIndex: '999999',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
+        color: THEME.text_faint,
+        font: '30px system-ui, sans-serif',
         pointerEvents: 'none',
     });
-    root.appendChild(loader)
+    document.body.appendChild(loader);
 
     const orig_layout = {
         d1: div1.style.height,
