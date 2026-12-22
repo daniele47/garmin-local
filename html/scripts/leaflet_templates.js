@@ -58,6 +58,9 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
     let loaded = 0;
     let failed = 0;
 
+    const activities_info = [];
+    const shown_layers = new Set();
+
     for (const path_start_datetime of sorted_path_starts) {
         // load entire month worth of data
         const month = await loadMonth(new Date(path_start_datetime))
@@ -95,12 +98,26 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
             .map(([, p]) => p)
             .filter(p => p.latitude != null && p.longitude != null)
             .map(p => [p.latitude, p.longitude]);
-        if (points.length === 0) {
+
+        const has_points = points.length > 0;
+        const pathBounds = has_points ? new LatLngBounds(points) : null;
+
+        const info = {
+            start: path_start_datetime,
+            session,
+            has_points,
+            bounds: pathBounds,
+            group: new LayerGroup(),
+            outline: null,
+            line: null,
+        };
+        activities_info.push(info);
+
+        if (!has_points) {
             console.warn(`Activity starting at '${path_start_datetime}' has no coordinates to render! Skipping...`);
             failed++;
-            continue
+            continue;
         }
-        const pathBounds = new LatLngBounds(points)
 
         // utility to color paths
         function colorForSport(sport) {
@@ -114,15 +131,15 @@ export async function renderActivities(mapDomId, paths_start_datetime) {
         }
 
         // rendering path
-        const outline = new Polyline(points, {
+        info.outline = new Polyline(points, {
             color: '#000',
             weight: 0,        // invisible at rest
             opacity: 1,
-        }).addTo(map);
-        const line = new Polyline(points, { color: colorForSport(session.sport), weight: 3 })
+        });
+        info.line = new Polyline(points, { color: colorForSport(session.sport), weight: 3 })
             .on('pointerover', () => {
-                outline.setStyle({ weight: 8 }).bringToFront();
-                line.setStyle({ weight: 5 }).bringToFront();
+                info.outline.setStyle({ weight: 8 }).bringToFront();
+                info.line.setStyle({ weight: 5 }).bringToFront();
                 overlay.style.whiteSpace = 'pre-wrap';
                 overlay.textContent = `${session.extras.name}
 Start: ${path_start_datetime}
@@ -132,8 +149,8 @@ Distance: ${(session.total_distance / 1000.0).toFixed(2)}km
 Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
             })
             .on('pointerout', () => {
-                outline.setStyle({ weight: 0 });
-                line.setStyle({ weight: 3 });
+                info.outline.setStyle({ weight: 0 });
+                info.line.setStyle({ weight: 3 });
                 overlay.textContent = `${loaded} Activities`
             })
             .on('click', (event) => {
@@ -146,8 +163,11 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
                 else {
                     fitBoundsRespectingPanels(map, pathBounds)
                 }
-            })
-            .addTo(map)
+            });
+        info.outline.addTo(info.group);
+        info.line.addTo(info.group);
+        info.group.addTo(map);
+        shown_layers.add(info);
         bounds.extend(pathBounds)
         fitBoundsRespectingPanels(map, bounds);
         loaded++;
@@ -165,9 +185,115 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
         overlay.textContent = `${loaded} Activities`
     }
 
-    // hacky hook for shortcuts!
-    document.getElementById(mapDomId).actions = {
-        "restore_bounds": () => fitBoundsRespectingPanels(map, bounds)
+    const mapEl = document.getElementById(mapDomId);
+    mapEl.actions = {
+        "restore_bounds": () => fitBoundsRespectingPanels(map, bounds),
+        "toggle_activity": (start, on) => {
+            const info = activities_info.find(a => a.start === start);
+            if (!info || !info.has_points) return;
+            if (on && !shown_layers.has(info)) { info.group.addTo(map); shown_layers.add(info); }
+            if (!on && shown_layers.has(info)) { map.removeLayer(info.group); shown_layers.delete(info); }
+        },
+    };
+
+    // bottom-right activities panel
+    const wrap = document.createElement('div');
+    Object.assign(wrap.style, {
+        position: 'absolute',
+        bottom: '8px',
+        right: '8px',
+        zIndex: '1000',
+    });
+    const toggle_btn = document.createElement('div');
+    toggle_btn.textContent = '☰';
+    Object.assign(toggle_btn.style, {
+        width: '44px',
+        height: '44px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: THEME.control_bg,
+        border: `2px solid ${THEME.btn_border}`,
+        borderRadius: '5px',
+        boxSizing: 'border-box',
+        cursor: 'pointer',
+        fontSize: '21px',
+        color: THEME.text,
+        userSelect: 'none',
+    });
+    const panel = document.createElement('div');
+    Object.assign(panel.style, {
+        position: 'absolute',
+        bottom: '0',
+        right: '0',
+        background: THEME.panel_bg,
+        color: THEME.text,
+        font: '12px/1.5 system-ui, sans-serif',
+        borderRadius: '6px',
+        border: `2px solid ${THEME.panel_border}`,
+        boxSizing: 'border-box',
+        padding: '8px 10px',
+        maxHeight: '60vh',
+        overflowY: 'auto',
+        display: 'none',
+        whiteSpace: 'nowrap',
+    });
+    panel.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
+    panel.addEventListener('mousedown', (e) => e.stopPropagation());
+    panel.addEventListener('pointerdown', (e) => e.stopPropagation());
+    wrap.appendChild(panel);
+    wrap.appendChild(toggle_btn);
+    wrap.addEventListener('mouseenter', () => { panel.style.display = 'block'; toggle_btn.style.display = 'none'; });
+    wrap.addEventListener('mouseleave', () => { panel.style.display = 'none'; toggle_btn.style.display = 'flex'; });
+    mapEl.appendChild(wrap);
+
+    for (const info of activities_info) {
+        const row = document.createElement('div');
+        Object.assign(row.style, {
+            display: 'flex', alignItems: 'center', gap: '6px', padding: '3px 0',
+            opacity: info.has_points ? '1' : '0.4',
+        });
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = info.has_points && shown_layers.has(info);
+        cb.disabled = !info.has_points;
+        cb.addEventListener('change', () => {
+            mapEl.actions.toggle_activity(info.start, cb.checked);
+        });
+        const label = document.createElement('span');
+        const d = new Date(info.session.time_range.start);
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        const ss = String(d.getSeconds()).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mo = String(d.getMonth() + 1).padStart(2, '0');
+        label.textContent = `${hh}:${mm}:${ss} ${dd}/${mo}/${d.getFullYear()} — ${info.session.sport}`;
+        row.appendChild(cb);
+        row.appendChild(label);
+        const open = document.createElement('a');
+        open.textContent = '↗';
+        Object.assign(open.style, { color: '#8ab4f8', cursor: 'pointer', textDecoration: 'none', marginLeft: '4px' });
+        open.href = '#';
+        open.addEventListener('click', (e) => {
+            e.preventDefault();
+            const old_value = sessionStorage.getItem("selected_start_times");
+            sessionStorage.setItem("selected_start_times", JSON.stringify([info.start]));
+            window.open("maps.html", "_blank");
+            sessionStorage.setItem("selected_start_times", old_value);
+        });
+        row.appendChild(open);
+        panel.appendChild(row);
+        row.addEventListener('mouseenter', () => {
+            if (!info.has_points) return;
+            fitBoundsRespectingPanels(map, info.bounds);
+            info.outline.setStyle({ weight: 8 }).bringToFront();
+            info.line.setStyle({ weight: 5 }).bringToFront();
+        });
+        row.addEventListener('mouseleave', () => {
+            if (!info.has_points) return;
+            info.outline.setStyle({ weight: 0 });
+            info.line.setStyle({ weight: 3 });
+        });
     }
 }
 
