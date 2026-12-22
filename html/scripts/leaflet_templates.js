@@ -838,6 +838,9 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         const active_source = chart_mode === 'distance' ? filtered_data : data;
         const active_selected = [...selected_fields].filter(f => active_fields.includes(f));
         const t0 = chart_mode === 'time' ? (active_source[0]?.timestamp ?? 0) : 0;
+        const span = chart_mode === 'time'
+            ? ((active_source[active_source.length - 1]?.timestamp ?? 0) - t0) / 1000
+            : 0;
 
         for (const field of active_selected) {
             const box = document.createElement('div');
@@ -864,7 +867,6 @@ export async function renderActivity(mapDomId, path_start_datetime) {
 
             let xAxisOpts;
             if (chart_mode === 'time') {
-                const span = ((active_source[active_source.length - 1]?.timestamp ?? 0) - t0) / 1000;
                 const step = [60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 14400, 21600, 28800, 43200, 86400].find(s => span / s <= 8) ?? 86400;
                 xAxisOpts = {
                     interval: step,
@@ -888,8 +890,8 @@ export async function renderActivity(mapDomId, path_start_datetime) {
                     type: 'value',
                     scale: true,
                     boundaryGap: false,
-                    min: 'dataMin',
-                    max: 'dataMax',
+                    min: chart_mode === 'time' ? 0 : 'dataMin',
+                    max: chart_mode === 'time' ? span : 'dataMax',
                     name: chart_mode === 'distance' ? 'm' : 's',
                     ...xAxisOpts,
                 },
