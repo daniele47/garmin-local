@@ -1,4 +1,4 @@
-import { LeafletMap, Canvas, TileLayer, LayersControl } from '../vendor/leaflet/leaflet.js';
+import { LeafletMap, Canvas, TileLayer, LayersControl, ScaleControl } from '../vendor/leaflet/leaflet.js';
 
 const maps = [];
 
@@ -111,6 +111,8 @@ export function createMap(dom, options = {}, show_button = true) {
         layers: defaultLayer ? [defaultLayer] : [],
         ...options
     });
+
+    new ScaleControl({}).addTo(map)
 
     map.attributionControl.setPrefix(false);
 
