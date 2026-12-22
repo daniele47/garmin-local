@@ -66,6 +66,14 @@ async function renderGraphs(cat, sub) {
         }
     }
 
+    const activity_onevents = [["rowDblClick", (_, row) => {
+        const start_time = row.getData().start;
+        if (!start_time) return;
+        sessionStorage.setItem("selected_start_times", JSON.stringify([start_time]));
+        window.open("maps.html", "_blank");
+    }]]
+
+
     function activityTable(actData, processData = i => i, renderSvg = true) {
         const activities = processData((actData?.activity ?? []).map(e => {
             e.start = new Date(e.sessions.at(0).time_range.start)
@@ -602,9 +610,9 @@ async function renderGraphs(cat, sub) {
         } else if (sub == "hrv") {
             MAIN_TABLE = await monthlyTable(document.getElementById("main"), (monthlyData, processData) => hrvTable(monthlyData, processData))
         } else if (sub == "activity") {
-            MAIN_TABLE = await monthlyTable(document.getElementById("main"), (monthlyData, processData) => activityTable(monthlyData, processData, false))
+            MAIN_TABLE = await monthlyTable(document.getElementById("main"), (monthlyData, processData) => activityTable(monthlyData, processData, false), null, activity_onevents)
         } else if (sub == "activity-svg") {
-            MAIN_TABLE = await monthlyTable(document.getElementById("main"), (monthlyData, processData) => activityTable(monthlyData, processData, true))
+            MAIN_TABLE = await monthlyTable(document.getElementById("main"), (monthlyData, processData) => activityTable(monthlyData, processData, true), null, activity_onevents)
         }
     } else if (cat === "all_tables") {
         if (sub === "movement") {
@@ -621,22 +629,12 @@ async function renderGraphs(cat, sub) {
         }
         else if (sub === "activity") {
             const all_activities = await loadMonth("all_activities")
-            MAIN_TABLE = await simpleTable(document.getElementById("main"), { ...activityTable(all_activities, i => i, false), pagination: true, paginationSize: 25, paginationCounter: "rows" })
+            MAIN_TABLE = await simpleTable(document.getElementById("main"), { ...activityTable(all_activities, i => i, false), pagination: true, paginationSize: 25, paginationCounter: "rows" }, null, activity_onevents)
         }
         else if (sub === "activity-svg") {
             const all_activities = await loadMonth("all_activities")
-            MAIN_TABLE = await simpleTable(document.getElementById("main"), { ...activityTable(all_activities, i => i, true), pagination: true, paginationSize: 10, paginationCounter: "rows" })
+            MAIN_TABLE = await simpleTable(document.getElementById("main"), { ...activityTable(all_activities, i => i, true), pagination: true, paginationSize: 10, paginationCounter: "rows" }, null, activity_onevents)
         }
-    }
-
-    // hook double click quick visualization of activity tables
-    if (MAIN_TABLE && sub.startsWith("activity")) {
-        MAIN_TABLE.on("rowDblClick", (_, row) => {
-            const start_time = row.getData().start;
-            if (!start_time) return;
-            sessionStorage.setItem("selected_start_times", JSON.stringify([start_time]));
-            window.open("maps.html", "_blank");
-        });
     }
 }
 

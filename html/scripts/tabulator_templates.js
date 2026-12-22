@@ -291,7 +291,7 @@ export function dateSorter(a, b) {
     return new Date(a) - new Date(b)
 }
 
-export async function simpleTable(tableDom, opts) {
+export async function simpleTable(tableDom, opts, onevents = []) {
     const columns = [
         {
             title: "#",
@@ -304,10 +304,14 @@ export async function simpleTable(tableDom, opts) {
         ...opts.columns,
     ];
 
-    return createTable(tableDom, { ...opts, columns });
+    const table = createTable(tableDom, { ...opts, columns });
+    for (const [event, fn] of onevents) {
+        table.on(event, fn)
+    }
+    return table
 }
 
-export async function monthlyTable(tableDom, optsFn, date = null) {
+export async function monthlyTable(tableDom, optsFn, date = null, onevents = []) {
     // default date to current date
     date = globalMonth(date)
 
@@ -328,14 +332,14 @@ export async function monthlyTable(tableDom, optsFn, date = null) {
     prev.addEventListener("click", () => {
         const d = new Date(date.getFullYear(), date.getMonth() - 1, 1);
         tableDom.innerHTML = "";
-        monthlyTable(tableDom, optsFn, d);
+        monthlyTable(tableDom, optsFn, d, onevents);
     });
     const next = document.createElement("div");
     next.id = "gotonext"
     next.addEventListener("click", () => {
         const d = new Date(date.getFullYear(), date.getMonth() + 1, 1);
         tableDom.innerHTML = "";
-        monthlyTable(tableDom, optsFn, d);
+        monthlyTable(tableDom, optsFn, d, onevents);
     });
     const monthInput = document.createElement("input");
     monthInput.id = "setmonth";
@@ -360,7 +364,7 @@ export async function monthlyTable(tableDom, optsFn, date = null) {
         if (monthInput.value.trim() === "") {
             monthInput.blur();
             tableDom.innerHTML = "";
-            monthlyTable(tableDom, optsFn, new Date());
+            monthlyTable(tableDom, optsFn, new Date(), onevents);
             return;
         }
         const m = monthInput.value.match(/^(\d{4})-(\d{1,2})$/);
@@ -372,7 +376,7 @@ export async function monthlyTable(tableDom, optsFn, date = null) {
         const d = new Date(Number(m[1]), Number(m[2]) - 1, 1);
         monthInput.blur();
         tableDom.innerHTML = "";
-        monthlyTable(tableDom, optsFn, d);
+        monthlyTable(tableDom, optsFn, d, onevents);
     });
     const tableContainer = document.createElement("div")
     tableContainer.id = "tableContainer"
@@ -385,6 +389,6 @@ export async function monthlyTable(tableDom, optsFn, date = null) {
     toolbar.appendChild(next);
     tableContainer.appendChild(tableDiv)
 
-    return simpleTable(tableDiv, opts)
+    return simpleTable(tableDiv, opts, onevents)
 }
 
