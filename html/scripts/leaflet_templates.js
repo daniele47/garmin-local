@@ -289,13 +289,21 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
         panel.appendChild(row);
         row.addEventListener('mouseenter', () => {
             if (!info.has_points) return;
+            row.style.color = THEME.text_faint
+        });
+        row.addEventListener('mouseleave', () => {
+            if (!info.has_points) return;
+            row.style.color = THEME.text
+        });
+        cb.addEventListener('mouseenter', () => {
+            if (!info.has_points) return;
             fitBoundsRespectingPanels(map, info.bounds);
             info.outline.setStyle({ weight: 8 }).bringToFront();
             info.line.setStyle({ weight: 5 }).bringToFront();
         });
-        row.addEventListener('mouseleave', () => {
+        cb.addEventListener('mouseleave', () => {
             if (!info.has_points) return;
-            fitBoundsRespectingPanels(map, bounds)
+            fitBoundsRespectingPanels(map, bounds);
             info.outline.setStyle({ weight: 0 });
             info.line.setStyle({ weight: 3 });
         });
