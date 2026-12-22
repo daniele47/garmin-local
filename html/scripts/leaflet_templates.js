@@ -264,14 +264,16 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
         cb.addEventListener('change', () => {
             mapEl.actions.toggle_activity(info.start, cb.checked);
         });
-        const label = document.createElement('span');
+        const label = document.createElement('label');
+        cb.id = `activity-${info.start}`;
+        label.htmlFor = cb.id;
         const d = new Date(info.session.time_range.start);
         const hh = String(d.getHours()).padStart(2, '0');
         const mm = String(d.getMinutes()).padStart(2, '0');
         const ss = String(d.getSeconds()).padStart(2, '0');
         const dd = String(d.getDate()).padStart(2, '0');
         const mo = String(d.getMonth() + 1).padStart(2, '0');
-        label.textContent = `${hh}:${mm}:${ss} ${dd}/${mo}/${d.getFullYear()} — ${info.session.sport}`;
+        label.textContent = `${hh}:${mm}:${ss} ${dd}/${mo}/${d.getFullYear()} — ${info.session.extras.name}`;
         row.appendChild(cb);
         row.appendChild(label);
         const open = document.createElement('a');
@@ -295,15 +297,14 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
             if (!info.has_points) return;
             row.style.color = THEME.text
         });
-        cb.addEventListener('mouseenter', () => {
+        label.addEventListener('mouseenter', () => {
             if (!info.has_points) return;
-            fitBoundsRespectingPanels(map, info.bounds);
+            // fitBoundsRespectingPanels(map, info.bounds);
             info.outline.setStyle({ weight: 8 }).bringToFront();
             info.line.setStyle({ weight: 5 }).bringToFront();
         });
-        cb.addEventListener('mouseleave', () => {
+        label.addEventListener('mouseleave', () => {
             if (!info.has_points) return;
-            fitBoundsRespectingPanels(map, bounds);
             info.outline.setStyle({ weight: 0 });
             info.line.setStyle({ weight: 3 });
         });
