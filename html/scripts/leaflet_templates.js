@@ -823,8 +823,10 @@ export async function renderActivity(mapDomId, path_start_datetime) {
 
     const charts_container = document.createElement('div');
     Object.assign(charts_container.style, {
-        display: 'flex',
-        flexDirection: 'column',
+        display: 'grid',
+        gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+        width: '100%',
+        minWidth: '0',
         gap: '14px',
     });
     charts_root.appendChild(charts_container);
@@ -846,9 +848,10 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         for (const field of active_selected) {
             const box = document.createElement('div');
             Object.assign(box.style, {
-                width: '100%',
-                height: '240px',
+                height: '200px',
                 background: THEME.panel_bg,
+                minWidth: '0',
+                maxWidth: '100%',
                 border: `2px solid ${THEME.panel_border}`,
                 borderRadius: '6px',
                 boxSizing: 'border-box',
