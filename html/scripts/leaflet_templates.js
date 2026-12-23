@@ -1,5 +1,5 @@
 import { LatLngBounds, Polyline, Icon, Marker, LatLng, LayerGroup } from '../vendor/leaflet/leaflet.js';
-import { createGraph, resizeAll } from './echarts_utils.js';
+import { connectAll, createGraph, resizeAll } from './echarts_utils.js';
 import { createMap } from './leaflet_utils.js';
 import { loadMonth } from './utils_loader.js';
 import { secondsToHourMinuteSecond } from './utils_time.js';
@@ -823,8 +823,8 @@ export async function renderActivity(mapDomId, path_start_datetime) {
 
     const charts_container = document.createElement('div');
     Object.assign(charts_container.style, {
-        display: 'grid',
-        gridTemplateColumns: '1fr 1fr',
+        display: 'flex',
+        flexDirection: 'column',
         gap: '14px',
     });
     charts_root.appendChild(charts_container);
@@ -846,7 +846,8 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         for (const field of active_selected) {
             const box = document.createElement('div');
             Object.assign(box.style, {
-                height: '200px',
+                width: '100%',
+                height: '240px',
                 background: THEME.panel_bg,
                 border: `2px solid ${THEME.panel_border}`,
                 borderRadius: '6px',
@@ -916,6 +917,8 @@ export async function renderActivity(mapDomId, path_start_datetime) {
                 }],
             });
         }
+
+        if (chart_refs.length) connectAll('charts');
 
         requestAnimationFrame(() => {
             resizeAll();

@@ -15,3 +15,7 @@ export function destroyAllGraphs() {
 export function resizeAll() {
     for (const chart of graphs) chart.resize()
 }
+
+export function connectAll(group = 'charts') {
+    echarts.connect(group);
+}
