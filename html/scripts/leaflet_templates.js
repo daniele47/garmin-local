@@ -885,7 +885,14 @@ export async function renderActivity(mapDomId, path_start_datetime) {
                 tooltip: {
                     trigger: 'axis',
                     axisPointer: { type: 'line' },
-                    valueFormatter: v => v == null ? '—' : `${fmt_1(v)}${unit ? ' ' + unit : ''}`,
+                    formatter: (params) => {
+                        const p = params[0];
+                        const x = chart_mode === 'time'
+                            ? secondsToHourMinuteSecond(p.value[0])
+                            : (p.value[0] / 1000).toFixed(1) + 'km';
+                        const y = p.value[1] == null ? '—' : `${fmt_1(p.value[1])}${unit ? ' ' + unit : ''}`;
+                        return `${x}<br/>${y}`;
+                    },
                 },
                 xAxis: {
                     type: 'value',
@@ -904,7 +911,6 @@ export async function renderActivity(mapDomId, path_start_datetime) {
                 series: [{
                     type: 'line',
                     showSymbol: false,
-                    sampling: 'lttb',
                     data: points,
                     lineStyle: { color: '#82B7F5' },
                 }],
