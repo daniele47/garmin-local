@@ -927,6 +927,24 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     }
     render_charts();
 
+    // Resize charts on viewport, zoom, and layout changes
+    let resizeRAF = 0;
+    const scheduleChartResize = () => {
+        cancelAnimationFrame(resizeRAF);
+        resizeRAF = requestAnimationFrame(() => {
+            resizeAll();
+        });
+    };
+
+    window.addEventListener('resize', scheduleChartResize, { passive: true });
+    window.addEventListener('orientationchange', scheduleChartResize, { passive: true });
+    window.visualViewport?.addEventListener('resize', scheduleChartResize, { passive: true });
+
+    // Detect changes in chart/container dimensions, including layout changes
+    const chartResizeObserver = new ResizeObserver(scheduleChartResize);
+    chartResizeObserver.observe(charts_root);
+    chartResizeObserver.observe(charts_container);
+
     div1.style.display = "flex";
     div2.style.display = "block";
     div3.style.display = "block";
