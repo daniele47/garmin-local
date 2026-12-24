@@ -1,7 +1,7 @@
 import { LatLngBounds, Polyline, Icon, Marker, LatLng, LayerGroup } from '../vendor/leaflet/leaflet.js';
 import { connectAll, createGraph, resizeAll } from './echarts_utils.js';
 import { createMap } from './leaflet_utils.js';
-import { bottomCalcMax, bottomCalcMin, dateFilter, dateSorter, durationBottomCalcSum, durationFilter, regexFilter, uniqueBottomCalc } from './tabulator_templates.js';
+import { bottomCalcMax, bottomCalcMin, dateFilter, dateSorter, durationBottomCalcSum, durationFilter, numericFilter, regexFilter, uniqueBottomCalc } from './tabulator_templates.js';
 import { createTable } from "./tabulator_utils.js"
 import { loadMonth } from './utils_loader.js';
 import { dateToHourMinuteSecond, dateToYearMonthDay, secondsToHourMinuteSecond } from './utils_time.js';
@@ -1095,6 +1095,100 @@ export async function renderActivity(mapDomId, path_start_datetime) {
                     { title: "Duration", field: "duration", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
                 ],
                 data,
+            };
+        }
+        else if (table_mode === 'sessions' || table_mode === 'laps') {
+            const segs = (table_mode === 'sessions' ? activity.sessions : activity.laps) ?? [];
+            const toDatetime = v => dateToYearMonthDay(v) + " " + dateToHourMinuteSecond(v);
+            const toKmh = v => v == null ? null : Math.round(v * 3.6 * 100) / 100;
+            // const is_set = v => v != null && v !== 0;
+            const rows = segs.map((s, i) => {
+                const a = new Date(s.time_range.start);
+                const b = new Date(s.time_range.end);
+                return {
+                    idx: i + 1,
+                    sport: s.sport,
+                    start: toDatetime(a),
+                    end: toDatetime(b),
+                    total_time: s.total_time != null ? secondsToHourMinuteSecond(Math.round(s.total_time)) : null,
+                    total_timer_time: s.total_timer_time != null ? secondsToHourMinuteSecond(Math.round(s.total_timer_time)) : null,
+                    total_moving_time: s.total_moving_time != null ? secondsToHourMinuteSecond(Math.round(s.total_moving_time)) : null,
+                    avg_speed: toKmh(s.avg_speed),
+                    avg_timer_speed: toKmh(s.avg_timer_speed),
+                    avg_moving_speed: toKmh(s.avg_moving_speed),
+                    max_speed: toKmh(s.max_speed),
+                    total_distance: s.total_distance != null ? Math.round(s.total_distance) / 1000 : null,
+                    avg_cadence: s.avg_cadence != null ? Math.round(s.avg_cadence * 100) / 100 : null,
+                    max_cadence: s.max_cadence != null ? Math.round(s.max_cadence * 100) / 100 : null,
+                    avg_heart_rate: s.avg_heart_rate != null ? Math.round(s.avg_heart_rate * 100) / 100 : null,
+                    max_heart_rate: s.max_heart_rate != null ? Math.round(s.max_heart_rate * 100) / 100 : null,
+                    avg_power: s.avg_power != null ? Math.round(s.avg_power * 100) / 100 : null,
+                    max_power: s.max_power != null ? Math.round(s.max_power * 100) / 100 : null,
+                    normalized_power: s.normalized_power != null ? Math.round(s.normalized_power * 100) / 100 : null,
+                    total_work: s.total_work != null ? Math.round(s.total_work * 100) / 100 : null,
+                    avg_stance_time: s.avg_stance_time != null ? Math.round(s.avg_stance_time * 100) / 100 : null,
+                    avg_step_length: s.avg_step_length != null ? Math.round(s.avg_step_length * 100) / 100 : null,
+                    avg_temperature: s.avg_temperature != null ? Math.round(s.avg_temperature * 100) / 100 : null,
+                    max_temperature: s.max_temperature != null ? Math.round(s.max_temperature * 100) / 100 : null,
+                    min_temperature: s.min_temperature != null ? Math.round(s.min_temperature * 100) / 100 : null,
+                    avg_vertical_oscillation: s.avg_vertical_oscillation != null ? Math.round(s.avg_vertical_oscillation * 100) / 100 : null,
+                    avg_vertical_ratio: s.avg_vertical_ratio != null ? Math.round(s.avg_vertical_ratio * 100) / 100 : null,
+                    min_altitude: s.min_altitude != null ? Math.round(s.min_altitude * 100) / 100 : null,
+                    max_altitude: s.max_altitude != null ? Math.round(s.max_altitude * 100) / 100 : null,
+                    total_ascent: s.total_ascent != null ? Math.round(s.total_ascent * 100) / 100 : null,
+                    total_descent: s.total_descent != null ? Math.round(s.total_descent * 100) / 100 : null,
+                    total_calories: s.total_calories != null ? Math.round(s.total_calories * 100) / 100 : null,
+                    total_cycles: s.total_cycles != null ? Math.round(s.total_cycles * 100) / 100 : null,
+                    total_anaerobic_training_effect: s.total_anaerobic_training_effect != null ? Math.round(s.total_anaerobic_training_effect * 100) / 100 : null,
+                    total_aerobic_training_effect: s.total_aerobic_training_effect != null ? Math.round(s.total_aerobic_training_effect * 100) / 100 : null,
+                };
+            });
+            const all_cols = [
+                { title: "#", field: "idx", sorter: "number" },
+                { title: "Sport", field: "sport", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
+                { title: "Start", field: "start", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
+                { title: "End", field: "end", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
+                { title: "Time", field: "total_time", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
+                { title: "Timer time", field: "total_timer_time", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
+                { title: "Moving time", field: "total_moving_time", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
+                { title: "Distance", field: "total_distance", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "sum" },
+                { title: "Avg speed", field: "avg_speed", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
+                { title: "Avg timer speed", field: "avg_timer_speed", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
+                { title: "Avg moving speed", field: "avg_moving_speed", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
+                { title: "Max speed", field: "max_speed", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
+                { title: "Avg cadence", field: "avg_cadence", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "avg" },
+                { title: "Max cadence", field: "max_cadence", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
+                { title: "Avg HR", field: "avg_heart_rate", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "avg" },
+                { title: "Max HR", field: "max_heart_rate", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
+                { title: "Avg power", field: "avg_power", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "avg" },
+                { title: "Max power", field: "max_power", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
+                { title: "Norm power", field: "normalized_power", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
+                { title: "Total work", field: "total_work", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "sum" },
+                { title: "Avg stance time", field: "avg_stance_time", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "avg" },
+                { title: "Avg step length", field: "avg_step_length", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "avg" },
+                { title: "Avg temperature", field: "avg_temperature", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "avg" },
+                { title: "Max temperature", field: "max_temperature", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
+                { title: "Min temperature", field: "min_temperature", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "min" },
+                { title: "Avg vert osc", field: "avg_vertical_oscillation", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "avg" },
+                { title: "Avg vert ratio", field: "avg_vertical_ratio", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "avg" },
+                { title: "Min altitude", field: "min_altitude", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "min" },
+                { title: "Max altitude", field: "max_altitude", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
+                { title: "Ascent", field: "total_ascent", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "sum" },
+                { title: "Descent", field: "total_descent", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "sum" },
+                { title: "Calories", field: "total_calories", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "sum" },
+                { title: "Cycles", field: "total_cycles", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "sum" },
+                { title: "Anaerobic TE", field: "total_anaerobic_training_effect", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
+                { title: "Aerobic TE", field: "total_aerobic_training_effect", headerFilter: "input", headerFilterFunc: numericFilter, bottomCalc: "max" },
+            ];
+            const columns = all_cols.filter(c =>
+                c.field === 'idx' || c.field === 'start' || c.field === 'end' ||
+                (c.field === 'sport' && table_mode === 'sessions') ||
+                rows.some(r => r[c.field] != null && r[c.field] !== 0)
+            );
+            table_spec = {
+                layout: "fitDataTable",
+                columns,
+                data: rows,
             };
         }
 
