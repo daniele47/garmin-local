@@ -1,8 +1,8 @@
 import { LatLngBounds, Polyline, Icon, Marker, LatLng, LayerGroup } from '../vendor/leaflet/leaflet.js';
 import { connectAll, createGraph, resizeAll } from './echarts_utils.js';
 import { createMap } from './leaflet_utils.js';
-import { bottomCalcMax, bottomCalcMin, dateFilter, dateSorter, durationBottomCalcSum, durationFilter } from './tabulator_templates.js';
-import { createTable, destroyAllTables } from "./tabulator_utils.js"
+import { bottomCalcMax, bottomCalcMin, dateFilter, dateSorter, durationBottomCalcSum, durationFilter, regexFilter, uniqueBottomCalc } from './tabulator_templates.js';
+import { createTable } from "./tabulator_utils.js"
 import { loadMonth } from './utils_loader.js';
 import { dateToHourMinuteSecond, dateToYearMonthDay, secondsToHourMinuteSecond } from './utils_time.js';
 
@@ -980,20 +980,30 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     });
     table_root.appendChild(table_bar);
 
-    let table_mode = 'sessions';
     const table_mode_switch = document.createElement('div');
     Object.assign(table_mode_switch.style, { display: 'flex', gap: '4px' });
     const table_mode_buttons = {};
+    const has_table_data = (mode) => {
+        if (mode === 'pauses') return (activity.pauses ?? []).length > 0;
+        if (mode === 'splits') return (activity.splits ?? []).length > 0;
+        if (mode === 'laps') return (activity.laps ?? []).length > 0;
+        if (mode === 'sessions') return (activity.sessions ?? []).length > 0;
+        return false;
+    };
+    let table_mode = ['sessions', 'laps', 'pauses', 'splits'].find(m => has_table_data(m)) ?? 'sessions';
     const mk_table_mode_btn = (label, mode) => {
         const b = document.createElement('div');
         b.textContent = label;
+        const has = has_table_data(mode);
         Object.assign(b.style, {
             background: THEME.control_bg,
             border: `2px solid ${THEME.btn_border}`,
             borderRadius: '5px',
             padding: '4px 10px',
-            cursor: 'pointer',
+            cursor: has ? 'pointer' : 'default',
             userSelect: 'none',
+            opacity: has ? '1' : '0.4',
+            pointerEvents: has ? 'auto' : 'none',
             color: table_mode === mode ? THEME.text : THEME.text_muted,
             fontWeight: table_mode === mode ? '600' : '400',
         });
@@ -1063,16 +1073,33 @@ export async function renderActivity(mapDomId, path_start_datetime) {
                 data,
             };
         }
+        else if (table_mode === 'splits') {
+            const toDatetime = v => dateToYearMonthDay(v) + " " + dateToHourMinuteSecond(v);
+            const data = (activity.splits ?? []).map(s => {
+                const a = new Date(s.time_range.start);
+                const b = new Date(s.time_range.end);
+                return {
+                    kind: s.kind,
+                    start: toDatetime(a),
+                    end: toDatetime(b),
+                    duration: secondsToHourMinuteSecond(Math.round((b - a) / 1000)),
+                };
+            });
+            table_spec = {
+                layout: "fitColumns",
+                initialSort: [{ column: "start", dir: "asc" }],
+                columns: [
+                    { title: "Kind", field: "kind", headerFilter: "input", headerFilterFunc: regexFilter, bottomCalc: uniqueBottomCalc },
+                    { title: "Start", field: "start", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
+                    { title: "End", field: "end", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
+                    { title: "Duration", field: "duration", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
+                ],
+                data,
+            };
+        }
 
         if (!table_spec || !table_spec.data || table_spec.data.length === 0) {
-            table_container.textContent = 'No data to display';
-            Object.assign(table_container.style, {
-                color: THEME.text_faint,
-                font: '13px/1.4 system-ui, sans-serif',
-                textAlign: 'center',
-                padding: '20px',
-            });
-            return;
+            return
         }
 
         Object.assign(table_container.style, {
