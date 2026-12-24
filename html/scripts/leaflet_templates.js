@@ -686,10 +686,10 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     }
     const filtered_data = data.filter(point => Number.isFinite(point.latitude) && Number.isFinite(point.longitude))
     const time_fields = [...new Set(data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value) && value).map(([key]) => key)))]
-        .filter(i => !(new Set(["latitude", "longitude", "timestamp", "distance", "movement_type"]).has(i)))
+        .filter(i => !(new Set(["latitude", "longitude", "timestamp", "distance"]).has(i)))
         .sort()
     const distance_fields = [...new Set(filtered_data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value) && value).map(([key]) => key)))]
-        .filter(i => !(new Set(["latitude", "longitude", "timestamp", "distance", "movement_type"]).has(i)))
+        .filter(i => !(new Set(["latitude", "longitude", "timestamp", "distance"]).has(i)))
         .sort()
     loader.remove()
 
@@ -869,7 +869,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
                 .filter(p => Number.isFinite(p[field]))
                 .map(p => [
                     chart_mode === 'distance' ? (p.distance ?? 0) : (p.timestamp - t0) / 1000,
-                    parseFloat(format_legend_value(field, 0, p[field], 'value')),
+                    field === 'movement_type' ? p[field] : parseFloat(format_legend_value(field, 0, p[field], 'value')),
                 ]);
 
             let xAxisOpts;
@@ -886,7 +886,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             }
 
             chart.setOption({
-                title: { text: `${field.replace(/_/g, ' ')}${unit ? ` (${unit})` : ''}`, left: 'center', textStyle: { fontSize: 12 } },
+                title: { text: `${field.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())}${field === 'movement_type' ? '' : (unit ? ` (${unit})` : '')}`, left: 'center', textStyle: { fontSize: 12 } },
                 grid: { left: 50, right: 20, top: 40, bottom: 30 },
                 tooltip: {
                     trigger: 'axis',
@@ -896,7 +896,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
                         const x = chart_mode === 'time'
                             ? secondsToHourMinuteSecond(p.value[0])
                             : (p.value[0] / 1000).toFixed(1) + 'km';
-                        const y = p.value[1] == null ? '—' : `${fmt_1(p.value[1])}${unit ? ' ' + unit : ''}`;
+                        const y = p.value[1] == null ? '—' : (field === 'movement_type' ? (['Idle', 'Walk', 'Run'][p.value[1]] ?? '—') : `${fmt_1(p.value[1])}${unit ? ' ' + unit : ''}`);
                         return `${x}<br/>${y}`;
                     },
                 },
@@ -909,7 +909,13 @@ export async function renderActivity(mapDomId, path_start_datetime) {
                     name: chart_mode === 'distance' ? 'm' : 's',
                     ...xAxisOpts,
                 },
-                yAxis: {
+                yAxis: field === 'movement_type' ? {
+                    type: 'value',
+                    min: 0,
+                    max: 2,
+                    interval: 1,
+                    axisLabel: { formatter: v => ['Idle', 'Walk', 'Run'][v] ?? '' },
+                } : {
                     type: 'value',
                     scale: true,
                     axisLabel: { formatter: v => fmt_1(v) },
