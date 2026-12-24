@@ -1187,6 +1187,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             );
             table_spec = {
                 layout: "fitDataTable",
+                initialSort: [{ column: "idx", dir: "asc" }],
                 columns,
                 data: rows,
             };
