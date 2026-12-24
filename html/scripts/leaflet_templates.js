@@ -1,8 +1,10 @@
 import { LatLngBounds, Polyline, Icon, Marker, LatLng, LayerGroup } from '../vendor/leaflet/leaflet.js';
 import { connectAll, createGraph, resizeAll } from './echarts_utils.js';
 import { createMap } from './leaflet_utils.js';
+import { bottomCalcMax, bottomCalcMin, dateFilter, dateSorter, durationBottomCalcSum, durationFilter } from './tabulator_templates.js';
+import { createTable, destroyAllTables } from "./tabulator_utils.js"
 import { loadMonth } from './utils_loader.js';
-import { secondsToHourMinuteSecond } from './utils_time.js';
+import { dateToHourMinuteSecond, dateToYearMonthDay, secondsToHourMinuteSecond } from './utils_time.js';
 
 const COLOR_GRADIENT = [
     [0, [0, 0, 255]],
@@ -948,6 +950,111 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     chartResizeObserver.observe(charts_root);
     chartResizeObserver.observe(charts_container);
 
+    // ── table section (div3) ──────────────────────────────────────────────
+    const table_root = document.createElement('div');
+    Object.assign(table_root.style, {
+        width: 'calc(100% - 100px)',
+        margin: '30px auto 0 auto',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '14px',
+        font: '13px/1.4 system-ui, sans-serif',
+        color: THEME.text,
+        position: 'relative',
+    });
+    div3.appendChild(table_root);
+
+    const table_bar = document.createElement('div');
+    Object.assign(table_bar.style, {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: '10px',
+        position: 'relative',
+    });
+    table_root.appendChild(table_bar);
+
+    let table_mode = 'sessions';
+    const table_mode_switch = document.createElement('div');
+    Object.assign(table_mode_switch.style, { display: 'flex', gap: '4px' });
+    const table_mode_buttons = {};
+    const mk_table_mode_btn = (label, mode) => {
+        const b = document.createElement('div');
+        b.textContent = label;
+        Object.assign(b.style, {
+            background: THEME.control_bg,
+            border: `2px solid ${THEME.btn_border}`,
+            borderRadius: '5px',
+            padding: '4px 10px',
+            cursor: 'pointer',
+            userSelect: 'none',
+            color: table_mode === mode ? THEME.text : THEME.text_muted,
+            fontWeight: table_mode === mode ? '600' : '400',
+        });
+        b.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (table_mode === mode) return;
+            table_mode = mode;
+            render_table_mode_buttons();
+            b.blur();
+            render_table();
+        });
+        return b;
+    };
+    const render_table_mode_buttons = () => {
+        table_mode_switch.innerHTML = '';
+        table_mode_buttons.sessions = mk_table_mode_btn('Sessions', 'sessions');
+        table_mode_buttons.laps = mk_table_mode_btn('Laps', 'laps');
+        table_mode_buttons.pauses = mk_table_mode_btn('Pauses', 'pauses');
+        table_mode_buttons.splits = mk_table_mode_btn('Splits', 'splits');
+        for (const k of ['sessions', 'laps', 'pauses', 'splits']) table_mode_switch.appendChild(table_mode_buttons[k]);
+    };
+    render_table_mode_buttons();
+    table_bar.appendChild(table_mode_switch);
+
+    const table_container = document.createElement('div');
+    Object.assign(table_container.style, {
+        width: '100%',
+        height: '400px',
+        background: THEME.panel_bg,
+        border: `2px solid ${THEME.panel_border}`,
+        borderRadius: '6px',
+        boxSizing: 'border-box',
+    });
+    table_root.appendChild(table_container);
+
+    let current_table = null;
+    function render_table() {
+        if (current_table) { try { current_table.destroy(); } catch { } current_table = null; }
+        table_container.innerHTML = '';
+
+        if (table_mode === 'pauses') {
+            const toDatetime = v => dateToYearMonthDay(v) + " " + dateToHourMinuteSecond(v);
+            const data = (activity.pauses ?? []).map(p => {
+                const s = new Date(p.time_range.start);
+                const e = new Date(p.time_range.end);
+                return {
+                    start: toDatetime(s),
+                    end: toDatetime(e),
+                    duration: secondsToHourMinuteSecond(Math.round((e - s) / 1000)),
+                };
+            });
+            current_table = createTable(table_container, {
+                layout: "fitColumns",
+                initialSort: [{ column: "start", dir: "desc" }],
+                columns: [
+                    { title: "Start", field: "start", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
+                    { title: "End", field: "end", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
+                    { title: "Duration", field: "duration", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
+                ],
+                data,
+            });
+        }
+    }
+    render_table();
+
+    // build chart
     div1.style.display = "flex";
     div2.style.display = "block";
     div3.style.display = "block";

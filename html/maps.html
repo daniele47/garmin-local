@@ -7,6 +7,7 @@
     <title>Maps</title>
     <link rel="icon" href="icons/wellness.svg">
     <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
+    <link rel="stylesheet" href="../vendor/tabulator/tabulator_midnight.css">
     <style>
         html,
         body {
@@ -148,6 +149,45 @@
 
         .leaflet-container .leaflet-tooltip-bottom::before {
             border-bottom-color: var(--leaflet-border);
+        }
+
+        /* Bottom calculations - Tabulator dark theme */
+
+        .tabulator .tabulator-calcs-holder {
+            background-color: #2C2B2B;
+            border-top: 1px solid #444;
+        }
+
+        .tabulator .tabulator-calcs {
+            background-color: #2C2B2B;
+            color: #ccc;
+            font-weight: 600;
+        }
+
+        .tabulator .tabulator-calcs .tabulator-cell {
+            background-color: #2C2B2B;
+            color: #ccc;
+            border-right: 1px solid #444;
+        }
+
+        .tabulator .tabulator-calcs-bottom {
+            border-top: 1px solid #555;
+        }
+
+        /* Selected row — dark blue tint instead of pitch black */
+        .tabulator .tabulator-row.tabulator-selected {
+            background-color: #1e3a52;
+            color: #d6e4f0;
+        }
+
+        /* Hover on selected row — brighter than selected, distinct from normal hover */
+        .tabulator .tabulator-row.tabulator-selected:hover {
+            background-color: #2a506e;
+        }
+
+        /* Selected row cells (if cells have their own bg) */
+        .tabulator .tabulator-row.tabulator-selected .tabulator-cell {
+            background-color: transparent;
         }
     </style>
 </head>
