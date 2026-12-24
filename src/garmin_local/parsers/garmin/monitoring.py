@@ -116,23 +116,25 @@ def parse_garmin_fit_into_payload_monitoring(fit_input: FitInput | list[FitInput
         floor_up = msg.get(35)
         if floor_up is not None:
             floor_up = floor_up // 3000
-            if floors_up_prev is not None:
-                delta = floor_up - floors_up_prev
-                # Ignore counter resets instead of recording negative floors.
-                if delta > 0:
-                    insert_with_crash_on_conflict(floors_up_dict, time, delta)
-            floors_up_prev = floor_up
+            if floor_up > 0:
+                if floors_up_prev is not None:
+                    delta = floor_up - floors_up_prev
+                    # Ignore counter resets instead of recording negative floors.
+                    if delta > 0:
+                        insert_with_crash_on_conflict(floors_up_dict, time, delta)
+                floors_up_prev = floor_up
 
         # floors down
         floor_down = msg.get(36)
         if floor_down is not None:
             floor_down = floor_down // 3000
-            if floors_down_prev is not None:
-                delta = floor_down - floors_down_prev
-                # Ignore counter resets instead of recording negative floors.
-                if delta > 0:
-                    insert_with_crash_on_conflict(floors_down_dict, time, delta)
-            floors_down_prev = floor_down
+            if floor_down > 0:
+                if floors_down_prev is not None:
+                    delta = floor_down - floors_down_prev
+                    # Ignore counter resets instead of recording negative floors.
+                    if delta > 0:
+                        insert_with_crash_on_conflict(floors_down_dict, time, delta)
+                floors_down_prev = floor_down
 
         # calories, step
         activity_type = msg.get("activity_type")

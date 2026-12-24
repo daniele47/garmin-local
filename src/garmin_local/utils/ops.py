@@ -14,19 +14,12 @@ def _same_value(a, b) -> bool:
     return False
 
 
-def insert_with_crash_on_conflict(dictionary: dict, key: Any, value: Any, on_conflict=None) -> dict:
+def insert_with_crash_on_conflict(dictionary: dict, key: Any, value: Any) -> dict:
     assert dictionary is not None and key is not None
     if key in dictionary:
         old_value = dictionary[key]
         if not _same_value(old_value, value):
-            if on_conflict is None:
-                raise ValueError(f"Conflicting values in dictionary for key '{key}': (old value) '{old_value}', (new value) {value}")
-            else:
-                new_value = on_conflict(old_value, value)
-                _LOG.warning(
-                    f"Conflicting values in dictionary for key '{key}': (old value) '{old_value}', (new value) {value}. resolving via on_conflict -> {new_value}"
-                )
-                value = new_value
+            raise ValueError(f"Conflicting values in dictionary for key '{key}': (old value) '{old_value}', (new value) {value}")
     dictionary[key] = value
     return dictionary
 
