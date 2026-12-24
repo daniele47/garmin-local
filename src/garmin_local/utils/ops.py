@@ -22,10 +22,11 @@ def insert_with_crash_on_conflict(dictionary: dict, key: Any, value: Any, on_con
             if on_conflict is None:
                 raise ValueError(f"Conflicting values in dictionary for key '{key}': (old value) '{old_value}', (new value) {value}")
             else:
+                new_value = on_conflict(old_value, value)
                 _LOG.warning(
-                    f"Conflicting values in dictionary for key '{key}': (old value) '{old_value}', (new value) {value}. resolving via on_conflict..."
+                    f"Conflicting values in dictionary for key '{key}': (old value) '{old_value}', (new value) {value}. resolving via on_conflict -> {new_value}"
                 )
-                value = on_conflict(old_value, value)
+                value = new_value
     dictionary[key] = value
     return dictionary
 

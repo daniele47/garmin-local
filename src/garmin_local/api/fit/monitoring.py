@@ -52,7 +52,7 @@ def merge_monitoring_payloads(into: dict, other: dict) -> dict:
         target = into.setdefault(field, {})
         for timestamp, value in (other.get(field) or {}).items():
             if field == "floors_up" or field == "floors_down":
-                insert_with_crash_on_conflict(target, timestamp, value, lambda x, y: x + y)
+                insert_with_crash_on_conflict(target, timestamp, value, lambda x, y: min(x, y))
             else:
                 insert_with_crash_on_conflict(target, timestamp, value)
     return into
