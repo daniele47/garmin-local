@@ -1005,12 +1005,15 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             render_table_mode_buttons();
             b.blur();
             render_table();
-            setTimeout(() => {
+            let scroll_tries = 0;
+            const scroll_to_bar = () => {
                 requestAnimationFrame(() => {
                     const y = table_bar.getBoundingClientRect().top + window.scrollY;
                     window.scrollTo({ top: y, behavior: 'smooth' });
                 });
-            }, 100)
+                if (++scroll_tries < 10) setTimeout(scroll_to_bar, 100);
+            };
+            scroll_to_bar();
         });
         return b;
     };
@@ -1036,6 +1039,8 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         if (current_table) { try { current_table.destroy(); } catch { } current_table = null; }
         table_container.innerHTML = '';
 
+        let table_spec = null;
+
         if (table_mode === 'pauses') {
             const toDatetime = v => dateToYearMonthDay(v) + " " + dateToHourMinuteSecond(v);
             const data = (activity.pauses ?? []).map(p => {
@@ -1047,7 +1052,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
                     duration: secondsToHourMinuteSecond(Math.round((e - s) / 1000)),
                 };
             });
-            current_table = createTable(table_container, {
+            table_spec = {
                 layout: "fitColumns",
                 initialSort: [{ column: "start", dir: "desc" }],
                 columns: [
@@ -1056,8 +1061,27 @@ export async function renderActivity(mapDomId, path_start_datetime) {
                     { title: "Duration", field: "duration", headerFilter: "input", headerFilterFunc: durationFilter, bottomCalc: durationBottomCalcSum },
                 ],
                 data,
-            });
+            };
         }
+
+        if (!table_spec || !table_spec.data || table_spec.data.length === 0) {
+            table_container.textContent = 'No data to display';
+            Object.assign(table_container.style, {
+                color: THEME.text_faint,
+                font: '13px/1.4 system-ui, sans-serif',
+                textAlign: 'center',
+                padding: '20px',
+            });
+            return;
+        }
+
+        Object.assign(table_container.style, {
+            color: '',
+            font: '',
+            textAlign: '',
+            padding: '',
+        });
+        current_table = createTable(table_container, table_spec);
     }
     render_table();
 
