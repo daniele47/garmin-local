@@ -999,6 +999,12 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             render_table_mode_buttons();
             b.blur();
             render_table();
+            setTimeout(() => {
+                requestAnimationFrame(() => {
+                    const y = table_bar.getBoundingClientRect().top + window.scrollY;
+                    window.scrollTo({ top: y, behavior: 'smooth' });
+                });
+            }, 100)
         });
         return b;
     };
@@ -1016,11 +1022,6 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     const table_container = document.createElement('div');
     Object.assign(table_container.style, {
         width: '100%',
-        height: '400px',
-        background: THEME.panel_bg,
-        border: `2px solid ${THEME.panel_border}`,
-        borderRadius: '6px',
-        boxSizing: 'border-box',
     });
     table_root.appendChild(table_container);
 
