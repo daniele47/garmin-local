@@ -823,6 +823,27 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     render_mode_buttons();
     charts_bar.appendChild(mode_switch);
 
+    const charts_toggle = document.createElement('div');
+    charts_toggle.textContent = '▾';
+    Object.assign(charts_toggle.style, {
+        background: THEME.control_bg,
+        border: `2px solid ${THEME.btn_border}`,
+        borderRadius: '5px',
+        padding: '4px 10px',
+        cursor: 'pointer',
+        userSelect: 'none',
+        color: THEME.text,
+    });
+    charts_toggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const hidden = charts_container.style.display === 'none';
+        charts_container.style.display = hidden ? '' : 'none';
+        charts_toggle.textContent = hidden ? '▾' : '▸';
+        if (hidden) scheduleChartResize();
+    });
+    charts_bar.appendChild(charts_toggle);
+
     const charts_container = document.createElement('div');
     Object.assign(charts_container.style, {
         display: 'grid',
@@ -1037,6 +1058,26 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     };
     render_table_mode_buttons();
     table_bar.appendChild(table_mode_switch);
+
+    const table_toggle = document.createElement('div');
+    table_toggle.textContent = '▾';
+    Object.assign(table_toggle.style, {
+        background: THEME.control_bg,
+        border: `2px solid ${THEME.btn_border}`,
+        borderRadius: '5px',
+        padding: '4px 10px',
+        cursor: 'pointer',
+        userSelect: 'none',
+        color: THEME.text,
+    });
+    table_toggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const hidden = table_container.style.display === 'none';
+        table_container.style.display = hidden ? '' : 'none';
+        table_toggle.textContent = hidden ? '▾' : '▸';
+    });
+    table_bar.appendChild(table_toggle);
 
     const table_container = document.createElement('div');
     Object.assign(table_container.style, {
