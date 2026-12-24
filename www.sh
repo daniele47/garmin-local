@@ -18,4 +18,11 @@ if [[ -v OPEN ]]; then
         xdg-open "http://$HOST:$PORT"
     } &
 fi
-python -m http.server -d "$SCRIPT_DIR/html" -b "$HOST" "$PORT"
+if ! python -m http.server -d "$SCRIPT_DIR/html" -b "$HOST" "$PORT" &>/dev/null; then
+    echo -n "Unable to launch website, port is probably already in use!"
+    if [[ -v OPEN ]]; then
+        echo " Opening anyway..."
+    else
+        echo
+    fi
+fi
