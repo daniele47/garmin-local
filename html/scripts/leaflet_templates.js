@@ -331,6 +331,13 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
     }
 }
 
+function percentile(values, p) {
+    if (!values.length) return 0;
+    const sorted = [...values].sort((a, b) => a - b);
+    const i = (sorted.length - 1) * p;
+    const lo = Math.floor(i), hi = Math.ceil(i);
+    return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo);
+}
 function coloredPolyline(points, field, opts = {}, normFn = null, min = null, max = null) {
     const group = new LayerGroup();
     const ATAN_SIGMOID = (p = 5, center = 0.5) => t => {
@@ -344,14 +351,20 @@ function coloredPolyline(points, field, opts = {}, normFn = null, min = null, ma
         new Polyline(llpoints, { color: '#ccc', weight: 3, ...opts }).addTo(group);
         return group;
     }
-    min = min !== null ? min : Math.min(...values);
-    max = max !== null ? max : Math.max(...values);
+    if (field === 'steepness') {
+        const M = Math.max(percentile(values.map(Math.abs), 0.95), 1);
+        min = -M;
+        max = M;
+    } else {
+        min = min !== null ? min : Math.min(...values);
+        max = max !== null ? max : Math.max(...values);
+    }
     const avg = values.reduce((mean, value, i) => mean + (value - mean) / (i + 1), 0);
     const center = max === min ? 0.5 : (avg - min) / (max - min);
     normFn = normFn !== null ? normFn : ATAN_SIGMOID(5, center);
     const getColor = value => {
         if (!Number.isFinite(value)) return '#ccc';
-        const t = max === min ? 0 : normFn((value - min) / (max - min));
+        const t = max === min ? 0.5 : Math.max(0, Math.min(1, normFn((value - min) / (max - min))));
         let i = 0;
         while (i < COLOR_GRADIENT.length - 2 && t > COLOR_GRADIENT[i + 1][0]) i++;
         const [t1, c1] = COLOR_GRADIENT[i];
@@ -637,6 +650,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             speed: { unit: 'km/h', mul: 3.6 },
             distance: { unit: 'km', mul: 0.001 },
             altitude: { unit: 'm', mul: 1 },
+            steepness: { unit: '%', mul: 1 },
             heart_rate: { unit: 'bpm', mul: 1 },
             cadence: { unit: 'rpm', mul: 1 },
             power: { unit: 'W', mul: 1 },
@@ -685,6 +699,75 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         point.movement_type = (s && point.timestamp >= s.start && point.timestamp <= s.end) ? s.id : null;
     }
     const filtered_data = data.filter(point => Number.isFinite(point.latitude) && Number.isFinite(point.longitude))
+
+    // Calculate steepness using nearby altitude samples.
+    // Larger adaptive windows prevent sparse altitude recordings
+    // from producing huge amounts of missing data.
+
+    const STEEPNESS_WINDOWS = [100, 200, 400]; // meters (total window width)
+
+    const altitude_points = data.filter(p =>
+        Number.isFinite(p.altitude) &&
+        Number.isFinite(p.distance)
+    );
+
+    // Binary search: first altitude sample whose distance >= target.
+    function lowerBoundDistance(points, target) {
+        let lo = 0;
+        let hi = points.length;
+
+        while (lo < hi) {
+            const mid = (lo + hi) >> 1;
+            if (points[mid].distance < target) lo = mid + 1;
+            else hi = mid;
+        }
+
+        return lo;
+    }
+
+    for (const cur of filtered_data) {
+        cur.steepness = null;
+
+        for (const window of STEEPNESS_WINDOWS) {
+            const half = window / 2;
+            const minDistance = cur.distance - half;
+            const maxDistance = cur.distance + half;
+
+            const start = lowerBoundDistance(altitude_points, minDistance);
+
+            let n = 0;
+            let sx = 0, sy = 0, sxx = 0, sxy = 0;
+            let minD = Infinity, maxD = -Infinity;
+
+            for (let j = start; j < altitude_points.length; j++) {
+                const p = altitude_points[j];
+
+                if (p.distance > maxDistance) break;
+
+                const dx = p.distance - cur.distance;
+
+                n++;
+                sx += dx;
+                sy += p.altitude;
+                sxx += dx * dx;
+                sxy += dx * p.altitude;
+
+                minD = Math.min(minD, p.distance);
+                maxD = Math.max(maxD, p.distance);
+            }
+
+            const denominator = n * sxx - sx * sx;
+
+            // Accept a sufficiently populated local regression.
+            if (n >= 3 && maxD - minD >= 20 && denominator > 0) {
+                const slope = (n * sxy - sx * sy) / denominator;
+
+                cur.steepness = Math.round(slope * 10000) / 100;
+                break;
+            }
+        }
+    }
+
     const time_fields = [...new Set(data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value) && value).map(([key]) => key)))]
         .filter(i => !(new Set(["latitude", "longitude", "timestamp", "distance"]).has(i)))
         .sort()
@@ -1308,9 +1391,15 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             el.innerHTML = `${strip}<div style="display:flex; justify-content:space-between; margin-top:2px; font-size:11px; color:${THEME.text_muted};"><span>--</span><span>--</span><span>--</span></div>`
             return
         }
-        const min = Math.min(...values)
-        const max = Math.max(...values)
-        const avg = values.reduce((m, v, i) => m + (v - m) / (i + 1), 0)
+        let min, max, avg;
+        if (field === 'steepness') {
+            const M = Math.max(percentile(values.map(Math.abs), 0.95), 1);
+            min = -M; max = M; avg = 0;
+        } else {
+            min = Math.min(...values);
+            max = Math.max(...values);
+            avg = values.reduce((m, v, i) => m + (v - m) / (i + 1), 0);
+        }
         el.innerHTML = `${strip}<div style="display:flex; justify-content:space-between; margin-top:2px; font-size:11px; color:${THEME.text_muted};"><span>${format_legend_value(field, 0, min)}</span><span>${format_legend_value(field, 1, avg)}</span><span>${format_legend_value(field, 2, max)}</span></div>`
     }
     function color_by(field) {
@@ -1318,7 +1407,14 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         if (current_colored) { map.removeLayer(current_colored); current_colored = null; }
         let cached = fields_lines[field];
         if (!cached) {
-            cached = coloredPolyline(active_data, field, { weight: COLORED_PATH_WEIGHT }, field === "movement_type" ? t => t : null, field === "movement_type" ? 0 : null, field === "movement_type" ? 2 : null);
+            let nf = null, mn = null, mx = null;
+            if (field === "movement_type") { nf = t => t; mn = 0; mx = 2; }
+            else if (field === "steepness") {
+                const vals = active_data.filter(p => Number.isFinite(p.steepness)).map(p => Math.abs(p.steepness));
+                const M = Math.max(percentile(vals, 0.95), 1);
+                nf = t => t; mn = -M; mx = M;
+            }
+            cached = coloredPolyline(active_data, field, { weight: COLORED_PATH_WEIGHT }, nf, mn, mx);
             fields_lines[field] = cached;
         }
         cached.addTo(map);
