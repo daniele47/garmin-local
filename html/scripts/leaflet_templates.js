@@ -1,4 +1,4 @@
-import { LatLngBounds, Polyline, Icon, Marker, LatLng, LayerGroup } from '../vendor/leaflet/leaflet.js';
+import { LatLngBounds, Polyline, Icon, Marker, LatLng, LayerGroup, CircleMarker } from '../vendor/leaflet/leaflet.js';
 import { connectAll, createGraph, resizeAll } from './echarts_utils.js';
 import { createMap } from './leaflet_utils.js';
 import { bottomCalcMax, bottomCalcMin, dateFilter, dateSorter, durationBottomCalcSum, durationFilter, numericFilter, regexFilter, uniqueBottomCalc } from './tabulator_templates.js';
@@ -693,6 +693,12 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         .sort()
     loader.remove()
 
+    const chart_sync_dot = new CircleMarker([0, 0], {
+        radius: 5, color: '#000', fillColor: '#000', fillOpacity: 1, weight: 0,
+    }).addTo(map);
+    chart_sync_dot.setStyle({ opacity: 0, fillOpacity: 0 });
+    const hide_sync_dot = () => chart_sync_dot.setStyle({ opacity: 0, fillOpacity: 0 });
+
     // ── charts section (div3) ─────────────────────────────────────────────
     const charts_root = document.createElement('div');
     Object.assign(charts_root.style, {
@@ -914,9 +920,24 @@ export async function renderActivity(mapDomId, path_start_datetime) {
                     axisPointer: { type: 'line' },
                     formatter: (params) => {
                         const p = params[0];
+                        const x_val = p.value[0];
+                        let idx = 0, best = Infinity;
+                        for (let i = 0; i < active_source.length; i++) {
+                            const px = chart_mode === 'distance'
+                                ? (active_source[i].distance ?? 0)
+                                : (active_source[i].timestamp - t0) / 1000;
+                            const d = Math.abs(px - x_val);
+                            if (d < best) { best = d; idx = i; }
+                        }
+                        const pt = active_source[idx];
+                        if (pt) {
+                            chart_sync_dot.setLatLng([pt.latitude, pt.longitude]);
+                            chart_sync_dot.setStyle({ opacity: 1, fillOpacity: 1 });
+                            chart_sync_dot.bringToFront();
+                        }
                         const x = chart_mode === 'time'
-                            ? secondsToHourMinuteSecond(p.value[0])
-                            : (p.value[0] / 1000).toFixed(1) + 'km';
+                            ? secondsToHourMinuteSecond(x_val)
+                            : (x_val / 1000).toFixed(1) + 'km';
                         const y = p.value[1] == null ? '—' : (field === 'movement_type' ? (['Idle', 'Walk', 'Run'][p.value[1]] ?? '—') : `${fmt_1(p.value[1])}${unit ? ' ' + unit : ''}`);
                         return `${x}<br/>${y}`;
                     },
@@ -948,6 +969,10 @@ export async function renderActivity(mapDomId, path_start_datetime) {
                     lineStyle: { color: '#82B7F5' },
                 }],
             });
+        }
+
+        for (const chart of chart_refs) {
+            chart.getZr().on('globalout', () => hide_sync_dot());
         }
 
         if (chart_refs.length) connectAll('charts');
