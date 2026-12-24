@@ -774,6 +774,23 @@ export async function renderActivity(mapDomId, path_start_datetime) {
     const distance_fields = [...new Set(filtered_data.flatMap(point => Object.entries(point).filter(([_, value]) => Number.isFinite(value) && value).map(([key]) => key)))]
         .filter(i => !(new Set(["latitude", "longitude", "timestamp", "distance"]).has(i)))
         .sort()
+    // Ensure steepness is available in both chart modes.
+    if (!time_fields.includes('steepness')) {
+        time_fields.push('steepness');
+        // Copy calculated GPS steepness values back to the original data points.
+        const steepnessByTimestamp = new Map(
+            filtered_data.map(p => [p.timestamp, p.steepness])
+        );
+
+        for (const p of data) {
+            if (steepnessByTimestamp.has(p.timestamp)) {
+                p.steepness = steepnessByTimestamp.get(p.timestamp);
+            }
+        }
+    }
+    if (!distance_fields.includes('steepness')) {
+        distance_fields.push('steepness');
+    }
     loader.remove()
 
     const chart_sync_dot = new CircleMarker([0, 0], {
