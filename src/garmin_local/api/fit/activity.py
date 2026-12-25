@@ -181,7 +181,7 @@ class ActivityPayload(BaseModel):
             end=self.sessions[-1].time_range.end,
         )
 
-    def derive_missing(self) -> ActivityPayload:
+    def derive_missing(self, derive_extras: bool = True) -> ActivityPayload:
         # derive on points
         points = self.points
         for (prev_timestamp, prev), (timestamp, curr) in pairwise(points.items()):
@@ -205,15 +205,19 @@ class ActivityPayload(BaseModel):
             _derive_segment(lap, self.points, self.pauses)
 
         # derive extras
-        _derive_extras(self.extras, self.points, self.time_range(), sorted({s.sport for s in self.sessions}))
-        for session in self.sessions:
-            _derive_extras(session.extras, self.points, session.time_range, [session.sport])
+        if derive_extras:
+            self.derive_extras()
 
         # validate for excess of caution
         return ActivityPayload.model_validate(self)
 
     def compute_segment_stats(self, time_range: TimeRange) -> Segment:
         return _derive_segment(Segment(time_range=time_range), self.points, self.pauses)
+
+    def derive_extras(self):
+        _derive_extras(self.extras, self.points, self.time_range(), sorted({s.sport for s in self.sessions}))
+        for session in self.sessions:
+            _derive_extras(session.extras, self.points, session.time_range, [session.sport])
 
 
 def _derive_extras(extras: ActivityExtras, points: SortedDict[datetime, TrackPoint], time_range: TimeRange, sports: list[str]):
