@@ -48,9 +48,10 @@ def _geo() -> rg.RGeocoder:
 
 
 def query_reverse_geocoder(coordinates, cache: tuple[list[tuple], list[dict]] | None = None):
+    if not coordinates:
+        return []
     if cache is None:
         return _geo().query(coordinates)
-
     cached_coords, cached_results = cache
     cache_dict = dict(zip(cached_coords, cached_results))
     missing = list(dict.fromkeys(c for c in coordinates if c not in cache_dict))
