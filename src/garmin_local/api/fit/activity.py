@@ -219,17 +219,28 @@ class ActivityPayload(BaseModel):
         for session in self.sessions:
             _derive_extras(session.extras, self.points, session.time_range, [session.sport])
 
+    def get_sessions_first_coords(self) -> list[tuple]:
+        return [
+            coords
+            for time_range in [self.time_range(), *(s.time_range for s in self.sessions)]
+            if (coords := _get_first_valid_coords(self.points, time_range)) is not None
+        ]
+
+
+def _get_first_valid_coords(points: SortedDict[datetime, TrackPoint], time_range: TimeRange) -> tuple | None:
+    for time in points.irange(time_range.start, time_range.end):
+        point = points[time]
+        if point.latitude is not None and point.longitude is not None:
+            return point.latitude, point.longitude
+    return None
+
 
 def _derive_extras(extras: ActivityExtras, points: SortedDict[datetime, TrackPoint], time_range: TimeRange, sports: list[str]):
     if extras.name is None:
         from ...cli.utils import query_reverse_geocoder
 
-        geoncode = None
-        for time in points.irange(time_range.start, time_range.end):
-            point = points[time]
-            if point.latitude is not None and point.longitude is not None:
-                geoncode = query_reverse_geocoder([(point.latitude, point.longitude)])
-                break
+        coords = _get_first_valid_coords(points, time_range)
+        geoncode = None if coords is None else query_reverse_geocoder([coords])
         name = "-".join(sorted(sports))
         if geoncode:
             extras.city = geoncode[0]["name"]
