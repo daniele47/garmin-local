@@ -214,10 +214,10 @@ class ActivityPayload(BaseModel):
     def compute_segment_stats(self, time_range: TimeRange) -> Segment:
         return _derive_segment(Segment(time_range=time_range), self.points, self.pauses)
 
-    def derive_extras(self):
-        _derive_extras(self.extras, self.points, self.time_range(), sorted({s.sport for s in self.sessions}))
+    def derive_extras(self, cache=None):
+        _derive_extras(self.extras, self.points, self.time_range(), sorted({s.sport for s in self.sessions}), cache=cache)
         for session in self.sessions:
-            _derive_extras(session.extras, self.points, session.time_range, [session.sport])
+            _derive_extras(session.extras, self.points, session.time_range, [session.sport], cache=cache)
 
     def get_sessions_first_coords(self) -> list[tuple]:
         return [
@@ -235,12 +235,12 @@ def _get_first_valid_coords(points: SortedDict[datetime, TrackPoint], time_range
     return None
 
 
-def _derive_extras(extras: ActivityExtras, points: SortedDict[datetime, TrackPoint], time_range: TimeRange, sports: list[str]):
+def _derive_extras(extras: ActivityExtras, points: SortedDict[datetime, TrackPoint], time_range: TimeRange, sports: list[str], cache=None):
     if extras.name is None:
         from ...cli.utils import query_reverse_geocoder
 
         coords = _get_first_valid_coords(points, time_range)
-        geoncode = None if coords is None else query_reverse_geocoder([coords])
+        geoncode = None if coords is None else query_reverse_geocoder([coords], cache)
         name = "-".join(sorted(sports))
         if geoncode:
             extras.city = geoncode[0]["name"]

@@ -64,6 +64,7 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool,
     # parse file by file, if parsed file is missing
     files_to_parse = ((original_dir / f, parsed_dir / Path(str(f) + ".json.gz")) for f in _find_files(original_dir))
     files_to_parse = [(i, f) for (i, f) in files_to_parse if not f.exists()]
+    CACHED_COORDS = []
     nfiles_to_parse = len(files_to_parse)
     if len(files_to_parse) == 0:
         _LOG.info("All files are already parsed!")
@@ -76,10 +77,12 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool,
                 parsed = WellnessPayload.model_validate_json(read_maybe_compressed_text(parsed_file))
             _LOG.debug("(%d/%d) Parsed file: %s", i, nfiles_to_parse, source_file)
             for activity in parsed.activity:
-                activity.derive_missing()
+                activity.derive_missing(derive_extras=False)
+                CACHED_COORDS.extend(activity.get_sessions_first_coords())
             if not parsed_file.is_file():
                 data = parsed.model_dump_json(indent=JSON_INDENT) + "\n"
                 write_compressed(parsed_file, data)
+    CACHED_ADMINS = query_reverse_geocoder(CACHED_COORDS)
 
     # (1) parse files to cumulate into monthly wellness
     CHUNK_SIZE = 1000

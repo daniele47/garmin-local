@@ -47,8 +47,16 @@ def _geo() -> rg.RGeocoder:
     return rg.RGeocoder(mode=2, verbose=True, stream=io.StringIO(read_maybe_compressed_text(CITY_DB_PATH)))
 
 
-def query_reverse_geocoder(coordinates):
-    return _geo().query(coordinates)
+def query_reverse_geocoder(coordinates, cache: tuple[list[tuple], list[dict]] | None = None):
+    if cache is None:
+        return _geo().query(coordinates)
+
+    cached_coords, cached_results = cache
+    cache_dict = dict(zip(cached_coords, cached_results))
+    missing = list(dict.fromkeys(c for c in coordinates if c not in cache_dict))
+    if missing:
+        cache_dict.update(zip(missing, _geo().query(missing)))
+    return [cache_dict[c] for c in coordinates]
 
 
 def read_maybe_compressed_bytes(path: Path) -> bytes:
