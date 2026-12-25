@@ -83,6 +83,14 @@ def _backup_parse(src_dir: Path, clear_parsed: bool, clear_parsed_monthly: bool,
                 data = parsed.model_dump_json(indent=JSON_INDENT) + "\n"
                 write_compressed(parsed_file, data)
     CACHED_ADMINS = query_reverse_geocoder(CACHED_COORDS)
+    # second pass after single geocode query
+    _LOG.info("Filling all files with just computed extras...")
+    for _, parsed_file in files_to_parse:
+        parsed = WellnessPayload.model_validate_json(read_maybe_compressed_text(parsed_file))
+        for activity in parsed.activity:
+            activity.derive_extras([CACHED_COORDS, CACHED_ADMINS])
+        data = parsed.model_dump_json(indent=JSON_INDENT) + "\n"
+        write_compressed(parsed_file, data)
 
     # (1) parse files to cumulate into monthly wellness
     CHUNK_SIZE = 1000

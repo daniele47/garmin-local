@@ -214,7 +214,7 @@ class ActivityPayload(BaseModel):
     def compute_segment_stats(self, time_range: TimeRange) -> Segment:
         return _derive_segment(Segment(time_range=time_range), self.points, self.pauses)
 
-    def derive_extras(self, cache=None):
+    def derive_extras(self, cache: tuple[list[tuple], list[dict]] | None = None):
         _derive_extras(self.extras, self.points, self.time_range(), sorted({s.sport for s in self.sessions}), cache=cache)
         for session in self.sessions:
             _derive_extras(session.extras, self.points, session.time_range, [session.sport], cache=cache)
