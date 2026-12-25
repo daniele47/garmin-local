@@ -352,9 +352,8 @@ function coloredPolyline(points, field, opts = {}, normFn = null, min = null, ma
         return group;
     }
     if (field === 'steepness') {
-        const M = Math.max(percentile(values.map(Math.abs), 0.95), 1);
-        min = -M;
-        max = M;
+        min = percentile(values, 0.05);
+        max = percentile(values, 0.95);
     } else {
         min = min !== null ? min : Math.min(...values);
         max = max !== null ? max : Math.max(...values);
@@ -1410,8 +1409,9 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         }
         let min, max, avg;
         if (field === 'steepness') {
-            const M = Math.max(percentile(values.map(Math.abs), 0.95), 1);
-            min = -M; max = M; avg = 0;
+            min = percentile(values, 0.05);
+            max = percentile(values, 0.95);
+            avg = values.reduce((m, v, i) => m + (v - m) / (i + 1), 0);
         } else {
             min = Math.min(...values);
             max = Math.max(...values);
@@ -1427,9 +1427,12 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             let nf = null, mn = null, mx = null;
             if (field === "movement_type") { nf = t => t; mn = 0; mx = 2; }
             else if (field === "steepness") {
-                const vals = active_data.filter(p => Number.isFinite(p.steepness)).map(p => Math.abs(p.steepness));
-                const M = Math.max(percentile(vals, 0.95), 1);
-                nf = t => t; mn = -M; mx = M;
+                const vals = active_data
+                    .filter(p => Number.isFinite(p.steepness))
+                    .map(p => p.steepness);
+                mn = percentile(vals, 0.05);
+                mx = percentile(vals, 0.95);
+                nf = t => t;
             }
             cached = coloredPolyline(active_data, field, { weight: COLORED_PATH_WEIGHT }, nf, mn, mx);
             fields_lines[field] = cached;
