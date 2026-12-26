@@ -1396,9 +1396,9 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             return
         }
         let min, max, avg;
-        min = Math.min(...values);
-        max = Math.max(...values);
-        avg = values.reduce((m, v, i) => m + (v - m) / (i + 1), 0);
+        min = Math.min(...values); if (field === 'steepness' && min > -1) min = -1;
+        max = Math.max(...values); if (field === 'steepness' && max < 1) max = 1;
+        avg = field === 'steepness' ? 0 : values.reduce((m, v, i) => m + (v - m) / (i + 1), 0);
         el.innerHTML = `${strip}<div style="display:flex; justify-content:space-between; margin-top:2px; font-size:11px; color:${THEME.text_muted};"><span>${format_legend_value(field, 0, min)}</span><span>${format_legend_value(field, 1, avg)}</span><span>${format_legend_value(field, 2, max)}</span></div>`
     }
     function color_by(field) {
@@ -1408,6 +1408,14 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         if (!cached) {
             let nf = null, mn = null, mx = null;
             if (field === "movement_type") { nf = t => t; mn = 0; mx = 2; }
+            if (field === "steepness") {
+                const vals = active_data.filter(p => Number.isFinite(p[field])).map(p => p[field]);
+                if (vals.length) {
+                    mn = Math.min(...vals); if (mn > -1) mn = -1;
+                    mx = Math.max(...vals); if (mx < 1) mx = 1;
+                    nf = t => t < 0.5 ? 0.5 * (t / 0.5) * (t < 0.5 ? 1 : 0) : 0.5 + 0.5 * ((t - 0.5) / 0.5);
+                }
+            }
             cached = coloredPolyline(active_data, field, { weight: COLORED_PATH_WEIGHT }, nf, mn, mx);
             fields_lines[field] = cached;
         }
