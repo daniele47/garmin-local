@@ -331,13 +331,6 @@ Avg speed: ${(session.avg_speed * 3.6).toFixed(2)}km/h`;
     }
 }
 
-function percentile(values, p) {
-    if (!values.length) return 0;
-    const sorted = [...values].sort((a, b) => a - b);
-    const i = (sorted.length - 1) * p;
-    const lo = Math.floor(i), hi = Math.ceil(i);
-    return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo);
-}
 function coloredPolyline(points, field, opts = {}, normFn = null, min = null, max = null) {
     const group = new LayerGroup();
     const ATAN_SIGMOID = (p = 5, center = 0.5) => t => {
@@ -351,19 +344,14 @@ function coloredPolyline(points, field, opts = {}, normFn = null, min = null, ma
         new Polyline(llpoints, { color: '#ccc', weight: 3, ...opts }).addTo(group);
         return group;
     }
-    if (field === 'steepness') {
-        min = percentile(values, 0.05);
-        max = percentile(values, 0.95);
-    } else {
-        min = min !== null ? min : Math.min(...values);
-        max = max !== null ? max : Math.max(...values);
-    }
+    min = min !== null ? min : Math.min(...values);
+    max = max !== null ? max : Math.max(...values);
     const avg = values.reduce((mean, value, i) => mean + (value - mean) / (i + 1), 0);
     const center = max === min ? 0.5 : (avg - min) / (max - min);
     normFn = normFn !== null ? normFn : ATAN_SIGMOID(5, center);
     const getColor = value => {
         if (!Number.isFinite(value)) return '#ccc';
-        const t = max === min ? 0.5 : Math.max(0, Math.min(1, normFn((value - min) / (max - min))));
+        const t = max === min ? 0 : normFn((value - min) / (max - min));
         let i = 0;
         while (i < COLOR_GRADIENT.length - 2 && t > COLOR_GRADIENT[i + 1][0]) i++;
         const [t1, c1] = COLOR_GRADIENT[i];
@@ -1408,15 +1396,9 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             return
         }
         let min, max, avg;
-        if (field === 'steepness') {
-            min = percentile(values, 0.05);
-            max = percentile(values, 0.95);
-            avg = values.reduce((m, v, i) => m + (v - m) / (i + 1), 0);
-        } else {
-            min = Math.min(...values);
-            max = Math.max(...values);
-            avg = values.reduce((m, v, i) => m + (v - m) / (i + 1), 0);
-        }
+        min = Math.min(...values);
+        max = Math.max(...values);
+        avg = values.reduce((m, v, i) => m + (v - m) / (i + 1), 0);
         el.innerHTML = `${strip}<div style="display:flex; justify-content:space-between; margin-top:2px; font-size:11px; color:${THEME.text_muted};"><span>${format_legend_value(field, 0, min)}</span><span>${format_legend_value(field, 1, avg)}</span><span>${format_legend_value(field, 2, max)}</span></div>`
     }
     function color_by(field) {
@@ -1426,14 +1408,6 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         if (!cached) {
             let nf = null, mn = null, mx = null;
             if (field === "movement_type") { nf = t => t; mn = 0; mx = 2; }
-            else if (field === "steepness") {
-                const vals = active_data
-                    .filter(p => Number.isFinite(p.steepness))
-                    .map(p => p.steepness);
-                mn = percentile(vals, 0.05);
-                mx = percentile(vals, 0.95);
-                nf = t => t;
-            }
             cached = coloredPolyline(active_data, field, { weight: COLORED_PATH_WEIGHT }, nf, mn, mx);
             fields_lines[field] = cached;
         }
