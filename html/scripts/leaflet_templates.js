@@ -1408,13 +1408,14 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         if (!cached) {
             let nf = null, mn = null, mx = null;
             if (field === "movement_type") { nf = t => t; mn = 0; mx = 2; }
-            if (field === "steepness") {
-                const vals = active_data.filter(p => Number.isFinite(p[field])).map(p => p[field]);
-                if (vals.length) {
-                    mn = Math.min(...vals); if (mn > -1) mn = -1;
-                    mx = Math.max(...vals); if (mx < 1) mx = 1;
-                    nf = t => t < 0.5 ? 0.5 * (t / 0.5) * (t < 0.5 ? 1 : 0) : 0.5 + 0.5 * ((t - 0.5) / 0.5);
-                }
+            else if (field === "steepness") {
+                const p = 10;
+                const vals = active_data.filter(x => Number.isFinite(x.steepness)).map(x => x.steepness);
+                const mn0 = Math.min(...vals), mx0 = Math.max(...vals);
+                const avg0 = vals.reduce((m, v, i) => m + (v - m) / (i + 1), 0);
+                const c = mx0 === mn0 ? 0.5 : (avg0 - mn0) / (mx0 - mn0);
+                const a = Math.atan(-c * p), b = Math.atan((1 - c) * p);
+                nf = t => (Math.atan((t - c) * p) - a) / (b - a);
             }
             cached = coloredPolyline(active_data, field, { weight: COLORED_PATH_WEIGHT }, nf, mn, mx);
             fields_lines[field] = cached;
