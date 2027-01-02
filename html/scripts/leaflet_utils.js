@@ -88,6 +88,14 @@ export function createMap(dom, options = {}, show_button = true) {
         //         "maxZoom": 18
         //     }
         // }
+        {
+            "none": {
+                "name": "None",
+                "url": null,
+                "attribution": "",
+                "maxZoom": 20
+            }
+        },
     ];
 
     const baseLayers = {};
