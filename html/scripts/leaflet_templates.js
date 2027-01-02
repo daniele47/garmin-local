@@ -931,7 +931,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         e.preventDefault();
         e.stopPropagation();
         const hidden = charts_container.style.display === 'none';
-        charts_container.style.display = hidden ? '' : 'none';
+        charts_container.style.display = hidden ? 'grid' : 'none';
         charts_toggle.textContent = hidden ? '▾' : '▸';
         if (hidden) scheduleChartResize();
     });
