@@ -1196,6 +1196,9 @@ export async function renderActivity(mapDomId, path_start_datetime) {
         width: '100%',
     });
     table_root.appendChild(table_container);
+    const table_bottom_space = document.createElement('div');
+    table_bottom_space.style.height = '20px';
+    table_root.appendChild(table_bottom_space);
 
     let current_table = null;
     function render_table() {
@@ -1217,7 +1220,7 @@ export async function renderActivity(mapDomId, path_start_datetime) {
             });
             table_spec = {
                 layout: "fitColumns",
-                initialSort: [{ column: "start", dir: "desc" }],
+                initialSort: [{ column: "start", dir: "asc" }],
                 columns: [
                     { title: "Start", field: "start", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMin },
                     { title: "End", field: "end", sorter: dateSorter, headerFilter: "input", headerFilterFunc: dateFilter, bottomCalc: bottomCalcMax },
